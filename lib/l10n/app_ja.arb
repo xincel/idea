@@ -1,0 +1,584 @@
+{
+  "@@locale": "ja",
+  "appTitle": "旅行予算",
+  "languageLabel": "言語",
+  "themeModeLabel": "テーマ",
+  "themeModeSystem": "システムに合わせる",
+  "themeModeLight": "ライト",
+  "themeModeDark": "ダーク",
+  "languageName_zhHans": "簡体字中国語",
+  "languageName_zhHant": "繁體字中国語",
+  "languageName_en": "英語",
+  "languageName_ja": "日本語",
+  "tripDayLabel": "第{dayNum}日目 · {monthDay}",
+  "tripRangeLabel": "{startDate} — {endDate}",
+  "tripCardLine": "{days}日 · {tripRange}",
+  "currencyLabel_CNY": "中国人民元（CNY）",
+  "currencyLabel_USD": "米ドル（USD）",
+  "currencyLabel_EUR": "ユーロ（EUR）",
+  "currencyLabel_JPY": "日本円（JPY）",
+  "currencyLabel_HKD": "香港ドル（HKD）",
+  "expenseCategory_transport": "✈️ 交通",
+  "expenseCategory_food": "🍔 食費",
+  "expenseCategory_lodging": "🏨 宿泊",
+  "expenseCategory_ticket": "🎫 チケット",
+  "expenseCategory_shopping": "🛍️ ショッピング",
+  "expenseCategory_entertainment": "🎬 娯楽",
+  "expenseCategory_snacks": "🧋 軽食・飲み物",
+  "expenseCategory_medical": "💊 医療",
+  "expenseCategory_communication": "📱 通信・データ",
+  "expenseCategory_other": "📌 その他",
+  "backupJsonLabel": "バックアップ JSON",
+  "backupShareSubjectTrip": "旅行予算のバックアップ",
+  "onboardingWelcomeTitle": "ようこそ！",
+  "onboardingWelcomeMessage": "はじめてですか？実際のアプリと同じレイアウトでミニデモをご案内します：旅行 → メンバー → 支出を記録 → 明細。",
+  "onboardingLaterButton": "後で",
+  "onboardingWalkthroughButton": "デモを見る",
+  "tripImportDefaultName": "インポートした旅行",
+  "closeButton": "閉じる",
+  "cancelButton": "キャンセル",
+  "deleteButton": "削除",
+  "tripNotFound": "旅行が見つかりません",
+  "expenseEditTitle": "支出を編集",
+  "expenseNewTitle": "支出を記録",
+  "expenseDescriptionEmptyToast": "説明を入力してください",
+  "expenseAmountInvalidToast": "正しい金額を入力してください",
+  "expensePayerRequiredToast": "支払者を選択してください",
+  "expensePayerUnselectedHint": "未選択",
+  "expenseSplitMembersEmptyToast": "少なくとも1人を選択してください",
+  "expenseDeleteDialogTitle": "支出を削除",
+  "expenseDeleteDialogContent": "この記録を削除してもよろしいですか？",
+  "expenseMembersEmptyState": "まずメンバーを追加してください",
+  "expenseAmountLabel": "金額",
+  "expenseTitleLabel": "説明",
+  "expenseTitleHint": "昼食、タクシー…",
+  "expenseTitleOptionalHint": "説明（任意）",
+  "expenseUntitledFallback": "名称未設定の支出",
+  "expenseCategoryLabel": "カテゴリ",
+  "expenseDayDropdownLabel": "日付（旅行内）",
+  "expensePayerDropdownLabel": "支払者",
+  "expenseSplitMethodLabel": "分担方法",
+  "expenseSplitAllLabel": "全員",
+  "expenseSplitSelectedLabel": "指定メンバー",
+  "expenseSplitSingleLabel": "支払者のみ",
+  "expenseSingleSplitHint": "この支出は支払者のみが負担します",
+  "expenseSelectedMembersHint": "分担対象のメンバーを選択",
+  "expenseSplitPreviewTitle": "分担プレビュー",
+  "expenseSplitPreviewExpandButton": "すべて表示",
+  "expenseSplitPreviewCollapseButton": "折りたたむ",
+  "expenseSplitPreviewSelectMembersHint": "分担メンバーを選択するとプレビューできます",
+  "expenseSplitPreviewEmptyHint": "プレビューできる分担データがありません",
+  "expenseSplitPreviewTotalLabel": "合計",
+  "expenseSplitPreviewPayerBadge": "支払い済み",
+  "expenseSplitPreviewOthers": "他 {count} 人",
+  "@expenseSplitPreviewOthers": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "expenseSplitPreviewTotalMismatchHint": "分担合計が支出金額と一致しません",
+  "saveExpenseButtonEditLabel": "保存",
+  "saveExpenseButtonNewLabel": "記録を保存",
+  "expenseListTitle": "支出の明細",
+  "expenseListSearchHint": "説明で検索",
+  "expenseListDayFilterLabel": "日付フィルター",
+  "emptyExpenseListTitle": "支出なし",
+  "emptyExpenseListSubtitle": "下部の「記録する」で最初の記録を追加してください。",
+  "addExpenseBottomNavLabel": "記録する",
+  "pleaseAddMembersFirst": "先にメンバーを追加してください",
+  "overviewTitle": "旅行の進み具合",
+  "overviewSpentLabel": "支出額",
+  "overviewSpentByDayTitle": "日別支出（本日まで）",
+  "overviewTripNotStartedYet": "旅行はまだ開始していません",
+  "overviewViewMembersTooltip": "メンバー内訳を表示",
+  "overviewMembersDialogTitle": "{dayLabel} のメンバー別支出",
+  "@overviewMembersDialogTitle": {
+    "placeholders": {
+      "dayLabel": {}
+    }
+  },
+  "overviewNoMembersData": "メンバー別データがありません",
+  "overviewCollapseDailyButton": "折りたたむ",
+  "overviewExpandDailyButton": "すべて表示...",
+  "overviewTotalBudgetLabel": "総予算",
+  "overviewRemainingLabel": "残り",
+  "overviewBudgetSectionTitle": "予算状況",
+  "overviewDaysLabel": "日数",
+  "overviewMembersLabel": "メンバー",
+  "overviewCategoryStatsTitle": "カテゴリ統計",
+  "overviewNoCategoryData": "カテゴリデータがまだありません",
+  "overviewCategorySharePercent": "{percent}%",
+  "@overviewCategorySharePercent": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "overviewExtraStatsTitle": "追加統計",
+  "overviewAvgPerMemberLabel": "1人あたり平均",
+  "overviewAvgPerSpentDayLabel": "支出があった日の平均",
+  "overviewRecordedExpensesCountLabel": "記録件数",
+  "overviewTopSpendingDayLabel": "支出最大の日",
+  "overviewTodaySpentLabel": "本日の支出",
+  "overviewLargestExpenseLabel": "最大支出",
+  "overviewBudgetUsedPercentLabel": "予算消化率",
+  "overviewSpendingPaceLabel": "消費ペース",
+  "overviewPaceCompareTitle": "ペース比較",
+  "overviewTimeProgressLabel": "時間",
+  "overviewBudgetProgressLabel": "予算",
+  "overviewPaceFasterLabel": "旅行進行より {percent}% 速い",
+  "@overviewPaceFasterLabel": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "overviewPaceSlowerLabel": "旅行進行より {percent}% 遅い",
+  "@overviewPaceSlowerLabel": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "overviewSuggestionTitle": "1人/日あたり目安（グリッド均等割）",
+  "overviewHintTitle": "ヒント",
+  "overviewHintBody": "「マトリクス」はメンバー×日の表です。各セル上段はその日の立て替え（支払者として）、下段は分担額。色はその差を示します。日付行の下にその日の記録合計があります。予算ありのとき、下段が1人1日の目安を超えるとさらに色が乗ります。",
+  "byPersonSettlementHintTitle": "精算の提案",
+  "byPersonHideSettlementButton": "非表示",
+  "byPersonShowSettlementButton": "表示",
+  "byPersonCopySettlementButton": "コピー",
+  "byPersonSettlementCopiedToast": "精算提案をコピーしました",
+  "byPersonSettlementTransferLine": "{fromName} が {toName} に {amount} 支払う",
+  "@byPersonSettlementTransferLine": {
+    "placeholders": {
+      "fromName": {},
+      "toName": {},
+      "amount": {}
+    }
+  },
+  "byPersonPaidLabel": "支払額: {amount}",
+  "@byPersonPaidLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "byPersonShouldShareLabel": "負担額: {amount}",
+  "@byPersonShouldShareLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "byPersonSplitMembersLabel": "分担メンバー: {names}",
+  "@byPersonSplitMembersLabel": {
+    "placeholders": {
+      "names": {}
+    }
+  },
+  "byPersonRolePaidAndShared": "支払い + 分担",
+  "byPersonRolePaidOnly": "支払いのみ",
+  "byPersonRoleSharedOnly": "分担のみ",
+  "byPersonNetReceivableLabel": "受取予定: {amount}",
+  "@byPersonNetReceivableLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "byPersonNetPayableLabel": "支払予定: {amount}",
+  "@byPersonNetPayableLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "byPersonNetSettledLabel": "精算済み",
+  "byPersonSettlementCopyTitle": "{tripName} の精算提案",
+  "@byPersonSettlementCopyTitle": {
+    "placeholders": {
+      "tripName": {}
+    }
+  },
+  "byPersonPercentLine": "この旅行の記録済み支出の {percent}%",
+  "byDaySortLabel": "明細の並び替え",
+  "byDaySortAmountDesc": "金額（高い順）",
+  "byDaySortAmountAsc": "金額（低い順）",
+  "byDaySortLatestFirst": "新しい順",
+  "byDayFilterCategoryLabel": "カテゴリ絞り込み",
+  "byDayFilterAllOption": "すべて",
+  "byDayFilterPayerLabel": "支払者絞り込み",
+  "byDayNoMatchingExpenses": "条件に一致する支出がありません",
+  "byDaySplitMembersLabel": "分担メンバー: {names}",
+  "@byDaySplitMembersLabel": {
+    "placeholders": {
+      "names": {}
+    }
+  },
+  "matrixTableTitle": "メンバー × 日",
+  "matrixTableIntro": "各セル：上＝そのメンバーがその日に支払者として払った合計、下＝その日の分担額。背景色は両者の比較。日付の下の行はその日の記録支出合計です。",
+  "matrixBudgetHintLine": "予算目安：1人1日あたり約 {moneyText} · 分担行が目安超えでさらに色付け",
+  "@matrixBudgetHintLine": {
+    "placeholders": {
+      "moneyText": {}
+    }
+  },
+  "matrixNoBudgetTableHint": "旅行予算なしのときは、立て替えと分担の色だけが有効です。",
+  "matrixLegendPaidShort": "支払（立て替え）",
+  "matrixLegendShareShort": "分担",
+  "matrixLegendBalanced": "同額",
+  "matrixLegendPaidMore": "立て替えが分担より多い",
+  "matrixLegendShareMore": "分担の方が大きい",
+  "matrixStatSummaryTitle": "ひと目で",
+  "matrixStatMismatchCells": "立て替え合計≠分担のマスが {count} 件",
+  "@matrixStatMismatchCells": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "matrixStatBudgetProgress": "予算使用 {budgetPct}% · 日程経過 {timePct}%",
+  "@matrixStatBudgetProgress": {
+    "placeholders": {
+      "budgetPct": {},
+      "timePct": {}
+    }
+  },
+  "matrixStatNoBudgetForProgress": "旅行予算を設定すると、時間の進みと支出のペースを比べられます。",
+  "matrixDayBillsRowLabel": "日の支出",
+  "matrixCornerLabel": "人 \\ 日",
+  "matrixScrollAlignText": "1日目がこの旅行の暦上の初日です（{firstDayLabel}）。",
+  "@matrixScrollAlignText": {
+    "placeholders": {
+      "firstDayLabel": {}
+    }
+  },
+  "tripMembersTitle": "同行メンバー",
+  "cannotRemoveMemberReferencedContent": "このメンバーは支出データで参照されているため削除できません",
+  "tripMustKeepAtLeastOneMemberError": "支出を記録するには少なくとも1人のメンバーが必要です",
+  "removeMemberDialogTitle": "メンバーを削除",
+  "confirmRemoveMemberContent": "「{personName}」を削除してもよろしいですか？",
+  "removeMemberButtonLabel": "削除",
+  "addMemberBottomNavLabel": "メンバーを追加",
+  "addMemberDialogTitle": "新しいメンバー",
+  "memberNameFieldLabel": "名前",
+  "memberNameFieldHint": "例：小王",
+  "addMemberDialogAddButtonLabel": "追加",
+  "addMemberFailedSnack": "追加に失敗：{error}",
+  "defaultMemberName": "私",
+  "tripNameEmptyToast": "旅行名を入力してください",
+  "tripDateRangePickToast": "日付範囲を選択してください",
+  "tripEndBeforeStartToast": "終了日は開始日より前にできません",
+  "tripBudgetInvalidToast": "予算金額の形式が正しくありません",
+  "tripMembersEmptyToast": "少なくとも1人の旅行仲間を追加してください",
+  "tripFormEditTitle": "旅行を編集",
+  "tripFormNewTitle": "新しい旅行",
+  "tripNameLabel": "旅行名",
+  "tripNameHintExample": "例：春の京都旅行",
+  "tripDateSectionTitle": "旅行の日程",
+  "tripDatePickHint": "タップして選択",
+  "currencyPickerLabel": "通貨",
+  "totalBudgetOptionalLabel": "総予算（任意）",
+  "totalBudgetOptionalHint": "空欄の場合は支出のみ集計します",
+  "tripMembersSectionTitle": "旅行仲間",
+  "tripMemberFieldLabel": "メンバー {index}",
+  "saveTripButtonEditLabel": "保存",
+  "createAndEnterButtonLabel": "作成して開く",
+  "exportBackupSavedSnack": "バックアップを保存しました",
+  "exportFailedSnack": "エクスポートに失敗: {error}",
+  "errorCenterText": "エラー: {error}",
+  "tripNotFoundOrDeletedMessage": "旅行が見つからないか削除されています",
+  "returnButtonLabel": "戻る",
+  "ledgerTooltip": "支出の詳細",
+  "exportJsonTooltip": "JSONを出力",
+  "membersTooltip": "同行メンバー",
+  "editTripTooltip": "旅行を編集",
+  "overviewTabLabel": "概要",
+  "byPersonTabLabel": "人ごと",
+  "byDayTabLabel": "日ごと",
+  "matrixTabLabel": "マトリクス",
+  "selectedTripsTitle": "{count} 件を選択中",
+  "exitMultiSelectTooltip": "複数選択を終了",
+  "selectAllButton": "すべて選択",
+  "exportSelectedTooltip": "選択項目をエクスポート",
+  "importTripsMenuItem": "ファイルから旅行をインポート",
+  "multiExportBackupMenuItem": "複数選択 / バックアップをエクスポート",
+  "moreActionsMenuItem": "その他の機能",
+  "aboutMenuItem": "このアプリについて",
+  "donateMenuItem": "寄付 / サポート",
+  "aboutDialogTitle": "このアプリについて",
+  "aboutDialogContent": "旅行予算\n\n旅行中の支出を端末内で記録し、人ごと・日ごとに分担状況を確認できます。データはこの端末に保存され、JSON バックアップはご自身で保存・共有できます。",
+  "donateDialogTitle": "寄付 / サポート",
+  "donateDialogContent": "「旅行予算」をご利用いただきありがとうございます。継続的な改善を応援いただける場合は、アプリストアでの評価や、旅費管理が必要なご友人へのご紹介をお願いします。",
+  "loadTripsFailed": "読み込みに失敗: {error}",
+  "emptyTripsTitle": "旅行がまだありません",
+  "emptyTripsSubtitle": "画面下部の「新しい旅行」から最初の旅行を追加して、支出記録と分担確認を始めましょう。",
+  "newTripButtonLabel": "新しい旅行",
+  "tripListSearchHint": "旅行を検索",
+  "tripListSortLabel": "旅行の並び替え",
+  "tripListSortRecentlyUpdated": "更新が新しい順",
+  "tripListSortStartDate": "開始日順",
+  "tripListSortBudgetRisk": "予算リスク順",
+  "exportTripsNoSelectionPrompt": "エクスポートする旅行を先に選択してください",
+  "importTripsSuccess": "{count} 件の旅行をインポートしました",
+  "importTripsFailed": "インポートに失敗：{error}",
+  "exportTripsFailed": "エクスポートに失敗：{error}",
+  "deleteTripDialogTitle": "旅行を削除",
+  "deleteTripDialogContent": "この旅行の支出とメンバーをすべて削除します。元に戻せません。",
+  "tripCardUsedLabel": "使用済み {amount}",
+  "tripCardBudgetLabel": "予算 {amount}",
+  "tripCardPerMemberLabel": "1人あたり {amount}",
+  "tripCardDailyRemainingBudgetLabel": "1日あたり残り {amount}",
+  "tripCardMemberActualSpendTitle": "メンバー実質支出",
+  "tripCardMoreMembersHint": "他 {count} 人",
+  "@tripCardMoreMembersHint": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "tripCardCollapseMembersButton": "折りたたむ",
+  "tripCardMemberSummaryTitle": "{name} の最近の概要",
+  "@tripCardMemberSummaryTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "tripCardMemberSummaryPaidLabel": "最近の支払い合計: {amount}",
+  "@tripCardMemberSummaryPaidLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "tripCardMemberSummaryEmpty": "最近の記録がありません",
+  "tripCardRecordedLabel": "記録済み {amount}",
+  "tripCardQuickLedger": "支払い明細",
+  "tripCardQuickEdit": "編集",
+  "tripCardQuickMembers": "メンバー",
+  "tripCardStatsExpandTitle": "予算と内訳",
+  "importDiagnosticsTitle": "インポート診断",
+  "importDiagnosticsReady": "インポート可能です",
+  "importDiagnosticsBlocked": "このファイルはインポートできません",
+  "importDiagnosticsSummaryTrips": "旅行: {count}",
+  "@importDiagnosticsSummaryTrips": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryPersons": "メンバー: {count}",
+  "@importDiagnosticsSummaryPersons": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryExpenses": "支出: {count}",
+  "@importDiagnosticsSummaryExpenses": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryAllocations": "配分: {count}",
+  "@importDiagnosticsSummaryAllocations": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsAutoFixApplied": "復元可能な問題を自動修復しました",
+  "importDiagnosticsNoAutoFix": "自動修復は不要です",
+  "importDiagnosticsIssuesTitle": "診断詳細",
+  "importDiagnosticsNoIssues": "問題は見つかりませんでした",
+  "importDiagnosticsImportButton": "データをインポート",
+  "importDiagnosticsImportDisabledButton": "修正してからインポート",
+  "importIssueInvalidJson": "JSON 形式が無効です",
+  "importIssueInvalidRoot": "ルート構造が無効です",
+  "importIssueUnsupportedSchema": "未対応の schema バージョンです",
+  "importIssueMissingTrips": "trips 配列がありません",
+  "importIssueEmptyTrips": "インポート可能な旅行がありません",
+  "importIssueSkipInvalidTripItems": "無効な旅行項目をスキップしました",
+  "importIssueMissingTrip": "trip オブジェクトがありません",
+  "importIssueMissingCoreLists": "persons/expenses/allocations が不足しています",
+  "importIssueFixTripName": "旅行名を自動補完しました",
+  "importIssueSkipInvalidPerson": "無効なメンバーをスキップしました",
+  "importIssueFixSelectedToPayerOnly": "指定分担の不整合を支払者のみ負担に修正しました",
+  "importIssueNoValidPerson": "有効なメンバーがありません",
+  "importIssueNoRecoverableTrips": "復元可能な旅行がありません",
+  "importIssueUnknown": "不明な問題",
+  "tripCardOverSpeedBadge": "消費ペース超過",
+  "tripCardSortByAmount": "金額順",
+  "tripCardSortByName": "名前順",
+  "overviewRemainingPerDayLabel": "1日あたり残り",
+  "trashMenuItem": "ごみ箱",
+  "auditMenuItem": "最近の変更",
+  "trashTitle": "ごみ箱",
+  "trashEmpty": "ごみ箱は空です",
+  "restoreButton": "復元",
+  "auditTitle": "最近の変更",
+  "auditEmpty": "変更履歴はありません",
+  "expenseQuickTemplateTitle": "クイックテンプレート",
+  "byPersonFairnessTitle": "公平性ランキング",
+  "byDayHeatmapTitle": "日次ヒートマップ",
+  "byDayTrendTitle": "日次トレンド",
+  "byDayTrendHint": "二重折れ線：日付ごとの合計金額と支払い件数",
+  "byDayTrendAmountLegend": "合計金額",
+  "byDayTrendCountLegend": "支払い件数",
+  "byDayTrendPeakLabel": "金額ピーク：{dayLabel} · {amountText} · 件数ピーク {countText}",
+  "@byDayTrendPeakLabel": {
+    "placeholders": {
+      "dayLabel": {},
+      "amountText": {},
+      "countText": {}
+    }
+  },
+  "byDayTrendTapHint": "チャートをタップでその日の合計金額と件数を表示。同じ日をもう一度タップするか長押しで解除",
+  "byDayTrendDayDetail": "{dayLabel} · {amountText} · 支払い {countText} 件",
+  "@byDayTrendDayDetail": {
+    "placeholders": {
+      "dayLabel": {},
+      "amountText": {},
+      "countText": {}
+    }
+  },
+  "overviewLargestExpenseAttributionLabel": "最大支出の内訳",
+  "overviewCategoryAnomalyText": "今回のTopカテゴリ「{category}」は過去平均より {percent}% 高いです",
+  "dataSelfCheckTooltip": "データ自己チェック",
+  "dataSelfCheckTitle": "データ整合性チェック",
+  "dataSelfCheckPassed": "配分データは整合しています",
+  "@overviewCategoryAnomalyText": {
+    "placeholders": {
+      "category": {},
+      "percent": {}
+    }
+  },
+  "bulkChangeCategory": "カテゴリ一括変更",
+  "bulkChangePayer": "支払者一括変更",
+  "opsSettingsMenuItem": "運用設定",
+  "opsSettingsTitle": "運用設定",
+  "backupFrequencyTitle": "自動バックアップ頻度",
+  "backupFrequencyHint": "自動バックアップの実行間隔を設定",
+  "performancePanelTitle": "ビルド回数パネル",
+  "performancePanelEmpty": "ビルド統計はまだありません",
+  "tripCardSortMenuTooltip": "メンバー並び替え",
+  "byDayResetFilters": "リセット",
+  "tripCardRiskLow": "低",
+  "tripCardRiskMedium": "中",
+  "tripCardRiskHigh": "高",
+  "tripCardRiskLabel": "リスク: {level}",
+  "@tripCardRiskLabel": {
+    "placeholders": {
+      "level": {}
+    }
+  },
+  "importDiagnosticsImportFixedButton": "修復結果でインポート",
+  "emptyStateActionHint": "フィルターを調整するか、新しい記録を追加してください。",
+  "planTabLabel": "プラン",
+  "planPackingTitle": "持ち物準備",
+  "planPackingCountLabel": "持ち物 {count}",
+  "@planPackingCountLabel": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "planPackingEmpty": "持ち物はまだありません",
+  "planPackingRequired": "必須",
+  "planPackingNote": "メモ",
+  "planAddPacking": "持ち物を追加",
+  "planEditPacking": "持ち物を編集",
+  "planChecklistTitle": "チェックリスト",
+  "planChecklistCountLabel": "チェック {count}",
+  "@planChecklistCountLabel": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "planChecklistEmpty": "チェック項目はまだありません",
+  "planAddChecklist": "チェック項目を追加",
+  "planEditChecklist": "チェック項目を編集",
+  "planSetReminder": "リマインダーを設定",
+  "planReminderNotSet": "リマインダー未設定",
+  "planReminderAt": "通知時刻: {timeText}",
+  "@planReminderAt": {
+    "placeholders": {
+      "timeText": {}
+    }
+  },
+  "planDefaultReminderEnabled": "チェックリスト通知",
+  "planDefaultReminderAt": "通知時刻: {timeText}",
+  "@planDefaultReminderAt": {
+    "placeholders": {
+      "timeText": {}
+    }
+  },
+  "planByDayTitle": "日ごと",
+  "planMasterTitle": "旅程プラン",
+  "planEditingStatusEditing": "編集中",
+  "planEditingStatusSaved": "自動保存済み",
+  "planTravelDateTimeLabel": "日時",
+  "planTravelDateTimeNotSet": "未設定",
+  "planTravelPickDateTime": "設定",
+  "planTravelClearDateTime": "クリア",
+  "planViewAllDaysButton": "一覧",
+  "planViewAllDaysTitle": "全日程のプラン",
+  "planDayNotesCountLabel": "日次メモ {count}",
+  "@planDayNotesCountLabel": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "planDayEmpty": "この日の予定はまだありません",
+  "planEditDayText": "編集",
+  "planDayHint": "メモ・リンク・リマインダーなど…",
+  "planAddImage": "ローカル画像を追加",
+  "planNoImages": "画像なし",
+  "planImageMissing": "ファイルなし",
+  "planRemoveImage": "画像を削除",
+  "planTodayCardTitle": "今日の予定",
+  "planTodayLabel": "本日",
+  "planFirstDayLabel": "初日",
+  "planTripEndedGreeting": "旅は終了しました。素敵な思い出になれば嬉しいです。",
+  "planOptionalItemsHint": "任意アイテム {count} 件はチェックリストから省略されています",
+  "@planOptionalItemsHint": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "planBatchAddPacking": "クイック入力",
+  "planPackingNameField": "持ち物 {index}",
+  "@planPackingNameField": {
+    "placeholders": {
+      "index": {}
+    }
+  },
+  "planTravelGlobalSectionTitle": "移動手段",
+  "planTravelGlobalIntro": "旅行全体に適用（下の日ごとのメモとは別）。",
+  "planTravelOutboundTitle": "往路",
+  "planTravelReturnTitle": "復路",
+  "planTravelMode_plane": "飛行機",
+  "planTravelMode_high_speed_rail": "新幹線・高鉄",
+  "planTravelMode_train": "在来線・列車",
+  "planTravelMode_self_drive": "レンタカー・自家用車",
+  "planTravelMode_tour_group": "ツアー",
+  "planTravelMode_other": "その他",
+  "planTravelModeNotSet": "未設定",
+  "planNotificationReminderHint": "チェックのリマインダーを受け取るには、OSの設定で通知を許可してください。",
+  "planImagesOnlySummary": "画像 {count} 枚",
+  "@planImagesOnlySummary": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryPlanPacking": "計画-持ち物: {count}",
+  "@importDiagnosticsSummaryPlanPacking": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryPlanChecklist": "計画-チェック: {count}",
+  "@importDiagnosticsSummaryPlanChecklist": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryPlanDays": "計画-日次メモ: {count}",
+  "@importDiagnosticsSummaryPlanDays": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryPlanImages": "計画-画像: {count}",
+  "@importDiagnosticsSummaryPlanImages": {
+    "placeholders": {
+      "count": {}
+    }
+  }
+}

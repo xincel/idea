@@ -1,0 +1,27 @@
+{
+  "@@locale": "en",
+  "appTitle": "Travel Budget",
+  "languageLabel": "Language",
+  "languageName_zhHans": "Simplified Chinese",
+  "languageName_zhHant": "Traditional Chinese",
+  "languageName_en": "English",
+  "languageName_ja": "Japanese",
+
+  "tripDayLabel": "Day {dayNum} · {monthDay}",
+  "tripRangeLabel": "{startDate} — {endDate}",
+  "tripCardLine": "{days} days · {tripRange}",
+
+  "currencyLabel_CNY": "Chinese Yuan (CNY)",
+  "currencyLabel_USD": "US Dollar (USD)",
+  "currencyLabel_EUR": "Euro (EUR)",
+  "currencyLabel_JPY": "Japanese Yen (JPY)",
+  "currencyLabel_HKD": "Hong Kong Dollar (HKD)",
+
+  "expenseCategory_transport": "Transport",
+  "expenseCategory_food": "Food",
+  "expenseCategory_lodging": "Lodging",
+  "expenseCategory_ticket": "Tickets",
+  "expenseCategory_shopping": "Shopping",
+  "expenseCategory_other": "Other"
+}
+

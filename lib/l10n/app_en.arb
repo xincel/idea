@@ -1,0 +1,584 @@
+{
+  "@@locale": "en",
+  "appTitle": "Travel Budget",
+  "languageLabel": "Language",
+  "themeModeLabel": "Theme",
+  "themeModeSystem": "Follow system",
+  "themeModeLight": "Light",
+  "themeModeDark": "Dark",
+  "languageName_zhHans": "Simplified Chinese",
+  "languageName_zhHant": "Traditional Chinese",
+  "languageName_en": "English",
+  "languageName_ja": "Japanese",
+  "tripDayLabel": "Day {dayNum} · {monthDay}",
+  "tripRangeLabel": "{startDate} — {endDate}",
+  "tripCardLine": "{days} days · {tripRange}",
+  "currencyLabel_CNY": "Chinese Yuan (CNY)",
+  "currencyLabel_USD": "US Dollar (USD)",
+  "currencyLabel_EUR": "Euro (EUR)",
+  "currencyLabel_JPY": "Japanese Yen (JPY)",
+  "currencyLabel_HKD": "Hong Kong Dollar (HKD)",
+  "expenseCategory_transport": "✈️ Transport",
+  "expenseCategory_food": "🍔 Food",
+  "expenseCategory_lodging": "🏨 Lodging",
+  "expenseCategory_ticket": "🎫 Tickets",
+  "expenseCategory_shopping": "🛍️ Shopping",
+  "expenseCategory_entertainment": "🎬 Entertainment",
+  "expenseCategory_snacks": "🧋 Snacks & drinks",
+  "expenseCategory_medical": "💊 Medical",
+  "expenseCategory_communication": "📱 Comms & data",
+  "expenseCategory_other": "📌 Other",
+  "backupJsonLabel": "Backup JSON",
+  "backupShareSubjectTrip": "Travel Budget Trip Backup",
+  "onboardingWelcomeTitle": "Hi, welcome aboard",
+  "onboardingWelcomeMessage": "First time here? We'll show a mini walkthrough with the same layout as the real app: Trips → Members → Record expense → Ledger.",
+  "onboardingLaterButton": "Later",
+  "onboardingWalkthroughButton": "Watch demo",
+  "tripImportDefaultName": "Imported trip",
+  "closeButton": "Close",
+  "cancelButton": "Cancel",
+  "deleteButton": "Delete",
+  "tripNotFound": "Trip not found",
+  "expenseEditTitle": "Edit expense",
+  "expenseNewTitle": "Record expense",
+  "expenseDescriptionEmptyToast": "Please enter a description",
+  "expenseAmountInvalidToast": "Please enter a valid amount",
+  "expensePayerRequiredToast": "Please select a payer",
+  "expensePayerUnselectedHint": "Not selected",
+  "expenseSplitMembersEmptyToast": "Please select at least one split member",
+  "expenseDeleteDialogTitle": "Delete expense",
+  "expenseDeleteDialogContent": "Are you sure you want to delete this record?",
+  "expenseMembersEmptyState": "Please add members first",
+  "expenseAmountLabel": "Amount",
+  "expenseTitleLabel": "Description",
+  "expenseTitleHint": "Lunch, taxi…",
+  "expenseTitleOptionalHint": "Description (optional)",
+  "expenseUntitledFallback": "Untitled expense",
+  "expenseCategoryLabel": "Category",
+  "expenseDayDropdownLabel": "Date (within the trip)",
+  "expensePayerDropdownLabel": "Payer",
+  "expenseSplitMethodLabel": "Split method",
+  "expenseSplitAllLabel": "All members",
+  "expenseSplitSelectedLabel": "Specified",
+  "expenseSplitSingleLabel": "Single",
+  "expenseSingleSplitHint": "Only the payer bears this expense",
+  "expenseSelectedMembersHint": "Select members to split",
+  "expenseSplitPreviewTitle": "Split preview",
+  "expenseSplitPreviewExpandButton": "Show all",
+  "expenseSplitPreviewCollapseButton": "Collapse",
+  "expenseSplitPreviewSelectMembersHint": "Select split members to preview",
+  "expenseSplitPreviewEmptyHint": "No split data to preview yet",
+  "expenseSplitPreviewTotalLabel": "Total",
+  "expenseSplitPreviewPayerBadge": "Paid",
+  "expenseSplitPreviewOthers": "+ {count} others",
+  "@expenseSplitPreviewOthers": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "expenseSplitPreviewTotalMismatchHint": "Split total does not match the expense amount",
+  "saveExpenseButtonEditLabel": "Save",
+  "saveExpenseButtonNewLabel": "Save record",
+  "expenseListTitle": "Expense ledger",
+  "expenseListSearchHint": "Search by description",
+  "expenseListDayFilterLabel": "Day filter",
+  "emptyExpenseListTitle": "No expenses",
+  "emptyExpenseListSubtitle": "Add your first record using “Record expense” below.",
+  "addExpenseBottomNavLabel": "Record expense",
+  "pleaseAddMembersFirst": "Please add members first",
+  "overviewTitle": "Trip rhythm",
+  "overviewSpentLabel": "Spent",
+  "overviewSpentByDayTitle": "Daily spending (up to today)",
+  "overviewTripNotStartedYet": "The trip has not started yet",
+  "overviewViewMembersTooltip": "View member details",
+  "overviewMembersDialogTitle": "Members on {dayLabel}",
+  "@overviewMembersDialogTitle": {
+    "placeholders": {
+      "dayLabel": {}
+    }
+  },
+  "overviewNoMembersData": "No member spending data",
+  "overviewCollapseDailyButton": "Collapse",
+  "overviewExpandDailyButton": "Show all...",
+  "overviewTotalBudgetLabel": "Total budget",
+  "overviewRemainingLabel": "Remaining",
+  "overviewBudgetSectionTitle": "Budget status",
+  "overviewDaysLabel": "Days",
+  "overviewMembersLabel": "Members",
+  "overviewCategoryStatsTitle": "Category statistics",
+  "overviewNoCategoryData": "No category data yet",
+  "overviewCategorySharePercent": "{percent}%",
+  "@overviewCategorySharePercent": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "overviewExtraStatsTitle": "More statistics",
+  "overviewAvgPerMemberLabel": "Average per member",
+  "overviewAvgPerSpentDayLabel": "Average per spending day",
+  "overviewRecordedExpensesCountLabel": "Recorded expenses",
+  "overviewTopSpendingDayLabel": "Highest spending day",
+  "overviewTodaySpentLabel": "Spent today",
+  "overviewLargestExpenseLabel": "Largest expense",
+  "overviewBudgetUsedPercentLabel": "Budget used",
+  "overviewSpendingPaceLabel": "Spending pace",
+  "overviewPaceCompareTitle": "Pace comparison",
+  "overviewTimeProgressLabel": "Time",
+  "overviewBudgetProgressLabel": "Budget",
+  "overviewPaceFasterLabel": "{percent}% faster than trip schedule",
+  "@overviewPaceFasterLabel": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "overviewPaceSlowerLabel": "{percent}% slower than trip schedule",
+  "@overviewPaceSlowerLabel": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "overviewSuggestionTitle": "Suggested per person/day quota (grid split)",
+  "overviewHintTitle": "Tip",
+  "overviewHintBody": "Use “Matrix” for a people × days table: in each cell, compare what someone paid that day with their split share. Header rows show day totals and labels. Trip budget adds a gentle over-quota tint.",
+  "byPersonSettlementHintTitle": "Settlement suggestions",
+  "byPersonHideSettlementButton": "Hide",
+  "byPersonShowSettlementButton": "Show",
+  "byPersonCopySettlementButton": "Copy",
+  "byPersonSettlementCopiedToast": "Settlement suggestions copied",
+  "byPersonSettlementTransferLine": "{fromName} pays {toName} {amount}",
+  "@byPersonSettlementTransferLine": {
+    "placeholders": {
+      "fromName": {},
+      "toName": {},
+      "amount": {}
+    }
+  },
+  "byPersonPaidLabel": "Paid: {amount}",
+  "@byPersonPaidLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "byPersonShouldShareLabel": "Should share: {amount}",
+  "@byPersonShouldShareLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "byPersonSplitMembersLabel": "Split: {names}",
+  "@byPersonSplitMembersLabel": {
+    "placeholders": {
+      "names": {}
+    }
+  },
+  "byPersonRolePaidAndShared": "Paid + shared",
+  "byPersonRolePaidOnly": "Paid only",
+  "byPersonRoleSharedOnly": "Shared only",
+  "byPersonNetReceivableLabel": "Receivable: {amount}",
+  "@byPersonNetReceivableLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "byPersonNetPayableLabel": "Payable: {amount}",
+  "@byPersonNetPayableLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "byPersonNetSettledLabel": "Settled",
+  "byPersonSettlementCopyTitle": "Settlement suggestions for {tripName}",
+  "@byPersonSettlementCopyTitle": {
+    "placeholders": {
+      "tripName": {}
+    }
+  },
+  "byPersonPercentLine": "{percent}% of recorded expenses for this trip",
+  "byDaySortLabel": "Sort details",
+  "byDaySortAmountDesc": "Amount (high to low)",
+  "byDaySortAmountAsc": "Amount (low to high)",
+  "byDaySortLatestFirst": "Latest first",
+  "byDayFilterCategoryLabel": "Category filter",
+  "byDayFilterAllOption": "All",
+  "byDayFilterPayerLabel": "Payer filter",
+  "byDayNoMatchingExpenses": "No expenses match current filters",
+  "byDaySplitMembersLabel": "Split: {names}",
+  "@byDaySplitMembersLabel": {
+    "placeholders": {
+      "names": {}
+    }
+  },
+  "matrixTableTitle": "People × days",
+  "matrixTableIntro": "Each cell: top = that member’s out-of-pocket total as payer that day; bottom = their split share that day. Colors compare the two. The row under the day labels shows total logged spend per day.",
+  "matrixBudgetHintLine": "Budget guide: about {moneyText} per person-day · split line gets an extra tint when over",
+  "@matrixBudgetHintLine": {
+    "placeholders": {
+      "moneyText": {}
+    }
+  },
+  "matrixNoBudgetTableHint": "No trip budget — only payer vs. share background colors apply.",
+  "matrixLegendPaidShort": "Paid (as payer)",
+  "matrixLegendShareShort": "Split share",
+  "matrixLegendBalanced": "Paid = share",
+  "matrixLegendPaidMore": "Paid more than share",
+  "matrixLegendShareMore": "Share higher than paid",
+  "matrixStatSummaryTitle": "At a glance",
+  "matrixStatMismatchCells": "{count} person-day cells where payer total ≠ split share",
+  "@matrixStatMismatchCells": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "matrixStatBudgetProgress": "{budgetPct}% of budget used · {timePct}% of trip time elapsed",
+  "@matrixStatBudgetProgress": {
+    "placeholders": {
+      "budgetPct": {},
+      "timePct": {}
+    }
+  },
+  "matrixStatNoBudgetForProgress": "Set a trip budget to compare spending pace with trip progress.",
+  "matrixDayBillsRowLabel": "Day spend",
+  "matrixCornerLabel": "People \\ Day",
+  "matrixScrollAlignText": "Day 1 is the first calendar day of this trip ({firstDayLabel}).",
+  "@matrixScrollAlignText": {
+    "placeholders": {
+      "firstDayLabel": {}
+    }
+  },
+  "tripMembersTitle": "Companions",
+  "cannotRemoveMemberReferencedContent": "This member is referenced in expenses and cannot be removed",
+  "tripMustKeepAtLeastOneMemberError": "At least one member must remain to record expenses",
+  "removeMemberDialogTitle": "Remove member",
+  "confirmRemoveMemberContent": "Are you sure you want to remove “{personName}”?",
+  "removeMemberButtonLabel": "Remove",
+  "addMemberBottomNavLabel": "Add members",
+  "addMemberDialogTitle": "New member",
+  "memberNameFieldLabel": "Name",
+  "memberNameFieldHint": "e.g. Xiao Wang",
+  "addMemberDialogAddButtonLabel": "Add",
+  "addMemberFailedSnack": "Add failed: {error}",
+  "defaultMemberName": "Me",
+  "tripNameEmptyToast": "Please enter a trip name",
+  "tripDateRangePickToast": "Please select a date range",
+  "tripEndBeforeStartToast": "End date cannot be earlier than start date",
+  "tripBudgetInvalidToast": "Invalid budget amount format",
+  "tripMembersEmptyToast": "Please add at least one travel companion",
+  "tripFormEditTitle": "Edit trip",
+  "tripFormNewTitle": "New trip",
+  "tripNameLabel": "Trip name",
+  "tripNameHintExample": "e.g. Kyoto spring",
+  "tripDateSectionTitle": "Trip dates",
+  "tripDatePickHint": "Tap to select",
+  "currencyPickerLabel": "Currency",
+  "totalBudgetOptionalLabel": "Total budget (optional)",
+  "totalBudgetOptionalHint": "Leave empty to only track expenses",
+  "tripMembersSectionTitle": "Travel companions",
+  "tripMemberFieldLabel": "Member {index}",
+  "saveTripButtonEditLabel": "Save",
+  "createAndEnterButtonLabel": "Create and enter",
+  "exportBackupSavedSnack": "Backup saved",
+  "exportFailedSnack": "Export failed: {error}",
+  "errorCenterText": "Error: {error}",
+  "tripNotFoundOrDeletedMessage": "Trip not found or has been deleted",
+  "returnButtonLabel": "Back",
+  "ledgerTooltip": "Expense ledger",
+  "exportJsonTooltip": "Export JSON",
+  "membersTooltip": "Members",
+  "editTripTooltip": "Edit trip",
+  "overviewTabLabel": "Overview",
+  "byPersonTabLabel": "By person",
+  "byDayTabLabel": "By day",
+  "matrixTabLabel": "Matrix",
+  "selectedTripsTitle": "{count} selected",
+  "exitMultiSelectTooltip": "Exit multi-select",
+  "selectAllButton": "Select all",
+  "exportSelectedTooltip": "Export selected",
+  "importTripsMenuItem": "Import trips from file",
+  "multiExportBackupMenuItem": "Multi-select / Export backup",
+  "moreActionsMenuItem": "More actions",
+  "aboutMenuItem": "About",
+  "donateMenuItem": "Donate / Support",
+  "aboutDialogTitle": "About",
+  "aboutDialogContent": "Travel Budget\n\nTrack travel expenses locally, and view splits by person and day. Data stays on this device; JSON backups are saved and shared by you.",
+  "donateDialogTitle": "Donate / Support",
+  "donateDialogContent": "Thanks for using Travel Budget. If you'd like to support ongoing improvements, please leave a review in the app store or recommend the app to friends who need expense tracking and trip splitting.",
+  "loadTripsFailed": "Failed to load: {error}",
+  "emptyTripsTitle": "No trips yet",
+  "emptyTripsSubtitle": "Use “New Trip” at the bottom to add your first trip,\nthen start recording expenses and viewing splits.",
+  "newTripButtonLabel": "New Trip",
+  "tripListSearchHint": "Search trips",
+  "tripListSortLabel": "Sort trips",
+  "tripListSortRecentlyUpdated": "Recently updated",
+  "tripListSortStartDate": "Start date",
+  "tripListSortBudgetRisk": "Budget risk",
+  "exportTripsNoSelectionPrompt": "Please select trips to export first",
+  "importTripsSuccess": "Imported {count} trip(s)",
+  "importTripsFailed": "Import failed: {error}",
+  "exportTripsFailed": "Export failed: {error}",
+  "deleteTripDialogTitle": "Delete trip",
+  "deleteTripDialogContent": "This will delete all expenses and members in this trip and cannot be undone.",
+  "tripCardUsedLabel": "Used {amount}",
+  "tripCardBudgetLabel": "Budget {amount}",
+  "tripCardPerMemberLabel": "Per member {amount}",
+  "tripCardDailyRemainingBudgetLabel": "Remaining per day {amount}",
+  "tripCardMemberActualSpendTitle": "Member actual spending",
+  "tripCardMoreMembersHint": "+ {count} more members",
+  "@tripCardMoreMembersHint": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "tripCardCollapseMembersButton": "Collapse",
+  "tripCardMemberSummaryTitle": "{name} recent summary",
+  "@tripCardMemberSummaryTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "tripCardMemberSummaryPaidLabel": "Recent paid total: {amount}",
+  "@tripCardMemberSummaryPaidLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "tripCardMemberSummaryEmpty": "No recent records",
+  "tripCardRecordedLabel": "Recorded {amount}",
+  "tripCardQuickLedger": "Ledger",
+  "tripCardQuickEdit": "Edit",
+  "tripCardQuickMembers": "Members",
+  "tripCardStatsExpandTitle": "Budget & breakdown",
+  "importDiagnosticsTitle": "Import diagnostics",
+  "importDiagnosticsReady": "Ready to import",
+  "importDiagnosticsBlocked": "Cannot import this file",
+  "importDiagnosticsSummaryTrips": "Trips: {count}",
+  "@importDiagnosticsSummaryTrips": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryPersons": "Members: {count}",
+  "@importDiagnosticsSummaryPersons": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryExpenses": "Expenses: {count}",
+  "@importDiagnosticsSummaryExpenses": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryAllocations": "Allocations: {count}",
+  "@importDiagnosticsSummaryAllocations": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsAutoFixApplied": "Auto-fix applied for recoverable issues",
+  "importDiagnosticsNoAutoFix": "No auto-fix needed",
+  "importDiagnosticsIssuesTitle": "Diagnostics details",
+  "importDiagnosticsNoIssues": "No issues found",
+  "importDiagnosticsImportButton": "Import data",
+  "importDiagnosticsImportDisabledButton": "Fix required before import",
+  "importIssueInvalidJson": "Invalid JSON format",
+  "importIssueInvalidRoot": "Invalid root structure",
+  "importIssueUnsupportedSchema": "Unsupported schema version",
+  "importIssueMissingTrips": "Missing trips array",
+  "importIssueEmptyTrips": "No trips found",
+  "importIssueSkipInvalidTripItems": "Skipped invalid trip items",
+  "importIssueMissingTrip": "Missing trip object",
+  "importIssueMissingCoreLists": "Missing persons/expenses/allocations",
+  "importIssueFixTripName": "Trip name auto-filled",
+  "importIssueSkipInvalidPerson": "Invalid member skipped",
+  "importIssueFixSelectedToPayerOnly": "Invalid selected split fixed to payer-only",
+  "importIssueNoValidPerson": "No valid member left",
+  "importIssueNoRecoverableTrips": "No recoverable trips",
+  "importIssueUnknown": "Unknown issue",
+  "tripCardOverSpeedBadge": "Overspeed spending",
+  "tripCardSortByAmount": "Amount",
+  "tripCardSortByName": "Name",
+  "overviewRemainingPerDayLabel": "Remaining / day",
+  "trashMenuItem": "Trash",
+  "auditMenuItem": "Recent changes",
+  "trashTitle": "Trash",
+  "trashEmpty": "Trash is empty",
+  "restoreButton": "Restore",
+  "auditTitle": "Recent changes",
+  "auditEmpty": "No recent changes",
+  "expenseQuickTemplateTitle": "Quick templates",
+  "byPersonFairnessTitle": "Fairness ranking",
+  "byDayHeatmapTitle": "Daily heatmap",
+  "byDayTrendTitle": "Daily trend",
+  "byDayTrendHint": "Dual-line chart: amount and payment count by date",
+  "byDayTrendAmountLegend": "Amount",
+  "byDayTrendCountLegend": "Count",
+  "byDayTrendPeakLabel": "Peak amount: {dayLabel} · {amountText} · peak count {countText}",
+  "@byDayTrendPeakLabel": {
+    "placeholders": {
+      "dayLabel": {},
+      "amountText": {},
+      "countText": {}
+    }
+  },
+  "byDayTrendTapHint": "Tap the chart for a day’s amount and payment count. Tap the same day again or long-press to clear",
+  "byDayTrendDayDetail": "{dayLabel} · {amountText} · {countText} payments",
+  "@byDayTrendDayDetail": {
+    "placeholders": {
+      "dayLabel": {},
+      "amountText": {},
+      "countText": {}
+    }
+  },
+  "overviewLargestExpenseAttributionLabel": "Largest expense attribution",
+  "overviewCategoryAnomalyText": "Top category {category} is {percent}% higher than historical average",
+  "dataSelfCheckTooltip": "Data self-check",
+  "dataSelfCheckTitle": "Data consistency check",
+  "dataSelfCheckPassed": "All allocations are consistent",
+  "@overviewCategoryAnomalyText": {
+    "placeholders": {
+      "category": {},
+      "percent": {}
+    }
+  },
+  "bulkChangeCategory": "Bulk change category",
+  "bulkChangePayer": "Bulk change payer",
+  "opsSettingsMenuItem": "Ops settings",
+  "opsSettingsTitle": "Ops settings",
+  "backupFrequencyTitle": "Auto backup frequency",
+  "backupFrequencyHint": "Choose how often automatic backups run",
+  "performancePanelTitle": "Build count panel",
+  "performancePanelEmpty": "No build stats yet",
+  "tripCardSortMenuTooltip": "Sort members",
+  "byDayResetFilters": "Reset",
+  "tripCardRiskLow": "Low",
+  "tripCardRiskMedium": "Medium",
+  "tripCardRiskHigh": "High",
+  "tripCardRiskLabel": "Risk: {level}",
+  "@tripCardRiskLabel": {
+    "placeholders": {
+      "level": {}
+    }
+  },
+  "importDiagnosticsImportFixedButton": "Import with fixes",
+  "emptyStateActionHint": "Try changing filters or add new records.",
+  "planTabLabel": "Plan",
+  "planPackingTitle": "Packing items",
+  "planPackingCountLabel": "Packing {count}",
+  "@planPackingCountLabel": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "planPackingEmpty": "No packing items yet",
+  "planPackingRequired": "Required",
+  "planPackingNote": "Note",
+  "planAddPacking": "Add packing item",
+  "planEditPacking": "Edit packing item",
+  "planChecklistTitle": "Checklist",
+  "planChecklistCountLabel": "Checklist {count}",
+  "@planChecklistCountLabel": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "planChecklistEmpty": "No checklist items",
+  "planAddChecklist": "Add checklist item",
+  "planEditChecklist": "Edit checklist item",
+  "planSetReminder": "Set reminder",
+  "planReminderNotSet": "Reminder not set",
+  "planReminderAt": "Reminder: {timeText}",
+  "@planReminderAt": {
+    "placeholders": {
+      "timeText": {}
+    }
+  },
+  "planDefaultReminderEnabled": "Checklist reminder",
+  "planDefaultReminderAt": "Reminder: {timeText}",
+  "@planDefaultReminderAt": {
+    "placeholders": {
+      "timeText": {}
+    }
+  },
+  "planByDayTitle": "Day-by-day",
+  "planMasterTitle": "Trip plan",
+  "planEditingStatusEditing": "Editing",
+  "planEditingStatusSaved": "Auto-saved",
+  "planTravelDateTimeLabel": "Date & time",
+  "planTravelDateTimeNotSet": "Not set",
+  "planTravelPickDateTime": "Set",
+  "planTravelClearDateTime": "Clear",
+  "planViewAllDaysButton": "View",
+  "planViewAllDaysTitle": "All daily plans",
+  "planDayNotesCountLabel": "Day notes {count}",
+  "@planDayNotesCountLabel": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "planDayEmpty": "Nothing added for this day yet",
+  "planEditDayText": "Edit",
+  "planDayHint": "Notes, links, or reminders for this day…",
+  "planAddImage": "Add local images",
+  "planNoImages": "No images",
+  "planImageMissing": "Missing file",
+  "planRemoveImage": "Remove image",
+  "planTodayCardTitle": "Today's plan",
+  "planTodayLabel": "Today",
+  "planFirstDayLabel": "First day",
+  "planTripEndedGreeting": "Trip completed. Hope you had a wonderful journey.",
+  "planOptionalItemsHint": "{count} optional items are hidden from checklist",
+  "@planOptionalItemsHint": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "planBatchAddPacking": "Quick entry",
+  "planPackingNameField": "Item {index}",
+  "@planPackingNameField": {
+    "placeholders": {
+      "index": {}
+    }
+  },
+  "planTravelGlobalSectionTitle": "Travel mode",
+  "planTravelGlobalIntro": "Applies to the whole trip (not tied to a single day in the list below).",
+  "planTravelOutboundTitle": "Outbound",
+  "planTravelReturnTitle": "Return",
+  "planTravelMode_plane": "Flight",
+  "planTravelMode_high_speed_rail": "High-speed train",
+  "planTravelMode_train": "Train (conventional)",
+  "planTravelMode_self_drive": "Car / driving",
+  "planTravelMode_tour_group": "Group tour",
+  "planTravelMode_other": "Other",
+  "planTravelModeNotSet": "Not set",
+  "planNotificationReminderHint": "Allow notifications if you want checklist reminders to appear.",
+  "planImagesOnlySummary": "{count} image(s)",
+  "@planImagesOnlySummary": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryPlanPacking": "Plan packing: {count}",
+  "@importDiagnosticsSummaryPlanPacking": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryPlanChecklist": "Plan checklist: {count}",
+  "@importDiagnosticsSummaryPlanChecklist": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryPlanDays": "Plan day notes: {count}",
+  "@importDiagnosticsSummaryPlanDays": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryPlanImages": "Plan images: {count}",
+  "@importDiagnosticsSummaryPlanImages": {
+    "placeholders": {
+      "count": {}
+    }
+  }
+}

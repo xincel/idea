@@ -1,0 +1,27 @@
+{
+  "@@locale": "zh_Hans",
+  "appTitle": "旅行预算",
+  "languageLabel": "语言",
+  "languageName_zhHans": "简体中文",
+  "languageName_zhHant": "繁體中文",
+  "languageName_en": "英文",
+  "languageName_ja": "日文",
+
+  "tripDayLabel": "第{dayNum}天 · {monthDay}",
+  "tripRangeLabel": "{startDate} — {endDate}",
+  "tripCardLine": "{days} 天 · {tripRange}",
+
+  "currencyLabel_CNY": "人民币（CNY）",
+  "currencyLabel_USD": "美元（USD）",
+  "currencyLabel_EUR": "欧元（EUR）",
+  "currencyLabel_JPY": "日元（JPY）",
+  "currencyLabel_HKD": "港币（HKD）",
+
+  "expenseCategory_transport": "交通",
+  "expenseCategory_food": "餐饮",
+  "expenseCategory_lodging": "住宿",
+  "expenseCategory_ticket": "门票",
+  "expenseCategory_shopping": "购物",
+  "expenseCategory_other": "其他"
+}
+

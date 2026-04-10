@@ -1,0 +1,584 @@
+{
+  "@@locale": "zh_Hant",
+  "appTitle": "旅行預算",
+  "languageLabel": "語言",
+  "themeModeLabel": "主題",
+  "themeModeSystem": "跟隨系統",
+  "themeModeLight": "淺色",
+  "themeModeDark": "深色",
+  "languageName_zhHans": "簡體中文",
+  "languageName_zhHant": "繁體中文",
+  "languageName_en": "英文",
+  "languageName_ja": "日文",
+  "tripDayLabel": "第{dayNum}天 · {monthDay}",
+  "tripRangeLabel": "{startDate} — {endDate}",
+  "tripCardLine": "{days} 天 · {tripRange}",
+  "currencyLabel_CNY": "人民幣（CNY）",
+  "currencyLabel_USD": "美元（USD）",
+  "currencyLabel_EUR": "歐元（EUR）",
+  "currencyLabel_JPY": "日圓（JPY）",
+  "currencyLabel_HKD": "港幣（HKD）",
+  "expenseCategory_transport": "✈️ 交通",
+  "expenseCategory_food": "🍔 飲食",
+  "expenseCategory_lodging": "🏨 住宿",
+  "expenseCategory_ticket": "🎫 門票",
+  "expenseCategory_shopping": "🛍️ 購物",
+  "expenseCategory_entertainment": "🎬 娛樂",
+  "expenseCategory_snacks": "🧋 零食飲料",
+  "expenseCategory_medical": "💊 醫療",
+  "expenseCategory_communication": "📱 通訊流量",
+  "expenseCategory_other": "📌 其他",
+  "backupJsonLabel": "備份 JSON",
+  "backupShareSubjectTrip": "旅行預算行程備份",
+  "onboardingWelcomeTitle": "嗨，歡迎上車",
+  "onboardingWelcomeMessage": "第一次來？我們會用和真介面同款佈局的迷你演示，帶著你走一圈：行程 → 成員 → 記一筆 → 明細。",
+  "onboardingLaterButton": "稍後",
+  "onboardingWalkthroughButton": "看演示",
+  "tripImportDefaultName": "匯入的行程",
+  "closeButton": "關閉",
+  "cancelButton": "取消",
+  "deleteButton": "刪除",
+  "tripNotFound": "行程不存在",
+  "expenseEditTitle": "編輯支出",
+  "expenseNewTitle": "記一筆",
+  "expenseDescriptionEmptyToast": "請填寫說明",
+  "expenseAmountInvalidToast": "請輸入有效金額",
+  "expensePayerRequiredToast": "請選擇付款人",
+  "expensePayerUnselectedHint": "未選擇",
+  "expenseSplitMembersEmptyToast": "請至少選擇一名分攤成員",
+  "expenseDeleteDialogTitle": "刪除支出",
+  "expenseDeleteDialogContent": "確定刪除這筆記錄？",
+  "expenseMembersEmptyState": "請先新增成員",
+  "expenseAmountLabel": "金額",
+  "expenseTitleLabel": "說明",
+  "expenseTitleHint": "午餐、搭車…",
+  "expenseTitleOptionalHint": "說明（可選）",
+  "expenseUntitledFallback": "未命名支出",
+  "expenseCategoryLabel": "分類",
+  "expenseDayDropdownLabel": "發生日（行程內）",
+  "expensePayerDropdownLabel": "付款人",
+  "expenseSplitMethodLabel": "分攤方式",
+  "expenseSplitAllLabel": "全員",
+  "expenseSplitSelectedLabel": "指定",
+  "expenseSplitSingleLabel": "單人",
+  "expenseSingleSplitHint": "這筆僅由付款人承擔",
+  "expenseSelectedMembersHint": "選擇參與分攤的成員",
+  "expenseSplitPreviewTitle": "分攤預覽",
+  "expenseSplitPreviewExpandButton": "展開",
+  "expenseSplitPreviewCollapseButton": "收起",
+  "expenseSplitPreviewSelectMembersHint": "請選擇分攤成員以產生預覽",
+  "expenseSplitPreviewEmptyHint": "暫無可預覽的分攤資料",
+  "expenseSplitPreviewTotalLabel": "合計",
+  "expenseSplitPreviewPayerBadge": "已付",
+  "expenseSplitPreviewOthers": "其餘 {count} 人",
+  "@expenseSplitPreviewOthers": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "expenseSplitPreviewTotalMismatchHint": "分攤合計與支出金額不一致",
+  "saveExpenseButtonEditLabel": "保存",
+  "saveExpenseButtonNewLabel": "保存記錄",
+  "expenseListTitle": "支出明細",
+  "expenseListSearchHint": "按說明搜尋",
+  "expenseListDayFilterLabel": "按天篩選",
+  "emptyExpenseListTitle": "暫無支出",
+  "emptyExpenseListSubtitle": "使用底部「記一筆」新增第一筆記錄。",
+  "addExpenseBottomNavLabel": "記一筆",
+  "pleaseAddMembersFirst": "請先新增成員",
+  "overviewTitle": "行程節奏",
+  "overviewSpentLabel": "已花費",
+  "overviewSpentByDayTitle": "每日花費（截至今天）",
+  "overviewTripNotStartedYet": "行程尚未開始",
+  "overviewViewMembersTooltip": "查看成員明細",
+  "overviewMembersDialogTitle": "{dayLabel} 成員花費",
+  "@overviewMembersDialogTitle": {
+    "placeholders": {
+      "dayLabel": {}
+    }
+  },
+  "overviewNoMembersData": "暫無成員花費資料",
+  "overviewCollapseDailyButton": "收起",
+  "overviewExpandDailyButton": "展開全部...",
+  "overviewTotalBudgetLabel": "總預算",
+  "overviewRemainingLabel": "剩餘",
+  "overviewBudgetSectionTitle": "預算狀態",
+  "overviewDaysLabel": "天數",
+  "overviewMembersLabel": "成員",
+  "overviewCategoryStatsTitle": "分類統計",
+  "overviewNoCategoryData": "暫無分類資料",
+  "overviewCategorySharePercent": "{percent}%",
+  "@overviewCategorySharePercent": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "overviewExtraStatsTitle": "更多統計",
+  "overviewAvgPerMemberLabel": "人均花費",
+  "overviewAvgPerSpentDayLabel": "有花費日均值",
+  "overviewRecordedExpensesCountLabel": "記錄筆數",
+  "overviewTopSpendingDayLabel": "花費最高日",
+  "overviewTodaySpentLabel": "今日花費",
+  "overviewLargestExpenseLabel": "最大單筆",
+  "overviewBudgetUsedPercentLabel": "預算已使用",
+  "overviewSpendingPaceLabel": "消費節奏",
+  "overviewPaceCompareTitle": "節奏對比",
+  "overviewTimeProgressLabel": "時間",
+  "overviewBudgetProgressLabel": "預算",
+  "overviewPaceFasterLabel": "比行程進度快 {percent}%",
+  "@overviewPaceFasterLabel": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "overviewPaceSlowerLabel": "比行程進度慢 {percent}%",
+  "@overviewPaceSlowerLabel": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
+  "overviewSuggestionTitle": "建議每人/每日額度（格子平均分配）",
+  "overviewHintTitle": "提示",
+  "overviewHintBody": "「矩陣」是人×天表格：每格上方為成員當天實際墊付，下方為當天分攤份額，底色對比二者；表頭下另有「當日支出」行。設定總預算後，分攤行超過建議人均天額度會疊加淺色提示。",
+  "byPersonSettlementHintTitle": "結算建議",
+  "byPersonHideSettlementButton": "收起",
+  "byPersonShowSettlementButton": "展開",
+  "byPersonCopySettlementButton": "複製",
+  "byPersonSettlementCopiedToast": "已複製結算建議",
+  "byPersonSettlementTransferLine": "{fromName} 向 {toName} 支付 {amount}",
+  "@byPersonSettlementTransferLine": {
+    "placeholders": {
+      "fromName": {},
+      "toName": {},
+      "amount": {}
+    }
+  },
+  "byPersonPaidLabel": "已付：{amount}",
+  "@byPersonPaidLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "byPersonShouldShareLabel": "應分攤：{amount}",
+  "@byPersonShouldShareLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "byPersonSplitMembersLabel": "分攤成員：{names}",
+  "@byPersonSplitMembersLabel": {
+    "placeholders": {
+      "names": {}
+    }
+  },
+  "byPersonRolePaidAndShared": "已付且參與分攤",
+  "byPersonRolePaidOnly": "僅付款",
+  "byPersonRoleSharedOnly": "僅分攤",
+  "byPersonNetReceivableLabel": "應收：{amount}",
+  "@byPersonNetReceivableLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "byPersonNetPayableLabel": "應付：{amount}",
+  "@byPersonNetPayableLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "byPersonNetSettledLabel": "已結清",
+  "byPersonSettlementCopyTitle": "{tripName} 結算建議",
+  "@byPersonSettlementCopyTitle": {
+    "placeholders": {
+      "tripName": {}
+    }
+  },
+  "byPersonPercentLine": "{percent}% 佔本行程已記支出",
+  "byDaySortLabel": "明細排序",
+  "byDaySortAmountDesc": "金額由高到低",
+  "byDaySortAmountAsc": "金額由低到高",
+  "byDaySortLatestFirst": "最新優先",
+  "byDayFilterCategoryLabel": "分類篩選",
+  "byDayFilterAllOption": "全部",
+  "byDayFilterPayerLabel": "付款人篩選",
+  "byDayNoMatchingExpenses": "沒有符合篩選條件的支出",
+  "byDaySplitMembersLabel": "分攤成員：{names}",
+  "@byDaySplitMembersLabel": {
+    "placeholders": {
+      "names": {}
+    }
+  },
+  "matrixTableTitle": "人 × 天",
+  "matrixTableIntro": "每格第一行：該成員當天作為付款人墊付的金額；第二行：當天分攤份額。底色表示二者對比。日期列下方一行匯總當天記一筆總額。",
+  "matrixBudgetHintLine": "預算參考：人均每天約 {moneyText} · 分攤行超出時疊加淺色提示",
+  "@matrixBudgetHintLine": {
+    "placeholders": {
+      "moneyText": {}
+    }
+  },
+  "matrixNoBudgetTableHint": "未設行程總預算時僅顯示「墊付 vs 分攤」底色對比。",
+  "matrixLegendPaidShort": "墊付",
+  "matrixLegendShareShort": "分攤",
+  "matrixLegendBalanced": "墊付 = 分攤",
+  "matrixLegendPaidMore": "墊付多於分攤",
+  "matrixLegendShareMore": "分攤高於墊付",
+  "matrixStatSummaryTitle": "摘要",
+  "matrixStatMismatchCells": "有 {count} 個人×天格子：墊付合計 ≠ 分攤",
+  "@matrixStatMismatchCells": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "matrixStatBudgetProgress": "預算已用 {budgetPct}% · 行程時間已過 {timePct}%",
+  "@matrixStatBudgetProgress": {
+    "placeholders": {
+      "budgetPct": {},
+      "timePct": {}
+    }
+  },
+  "matrixStatNoBudgetForProgress": "設定行程總預算後，可對照時間與花費節奏。",
+  "matrixDayBillsRowLabel": "當日支出",
+  "matrixCornerLabel": "人 \\ 天",
+  "matrixScrollAlignText": "第 1 天即本行程首日（{firstDayLabel}）。",
+  "@matrixScrollAlignText": {
+    "placeholders": {
+      "firstDayLabel": {}
+    }
+  },
+  "tripMembersTitle": "同行成員",
+  "cannotRemoveMemberReferencedContent": "該成員仍在支出中被引用，無法刪除",
+  "tripMustKeepAtLeastOneMemberError": "至少保留一名成員才能記帳",
+  "removeMemberDialogTitle": "移除成員",
+  "confirmRemoveMemberContent": "確定移除「{personName}」？",
+  "removeMemberButtonLabel": "移除",
+  "addMemberBottomNavLabel": "新增成員",
+  "addMemberDialogTitle": "新成員",
+  "memberNameFieldLabel": "稱呼",
+  "memberNameFieldHint": "例如：小王",
+  "addMemberDialogAddButtonLabel": "新增",
+  "addMemberFailedSnack": "新增失敗：{error}",
+  "defaultMemberName": "我",
+  "tripNameEmptyToast": "請填寫行程名稱",
+  "tripDateRangePickToast": "請選擇日期區間",
+  "tripEndBeforeStartToast": "結束日期不能早於開始",
+  "tripBudgetInvalidToast": "預算金額格式不正確",
+  "tripMembersEmptyToast": "請至少填寫一名同行人員",
+  "tripFormEditTitle": "編輯行程",
+  "tripFormNewTitle": "新增行程",
+  "tripNameLabel": "行程名稱",
+  "tripNameHintExample": "例如 · 京都春日",
+  "tripDateSectionTitle": "行程日期",
+  "tripDatePickHint": "點選選擇",
+  "currencyPickerLabel": "幣種",
+  "totalBudgetOptionalLabel": "總預算（可選）",
+  "totalBudgetOptionalHint": "留空則只統計支出",
+  "tripMembersSectionTitle": "同行成員",
+  "tripMemberFieldLabel": "成員 {index}",
+  "saveTripButtonEditLabel": "儲存",
+  "createAndEnterButtonLabel": "建立並進入",
+  "exportBackupSavedSnack": "已儲存備份檔案",
+  "exportFailedSnack": "匯出失敗：{error}",
+  "errorCenterText": "錯誤: {error}",
+  "tripNotFoundOrDeletedMessage": "行程不存在或已刪除",
+  "returnButtonLabel": "返回",
+  "ledgerTooltip": "支出明細",
+  "exportJsonTooltip": "匯出 JSON",
+  "membersTooltip": "成員",
+  "editTripTooltip": "編輯行程",
+  "overviewTabLabel": "總覽",
+  "byPersonTabLabel": "按人",
+  "byDayTabLabel": "按天",
+  "matrixTabLabel": "矩陣",
+  "selectedTripsTitle": "已選 {count} 項",
+  "exitMultiSelectTooltip": "結束多選",
+  "selectAllButton": "全選",
+  "exportSelectedTooltip": "匯出所選",
+  "importTripsMenuItem": "從檔案匯入行程",
+  "multiExportBackupMenuItem": "多選 / 匯出備份",
+  "moreActionsMenuItem": "更多功能",
+  "aboutMenuItem": "關於",
+  "donateMenuItem": "捐贈 / 支持",
+  "aboutDialogTitle": "關於",
+  "aboutDialogContent": "旅行預算\n\n在本機記錄旅行支出，按人、按天查看分攤。資料保存在本裝置；備份為 JSON 檔案，由你自行儲存與分享。",
+  "donateDialogTitle": "捐贈 / 支持",
+  "donateDialogContent": "感謝使用「旅行預算」。若你願意支持持續改進，歡迎在 App Store 留下評價，或把應用推薦給需要記帳、分攤旅費的朋友。",
+  "loadTripsFailed": "載入失敗：{error}",
+  "emptyTripsTitle": "還沒有行程",
+  "emptyTripsSubtitle": "使用螢幕底部的「新增行程」加入第一站，\n再於行程內記支出、看分攤。",
+  "newTripButtonLabel": "新增行程",
+  "tripListSearchHint": "搜尋行程",
+  "tripListSortLabel": "行程排序",
+  "tripListSortRecentlyUpdated": "最近更新",
+  "tripListSortStartDate": "出發日期",
+  "tripListSortBudgetRisk": "預算風險",
+  "exportTripsNoSelectionPrompt": "請先選擇要匯出的行程",
+  "importTripsSuccess": "已匯入 {count} 個行程",
+  "importTripsFailed": "匯入失敗：{error}",
+  "exportTripsFailed": "匯出失敗：{error}",
+  "deleteTripDialogTitle": "刪除行程",
+  "deleteTripDialogContent": "將刪除此行程下所有支出與成員，且無法復原。",
+  "tripCardUsedLabel": "已用 {amount}",
+  "tripCardBudgetLabel": "預算 {amount}",
+  "tripCardPerMemberLabel": "人均 {amount}",
+  "tripCardDailyRemainingBudgetLabel": "剩餘可用/天 {amount}",
+  "tripCardMemberActualSpendTitle": "成員實際消費",
+  "tripCardMoreMembersHint": "還有 {count} 位成員",
+  "@tripCardMoreMembersHint": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "tripCardCollapseMembersButton": "收起",
+  "tripCardMemberSummaryTitle": "{name} 近期摘要",
+  "@tripCardMemberSummaryTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "tripCardMemberSummaryPaidLabel": "近期付款合計：{amount}",
+  "@tripCardMemberSummaryPaidLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "tripCardMemberSummaryEmpty": "暫無近期記錄",
+  "tripCardRecordedLabel": "已記 {amount}",
+  "tripCardQuickLedger": "支付明細",
+  "tripCardQuickEdit": "編輯詳情",
+  "tripCardQuickMembers": "成員",
+  "tripCardStatsExpandTitle": "預算與明細",
+  "importDiagnosticsTitle": "匯入診斷",
+  "importDiagnosticsReady": "可匯入",
+  "importDiagnosticsBlocked": "目前檔案無法匯入",
+  "importDiagnosticsSummaryTrips": "行程：{count}",
+  "@importDiagnosticsSummaryTrips": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryPersons": "成員：{count}",
+  "@importDiagnosticsSummaryPersons": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryExpenses": "支出：{count}",
+  "@importDiagnosticsSummaryExpenses": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryAllocations": "分攤：{count}",
+  "@importDiagnosticsSummaryAllocations": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsAutoFixApplied": "已自動修復可恢復問題",
+  "importDiagnosticsNoAutoFix": "無需自動修復",
+  "importDiagnosticsIssuesTitle": "診斷詳情",
+  "importDiagnosticsNoIssues": "未發現問題",
+  "importDiagnosticsImportButton": "匯入資料",
+  "importDiagnosticsImportDisabledButton": "需先修復後匯入",
+  "importIssueInvalidJson": "JSON 格式無效",
+  "importIssueInvalidRoot": "根結構無效",
+  "importIssueUnsupportedSchema": "不支援的 schema 版本",
+  "importIssueMissingTrips": "缺少 trips 陣列",
+  "importIssueEmptyTrips": "未發現可匯入行程",
+  "importIssueSkipInvalidTripItems": "已跳過無效行程項目",
+  "importIssueMissingTrip": "缺少 trip 物件",
+  "importIssueMissingCoreLists": "缺少 persons/expenses/allocations",
+  "importIssueFixTripName": "已自動補上行程名稱",
+  "importIssueSkipInvalidPerson": "已跳過無效成員",
+  "importIssueFixSelectedToPayerOnly": "指定分攤異常，已改為僅付款人承擔",
+  "importIssueNoValidPerson": "沒有可用成員",
+  "importIssueNoRecoverableTrips": "沒有可恢復行程",
+  "importIssueUnknown": "未知問題",
+  "tripCardOverSpeedBadge": "超速消費",
+  "tripCardSortByAmount": "按金額",
+  "tripCardSortByName": "按名字",
+  "overviewRemainingPerDayLabel": "剩餘可用/天",
+  "trashMenuItem": "回收站",
+  "auditMenuItem": "最近變更",
+  "trashTitle": "回收站",
+  "trashEmpty": "回收站為空",
+  "restoreButton": "還原",
+  "auditTitle": "最近變更",
+  "auditEmpty": "暫無變更記錄",
+  "expenseQuickTemplateTitle": "快捷模板",
+  "byPersonFairnessTitle": "公平度排行",
+  "byDayHeatmapTitle": "日曆熱力",
+  "byDayTrendTitle": "每日趨勢",
+  "byDayTrendHint": "雙折線：按日期展示支付總金額與支付筆數",
+  "byDayTrendAmountLegend": "支付總金額",
+  "byDayTrendCountLegend": "支付筆數",
+  "byDayTrendPeakLabel": "金額峰值：{dayLabel} · {amountText} · 筆數峰值 {countText}",
+  "@byDayTrendPeakLabel": {
+    "placeholders": {
+      "dayLabel": {},
+      "amountText": {},
+      "countText": {}
+    }
+  },
+  "byDayTrendTapHint": "點擊圖表查看當日總金額與支付筆數；再次點擊同一天或長按可清除",
+  "byDayTrendDayDetail": "{dayLabel} · {amountText} · {countText} 筆",
+  "@byDayTrendDayDetail": {
+    "placeholders": {
+      "dayLabel": {},
+      "amountText": {},
+      "countText": {}
+    }
+  },
+  "overviewLargestExpenseAttributionLabel": "最大單筆歸因",
+  "overviewCategoryAnomalyText": "本次行程 Top1 分類「{category}」比歷史均值高 {percent}%",
+  "dataSelfCheckTooltip": "資料自檢",
+  "dataSelfCheckTitle": "資料一致性檢查",
+  "dataSelfCheckPassed": "分攤資料一致",
+  "@overviewCategoryAnomalyText": {
+    "placeholders": {
+      "category": {},
+      "percent": {}
+    }
+  },
+  "bulkChangeCategory": "批量改分類",
+  "bulkChangePayer": "批量改付款人",
+  "opsSettingsMenuItem": "運維設定",
+  "opsSettingsTitle": "運維設定",
+  "backupFrequencyTitle": "自動備份頻率",
+  "backupFrequencyHint": "設定自動備份執行間隔",
+  "performancePanelTitle": "Build 次數面板",
+  "performancePanelEmpty": "暫無建置統計",
+  "tripCardSortMenuTooltip": "成員排序",
+  "byDayResetFilters": "重置",
+  "tripCardRiskLow": "低",
+  "tripCardRiskMedium": "中",
+  "tripCardRiskHigh": "高",
+  "tripCardRiskLabel": "風險：{level}",
+  "@tripCardRiskLabel": {
+    "placeholders": {
+      "level": {}
+    }
+  },
+  "importDiagnosticsImportFixedButton": "使用修復結果匯入",
+  "emptyStateActionHint": "可嘗試調整篩選條件或新增記錄。",
+  "planTabLabel": "規劃",
+  "planPackingTitle": "出行物品",
+  "planPackingCountLabel": "物品 {count}",
+  "@planPackingCountLabel": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "planPackingEmpty": "暫無物品",
+  "planPackingRequired": "必帶",
+  "planPackingNote": "備註",
+  "planAddPacking": "新增物品",
+  "planEditPacking": "編輯物品",
+  "planChecklistTitle": "檢查清單",
+  "planChecklistCountLabel": "清單 {count}",
+  "@planChecklistCountLabel": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "planChecklistEmpty": "暫無清單項",
+  "planAddChecklist": "新增清單項",
+  "planEditChecklist": "編輯清單項",
+  "planSetReminder": "設定提醒",
+  "planReminderNotSet": "未設定提醒",
+  "planReminderAt": "提醒時間：{timeText}",
+  "@planReminderAt": {
+    "placeholders": {
+      "timeText": {}
+    }
+  },
+  "planDefaultReminderEnabled": "清單提醒",
+  "planDefaultReminderAt": "提醒時間：{timeText}",
+  "@planDefaultReminderAt": {
+    "placeholders": {
+      "timeText": {}
+    }
+  },
+  "planByDayTitle": "每日計劃",
+  "planMasterTitle": "行程計劃",
+  "planEditingStatusEditing": "編輯中",
+  "planEditingStatusSaved": "已自動儲存",
+  "planTravelDateTimeLabel": "日期時間",
+  "planTravelDateTimeNotSet": "未設定",
+  "planTravelPickDateTime": "設定",
+  "planTravelClearDateTime": "清除",
+  "planViewAllDaysButton": "查看",
+  "planViewAllDaysTitle": "全部計劃",
+  "planDayNotesCountLabel": "每日筆記 {count}",
+  "@planDayNotesCountLabel": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "planDayEmpty": "當天暫無安排",
+  "planEditDayText": "編輯",
+  "planDayHint": "填寫當天安排...",
+  "planAddImage": "新增本地圖片",
+  "planNoImages": "暫無圖片",
+  "planImageMissing": "檔案失效",
+  "planRemoveImage": "移除圖片",
+  "planTodayCardTitle": "當天行程",
+  "planTodayLabel": "當天安排",
+  "planFirstDayLabel": "首日安排",
+  "planTripEndedGreeting": "行程已結束，祝你旅途回味常新。",
+  "planOptionalItemsHint": "還有 {count} 項非必帶物品已折疊，不進入檢查清單",
+  "@planOptionalItemsHint": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "planBatchAddPacking": "快速錄入",
+  "planPackingNameField": "物品 {index}",
+  "@planPackingNameField": {
+    "placeholders": {
+      "index": {}
+    }
+  },
+  "planTravelGlobalSectionTitle": "出行方式",
+  "planTravelGlobalIntro": "適用於整段行程（與下方按天筆記無關）。",
+  "planTravelOutboundTitle": "去程",
+  "planTravelReturnTitle": "回程",
+  "planTravelMode_plane": "飛機",
+  "planTravelMode_high_speed_rail": "高鐵",
+  "planTravelMode_train": "火車",
+  "planTravelMode_self_drive": "自駕",
+  "planTravelMode_tour_group": "跟團",
+  "planTravelMode_other": "其他",
+  "planTravelModeNotSet": "未選擇",
+  "planNotificationReminderHint": "需要清單提醒時，請在系統中允許本應用程式發送通知。",
+  "planImagesOnlySummary": "含 {count} 張圖片",
+  "@planImagesOnlySummary": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryPlanPacking": "計劃-物品：{count}",
+  "@importDiagnosticsSummaryPlanPacking": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryPlanChecklist": "計劃-清單：{count}",
+  "@importDiagnosticsSummaryPlanChecklist": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryPlanDays": "計劃-每日安排：{count}",
+  "@importDiagnosticsSummaryPlanDays": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "importDiagnosticsSummaryPlanImages": "計劃-圖片：{count}",
+  "@importDiagnosticsSummaryPlanImages": {
+    "placeholders": {
+      "count": {}
+    }
+  }
+}
