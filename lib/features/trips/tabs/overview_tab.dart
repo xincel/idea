@@ -84,13 +84,7 @@ class _OverviewTabState extends ConsumerState<OverviewTab> {
     final todaySpend = todayOffset >= 0 && todayOffset < days
         ? (byDay[todayOffset] ?? 0)
         : 0;
-    final remainingDays =
-        DateTime(
-          end.year,
-          end.month,
-          end.day,
-        ).difference(DateTime(today.year, today.month, today.day)).inDays +
-        1;
+    final remainingDays = tripDaysRemaining(start, end, today);
     final remainPerDay = remain != null && remainingDays > 0
         ? remain ~/ remainingDays
         : null;
@@ -417,7 +411,9 @@ class _OverviewTabState extends ConsumerState<OverviewTab> {
                         child: Row(
                           children: [
                             Expanded(
-                              child: Text(categoryLabel(context, entry.key)),
+                              child: Text(
+                                '${categoryEmoji(entry.key)} ${categoryLabel(context, entry.key)}',
+                              ),
                             ),
                             Text(
                               l.overviewCategorySharePercent(
@@ -498,7 +494,7 @@ class _OverviewTabState extends ConsumerState<OverviewTab> {
                   _mini(
                     context,
                     l.overviewLargestExpenseAttributionLabel,
-                    '${categoryLabel(context, maxExpense.category)} · ${formatTripDayLabel(context, start, maxExpense.dayIndex)}',
+                    '${categoryEmoji(maxExpense.category)} ${categoryLabel(context, maxExpense.category)} · ${formatTripDayLabel(context, start, maxExpense.dayIndex)}',
                   ),
                 ],
                 if (spentPercent != null) ...[
@@ -624,7 +620,7 @@ class _OverviewTabState extends ConsumerState<OverviewTab> {
     final diff = avg > 0 ? ((currentShare - avg) / avg) * 100 : 0.0;
     return Text(
       l.overviewCategoryAnomalyText(
-        categoryLabel(context, topCurrent.key),
+        '${categoryEmoji(topCurrent.key)} ${categoryLabel(context, topCurrent.key)}',
         diff.toStringAsFixed(0),
       ),
     );

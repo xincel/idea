@@ -12,6 +12,20 @@ const kExpenseCategoryKeys = [
   'other',
 ];
 
+/// Fixed emoji per category key (not translated — universal shorthand).
+String categoryEmoji(String key) {
+  return switch (key) {
+    'transport' => '✈️',
+    'food' => '🍔',
+    'lodging' => '🏨',
+    'shopping' => '🛍️',
+    'entertainment' => '🎭',
+    'snacks' => '☕',
+    'other' => '📝',
+    _ => '📝',
+  };
+}
+
 String categoryLabel(BuildContext context, String key) {
   final l = AppLocalizations.of(context)!;
   return switch (key) {

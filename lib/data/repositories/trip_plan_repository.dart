@@ -1,10 +1,14 @@
 import 'package:drift/drift.dart';
 import 'package:travel_budget_app/data/drift/database.dart';
+import 'package:uuid/uuid.dart';
 
 class TripPlanRepository {
-  TripPlanRepository(this._db);
+  TripPlanRepository(this._db, {this.onDataChanged});
 
   final AppDatabase _db;
+  final void Function()? onDataChanged;
+
+  void _notify() => onDataChanged?.call();
 
   Stream<List<TripPackingItem>> watchPackingItems(int tripId) {
     return (_db.select(_db.tripPackingItems)
@@ -225,7 +229,9 @@ class TripPlanRepository {
 
   Stream<List<TripPlanDay>> watchPlanDays(int tripId) {
     return (_db.select(_db.tripPlanDays)
-          ..where((d) => d.tripId.equals(tripId))
+          ..where(
+            (d) => d.tripId.equals(tripId) & d.deletedAtMillis.isNull(),
+          )
           ..orderBy([(d) => OrderingTerm(expression: d.dayIndex)]))
         .watch();
   }
@@ -238,20 +244,28 @@ class TripPlanRepository {
     final now = DateTime.now().millisecondsSinceEpoch;
     final existed =
         await (_db.select(_db.tripPlanDays)..where(
-              (d) => d.tripId.equals(tripId) & d.dayIndex.equals(dayIndex),
+              (d) =>
+                  d.tripId.equals(tripId) &
+                  d.dayIndex.equals(dayIndex) &
+                  d.deletedAtMillis.isNull(),
             ))
             .getSingleOrNull();
     if (existed == null) {
+      final uuid = const Uuid().v4();
       await _db
           .into(_db.tripPlanDays)
           .insert(
             TripPlanDaysCompanion.insert(
               tripId: tripId,
               dayIndex: dayIndex,
+              syncId: Value(uuid),
+              clientUuid: const Value(''),
               planText: Value(planText),
               updatedAtMillis: now,
+              deletedAtMillis: const Value.absent(),
             ),
           );
+      _notify();
       return;
     }
     await (_db.update(
@@ -260,17 +274,36 @@ class TripPlanRepository {
       TripPlanDaysCompanion(
         planText: Value(planText),
         updatedAtMillis: Value(now),
+        deletedAtMillis: const Value(null),
       ),
     );
+    _notify();
   }
 
   Future<void> clearPlanDayText({
     required int tripId,
     required int dayIndex,
   }) async {
-    await (_db.delete(_db.tripPlanDays)
-          ..where((d) => d.tripId.equals(tripId) & d.dayIndex.equals(dayIndex)))
-        .go();
+    final existed =
+        await (_db.select(_db.tripPlanDays)..where(
+              (d) =>
+                  d.tripId.equals(tripId) &
+                  d.dayIndex.equals(dayIndex) &
+                  d.deletedAtMillis.isNull(),
+            ))
+            .getSingleOrNull();
+    if (existed == null) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await (_db.update(
+      _db.tripPlanDays,
+    )..where((d) => d.id.equals(existed.id))).write(
+      TripPlanDaysCompanion(
+        planText: const Value(null),
+        deletedAtMillis: Value(now),
+        updatedAtMillis: Value(now),
+      ),
+    );
+    _notify();
   }
 
   Stream<List<TripPlanDayImage>> watchDayImages(int tripId, int dayIndex) {
@@ -304,12 +337,14 @@ class TripPlanRepository {
             createdAtMillis: DateTime.now().millisecondsSinceEpoch,
           ),
         );
+    _notify();
   }
 
-  Future<void> deleteDayImage(int imageId) {
-    return (_db.delete(
+  Future<void> deleteDayImage(int imageId) async {
+    await (_db.delete(
       _db.tripPlanDayImages,
     )..where((i) => i.id.equals(imageId))).go();
+    _notify();
   }
 
   Future<void> moveDayImage({
@@ -332,6 +367,7 @@ class TripPlanRepository {
         .write(TripPlanDayImagesCompanion(sortOrder: Value(b.sortOrder)));
     await (_db.update(_db.tripPlanDayImages)..where((i) => i.id.equals(b.id)))
         .write(TripPlanDayImagesCompanion(sortOrder: Value(a.sortOrder)));
+    _notify();
   }
 
   Stream<TripPlanSetting?> watchPlanSettings(int tripId) {
@@ -356,12 +392,14 @@ class TripPlanRepository {
           .insert(
             TripPlanSettingsCompanion.insert(
               tripId: tripId,
+              syncId: Value(const Uuid().v4()),
               defaultReminderEnabled: Value(defaultReminderEnabled),
               defaultReminderHour: Value(defaultReminderHour),
               defaultReminderMinute: Value(defaultReminderMinute),
               updatedAtMillis: now,
             ),
           );
+      _notify();
       return;
     }
     await (_db.update(
@@ -374,5 +412,6 @@ class TripPlanRepository {
         updatedAtMillis: Value(now),
       ),
     );
+    _notify();
   }
 }

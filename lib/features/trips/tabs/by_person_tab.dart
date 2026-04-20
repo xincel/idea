@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:travel_budget_app/app_providers.dart';
+import 'package:travel_budget_app/core/auth/friendly_auth_message.dart';
 import 'package:travel_budget_app/core/expense_categories.dart';
 import 'package:travel_budget_app/core/local_ops_store.dart';
 import 'package:travel_budget_app/core/money.dart';
@@ -43,14 +44,14 @@ class _ByPersonTabState extends ConsumerState<ByPersonTab> {
 
     return personsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('$e')),
+      error: (e, _) => Center(child: Text(l.errorCenterText(userFacingErrorDetail(l, e)))),
       data: (persons) {
         if (persons.isEmpty) {
           return Center(child: Text(l.pleaseAddMembersFirst));
         }
         return expensesAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('$e')),
+          error: (e, _) => Center(child: Text(l.errorCenterText(userFacingErrorDetail(l, e)))),
           data: (expenses) {
             final personMap = {for (final p in persons) p.id: p};
             final netByPerson = <int, int>{};
@@ -139,7 +140,7 @@ class _ByPersonTabState extends ConsumerState<ByPersonTab> {
                                   await Clipboard.setData(
                                     ClipboardData(text: text),
                                   );
-                                  if (!mounted) return;
+                                  if (!context.mounted) return;
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
@@ -302,7 +303,7 @@ class _ByPersonTabState extends ConsumerState<ByPersonTab> {
                         contentPadding: EdgeInsets.zero,
                         title: Text(e.title),
                         subtitle: Text(
-                          '${categoryLabel(context, e.category)} · ${l.byPersonSplitMembersLabel(splitMembers)}',
+                          '${categoryEmoji(e.category)} ${categoryLabel(context, e.category)} · ${l.byPersonSplitMembersLabel(splitMembers)}',
                         ),
                         trailing: Column(
                           mainAxisAlignment: MainAxisAlignment.center,

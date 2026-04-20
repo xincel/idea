@@ -213,61 +213,61 @@ abstract class AppLocalizations {
   /// No description provided for @expenseCategory_transport.
   ///
   /// In en, this message translates to:
-  /// **'✈️ Transport'**
+  /// **'Transport'**
   String get expenseCategory_transport;
 
   /// No description provided for @expenseCategory_food.
   ///
   /// In en, this message translates to:
-  /// **'🍔 Food'**
+  /// **'Food'**
   String get expenseCategory_food;
 
   /// No description provided for @expenseCategory_lodging.
   ///
   /// In en, this message translates to:
-  /// **'🏨 Lodging'**
+  /// **'Lodging'**
   String get expenseCategory_lodging;
 
   /// No description provided for @expenseCategory_ticket.
   ///
   /// In en, this message translates to:
-  /// **'🎫 Tickets'**
+  /// **'Tickets'**
   String get expenseCategory_ticket;
 
   /// No description provided for @expenseCategory_shopping.
   ///
   /// In en, this message translates to:
-  /// **'🛍️ Shopping'**
+  /// **'Shopping'**
   String get expenseCategory_shopping;
 
   /// No description provided for @expenseCategory_entertainment.
   ///
   /// In en, this message translates to:
-  /// **'🎬 Entertainment'**
+  /// **'Entertainment'**
   String get expenseCategory_entertainment;
 
   /// No description provided for @expenseCategory_snacks.
   ///
   /// In en, this message translates to:
-  /// **'🧋 Snacks & drinks'**
+  /// **'Snacks & drinks'**
   String get expenseCategory_snacks;
 
   /// No description provided for @expenseCategory_medical.
   ///
   /// In en, this message translates to:
-  /// **'💊 Medical'**
+  /// **'Medical'**
   String get expenseCategory_medical;
 
   /// No description provided for @expenseCategory_communication.
   ///
   /// In en, this message translates to:
-  /// **'📱 Comms & data'**
+  /// **'Comms & data'**
   String get expenseCategory_communication;
 
   /// No description provided for @expenseCategory_other.
   ///
   /// In en, this message translates to:
-  /// **'📌 Other'**
+  /// **'Other'**
   String get expenseCategory_other;
 
   /// No description provided for @backupJsonLabel.
@@ -515,12 +515,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total'**
   String get expenseSplitPreviewTotalLabel;
-
-  /// No description provided for @expenseSplitPreviewPayerBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'Paid'**
-  String get expenseSplitPreviewPayerBadge;
 
   /// No description provided for @expenseSplitPreviewOthers.
   ///
@@ -1273,7 +1267,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportJsonTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Export JSON'**
+  /// **'Export backup'**
   String get exportJsonTooltip;
 
   /// No description provided for @membersTooltip.
@@ -1339,13 +1333,13 @@ abstract class AppLocalizations {
   /// No description provided for @importTripsMenuItem.
   ///
   /// In en, this message translates to:
-  /// **'Import trips from file'**
+  /// **'Import backup'**
   String get importTripsMenuItem;
 
   /// No description provided for @multiExportBackupMenuItem.
   ///
   /// In en, this message translates to:
-  /// **'Multi-select / Export backup'**
+  /// **'Export backup'**
   String get multiExportBackupMenuItem;
 
   /// No description provided for @moreActionsMenuItem.
@@ -1798,6 +1792,18 @@ abstract class AppLocalizations {
   /// **'No recent changes'**
   String get auditEmpty;
 
+  /// No description provided for @auditEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This list records delete and restore actions for trips and expenses on this device. After you delete or restore an item, an entry appears here.'**
+  String get auditEmptySubtitle;
+
+  /// No description provided for @trashEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted trips and expenses are kept here for a limited time so you can restore them from the list below.'**
+  String get trashEmptySubtitle;
+
   /// No description provided for @expenseQuickTemplateTitle.
   ///
   /// In en, this message translates to:
@@ -1825,7 +1831,7 @@ abstract class AppLocalizations {
   /// No description provided for @byDayTrendHint.
   ///
   /// In en, this message translates to:
-  /// **'Dual-line chart: amount and payment count by date'**
+  /// **'Bar height is total spent that day; tap a bar for amount and payment count'**
   String get byDayTrendHint;
 
   /// No description provided for @byDayTrendAmountLegend.
@@ -1855,6 +1861,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap the chart for a day’s amount and payment count. Tap the same day again or long-press to clear'**
   String get byDayTrendTapHint;
+
+  /// No description provided for @byDayTrendYAxisLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical: amount'**
+  String get byDayTrendYAxisLabel;
+
+  /// No description provided for @byDayTrendXAxisLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal: day'**
+  String get byDayTrendXAxisLabel;
 
   /// No description provided for @byDayTrendDayDetail.
   ///
@@ -1931,6 +1949,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose how often automatic backups run'**
   String get backupFrequencyHint;
+
+  /// No description provided for @userFacingNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Network error. Check your connection and try again.'**
+  String get userFacingNetworkError;
+
+  /// No description provided for @syncSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud sync'**
+  String get syncSectionTitle;
+
+  /// No description provided for @syncLastSuccessNever.
+  ///
+  /// In en, this message translates to:
+  /// **'No successful cloud sync on this device yet.'**
+  String get syncLastSuccessNever;
+
+  /// No description provided for @syncLastSuccessAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last successful cloud sync: {dateTime}'**
+  String syncLastSuccessAt(Object dateTime);
+
+  /// No description provided for @syncNowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNowButton;
+
+  /// No description provided for @syncUnavailableNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Supabase is not configured in this build (missing dart-define).'**
+  String get syncUnavailableNotConfigured;
+
+  /// No description provided for @syncUnavailableNeedSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to sync with the cloud.'**
+  String get syncUnavailableNeedSignIn;
+
+  /// No description provided for @syncUnavailableNeedEmailVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email to enable cloud sync.'**
+  String get syncUnavailableNeedEmailVerify;
+
+  /// No description provided for @syncCompletedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud sync finished.'**
+  String get syncCompletedSnack;
+
+  /// No description provided for @syncFailedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud sync did not complete. Check your connection and try again.'**
+  String get syncFailedSnack;
 
   /// No description provided for @performancePanelTitle.
   ///
@@ -2208,6 +2286,12 @@ abstract class AppLocalizations {
   /// **'Remove image'**
   String get planRemoveImage;
 
+  /// No description provided for @planImageNoCloudHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Images stay on this device only and are not shared with trip members.'**
+  String get planImageNoCloudHint;
+
   /// No description provided for @planTodayCardTitle.
   ///
   /// In en, this message translates to:
@@ -2351,6 +2435,718 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Plan images: {count}'**
   String importDiagnosticsSummaryPlanImages(Object count);
+
+  /// No description provided for @authPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get authPageTitle;
+
+  /// No description provided for @authConfigMissingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Supabase is not configured. Start app with SUPABASE_URL and SUPABASE_ANON_KEY.'**
+  String get authConfigMissingHint;
+
+  /// No description provided for @authLoginTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Login'**
+  String get authLoginTab;
+
+  /// No description provided for @authRegisterTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get authRegisterTab;
+
+  /// No description provided for @authEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get authEmailLabel;
+
+  /// No description provided for @authPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password (>= 6)'**
+  String get authPasswordLabel;
+
+  /// No description provided for @authRegisterSuccessCheckEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration success. Check email to verify.'**
+  String get authRegisterSuccessCheckEmail;
+
+  /// No description provided for @authRateLimitExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many emails sent. Please try again later.'**
+  String get authRateLimitExceeded;
+
+  /// No description provided for @authInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect email or password.'**
+  String get authInvalidCredentials;
+
+  /// No description provided for @authFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Auth failed: {error}'**
+  String authFailed(Object error);
+
+  /// No description provided for @authEmailVerifyRequiredHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verification is required before cloud sync starts.'**
+  String get authEmailVerifyRequiredHint;
+
+  /// No description provided for @loginRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please login first'**
+  String get loginRequired;
+
+  /// No description provided for @emailVerifyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please verify email first'**
+  String get emailVerifyRequired;
+
+  /// No description provided for @inviteCodeCreatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code created'**
+  String get inviteCodeCreatedTitle;
+
+  /// No description provided for @inviteCodeCopiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Code: {code}\n\nCopied to clipboard.'**
+  String inviteCodeCopiedBody(Object code);
+
+  /// No description provided for @createInviteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Create invite failed: {error}'**
+  String createInviteFailed(Object error);
+
+  /// No description provided for @shareTripMenuItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Share trip'**
+  String get shareTripMenuItem;
+
+  /// No description provided for @joinTripMenuItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Join Trip'**
+  String get joinTripMenuItem;
+
+  /// No description provided for @joinTripDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join Trip'**
+  String get joinTripDialogTitle;
+
+  /// No description provided for @joinTripCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code'**
+  String get joinTripCodeHint;
+
+  /// No description provided for @joinButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get joinButton;
+
+  /// No description provided for @tripJoinedSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip joined. Syncing...'**
+  String get tripJoinedSyncing;
+
+  /// No description provided for @joinTripProgressMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining trip and syncing…'**
+  String get joinTripProgressMessage;
+
+  /// No description provided for @joinTripSuccessSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip added. Sync finished.'**
+  String get joinTripSuccessSnack;
+
+  /// No description provided for @homeProfileTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile & account'**
+  String get homeProfileTooltip;
+
+  /// No description provided for @homeSettingsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get homeSettingsTooltip;
+
+  /// No description provided for @homeSyncTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync & backup'**
+  String get homeSyncTooltip;
+
+  /// No description provided for @homeSyncSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync & backup'**
+  String get homeSyncSheetTitle;
+
+  /// No description provided for @homeSettingsSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get homeSettingsSheetTitle;
+
+  /// No description provided for @joinFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Join failed: {error}'**
+  String joinFailed(Object error);
+
+  /// No description provided for @joinInviteCodeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code not found'**
+  String get joinInviteCodeNotFound;
+
+  /// No description provided for @joinInviteInvalidData.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid invite data'**
+  String get joinInviteInvalidData;
+
+  /// No description provided for @joinInviteAlreadyUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite was already used by another account.'**
+  String get joinInviteAlreadyUsed;
+
+  /// No description provided for @joinInviteExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite has expired.'**
+  String get joinInviteExpired;
+
+  /// No description provided for @joinTripAlreadyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re already in this trip.'**
+  String get joinTripAlreadyMember;
+
+  /// No description provided for @loginRegisterMenuItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Login / Register'**
+  String get loginRegisterMenuItem;
+
+  /// No description provided for @logoutMenuItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout'**
+  String get logoutMenuItem;
+
+  /// No description provided for @loggedOutToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged out'**
+  String get loggedOutToast;
+
+  /// No description provided for @logoutFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout failed: {error}'**
+  String logoutFailed(Object error);
+
+  /// No description provided for @logoutDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get logoutDialogTitle;
+
+  /// No description provided for @logoutDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will be signed out of your account on this device. Trip data remains on this device unless you choose to delete it below.'**
+  String get logoutDialogBody;
+
+  /// No description provided for @logoutDeleteLocalCheckboxLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete this account\'s local database on this device'**
+  String get logoutDeleteLocalCheckboxLabel;
+
+  /// No description provided for @logoutConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get logoutConfirmButton;
+
+  /// No description provided for @authSessionExpiredSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Session expired. Your data remains on this device; sign in again to sync to the cloud.'**
+  String get authSessionExpiredSnack;
+
+  /// No description provided for @tripShareVipRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'VIP subscription required to share a trip or join with an invite code.'**
+  String get tripShareVipRequired;
+
+  /// No description provided for @profileMenuItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileMenuItem;
+
+  /// No description provided for @profilePageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profilePageTitle;
+
+  /// No description provided for @profileSectionAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get profileSectionAccount;
+
+  /// No description provided for @profileSectionVip.
+  ///
+  /// In en, this message translates to:
+  /// **'⭐ VIP'**
+  String get profileSectionVip;
+
+  /// No description provided for @profileEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get profileEmailLabel;
+
+  /// No description provided for @profileEmailVerifiedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get profileEmailVerifiedLabel;
+
+  /// No description provided for @profileEmailUnverifiedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get profileEmailUnverifiedLabel;
+
+  /// No description provided for @profileVipActiveUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'VIP until {date}'**
+  String profileVipActiveUntil(Object date);
+
+  /// No description provided for @profileVipInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'VIP inactive'**
+  String get profileVipInactive;
+
+  /// No description provided for @profileDisplayNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get profileDisplayNameLabel;
+
+  /// No description provided for @profileSaveDisplayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Save display name'**
+  String get profileSaveDisplayName;
+
+  /// No description provided for @profileDisplayNameSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name saved'**
+  String get profileDisplayNameSaved;
+
+  /// No description provided for @profileChangePasswordTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get profileChangePasswordTile;
+
+  /// No description provided for @profileChangePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get profileChangePasswordTitle;
+
+  /// No description provided for @profileNewPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password (>= 6)'**
+  String get profileNewPasswordLabel;
+
+  /// No description provided for @profileConfirmPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get profileConfirmPasswordLabel;
+
+  /// No description provided for @profilePasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get profilePasswordMismatch;
+
+  /// No description provided for @profilePasswordUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated'**
+  String get profilePasswordUpdated;
+
+  /// No description provided for @profileActivationTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Activation code'**
+  String get profileActivationTile;
+
+  /// No description provided for @activationPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate VIP'**
+  String get activationPageTitle;
+
+  /// No description provided for @activationCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Activation code'**
+  String get activationCodeLabel;
+
+  /// No description provided for @activationRedeemButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem'**
+  String get activationRedeemButton;
+
+  /// No description provided for @activationRedeemSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'VIP activated'**
+  String get activationRedeemSuccess;
+
+  /// No description provided for @activationHelpFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact the operator to obtain an activation code.'**
+  String get activationHelpFallback;
+
+  /// No description provided for @activationCodeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an activation code'**
+  String get activationCodeEmpty;
+
+  /// No description provided for @activationErrorNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid activation code'**
+  String get activationErrorNotFound;
+
+  /// No description provided for @activationErrorUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This code was already used'**
+  String get activationErrorUsed;
+
+  /// No description provided for @activationErrorExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired'**
+  String get activationErrorExpired;
+
+  /// No description provided for @authForgotPasswordButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get authForgotPasswordButton;
+
+  /// No description provided for @authForgotPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get authForgotPasswordTitle;
+
+  /// No description provided for @authForgotPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We will email you a reset link.'**
+  String get authForgotPasswordHint;
+
+  /// No description provided for @authResetEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email for the reset link'**
+  String get authResetEmailSent;
+
+  /// No description provided for @homeMoreSectionPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get homeMoreSectionPreferences;
+
+  /// No description provided for @homeMoreSectionTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get homeMoreSectionTools;
+
+  /// No description provided for @homeMoreSectionAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get homeMoreSectionAbout;
+
+  /// No description provided for @expenseLastEditedByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Last edited by you'**
+  String get expenseLastEditedByYou;
+
+  /// No description provided for @expenseLastEditedByUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Last edited · collaborator {userIdPrefix}'**
+  String expenseLastEditedByUser(Object userIdPrefix);
+
+  /// No description provided for @auditActionDeleteTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted trip'**
+  String get auditActionDeleteTrip;
+
+  /// No description provided for @auditActionRestoreTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored trip from trash'**
+  String get auditActionRestoreTrip;
+
+  /// No description provided for @auditActionDeleteExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted expense'**
+  String get auditActionDeleteExpense;
+
+  /// No description provided for @auditActionRestoreExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored expense'**
+  String get auditActionRestoreExpense;
+
+  /// No description provided for @auditActionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Action: {action}'**
+  String auditActionUnknown(Object action);
+
+  /// No description provided for @backupCsvLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV'**
+  String get backupCsvLabel;
+
+  /// No description provided for @backupShareSubjectTripCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip expenses CSV'**
+  String get backupShareSubjectTripCsv;
+
+  /// No description provided for @exportSavedDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'File saved'**
+  String get exportSavedDialogTitle;
+
+  /// No description provided for @exportSavedDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your export finished successfully. If you used the share sheet, you can save the file to Files or another app from there.'**
+  String get exportSavedDialogBody;
+
+  /// No description provided for @expenseListSortMenuTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort order'**
+  String get expenseListSortMenuTooltip;
+
+  /// No description provided for @expenseListSortDateDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get expenseListSortDateDesc;
+
+  /// No description provided for @expenseListSortAmountDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount · high to low'**
+  String get expenseListSortAmountDesc;
+
+  /// No description provided for @expenseListSortAmountAsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount · low to high'**
+  String get expenseListSortAmountAsc;
+
+  /// No description provided for @expenseListFilteredEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching expenses'**
+  String get expenseListFilteredEmptyTitle;
+
+  /// No description provided for @expenseListFilteredEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Try changing search or filters, or clear them to see the full list.'**
+  String get expenseListFilteredEmptySubtitle;
+
+  /// No description provided for @expenseListClearFiltersButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get expenseListClearFiltersButton;
+
+  /// No description provided for @activeTripCardBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get activeTripCardBadge;
+
+  /// No description provided for @activeTripCardSpentLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent {spent} · budget {budget}'**
+  String activeTripCardSpentLine(Object spent, Object budget);
+
+  /// No description provided for @activeTripCardSpentLineNoBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent {spent}'**
+  String activeTripCardSpentLineNoBudget(Object spent);
+
+  /// No description provided for @activeTripCardOpenTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Open trip'**
+  String get activeTripCardOpenTrip;
+
+  /// No description provided for @activeTripCardRecordExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Record expense'**
+  String get activeTripCardRecordExpense;
+
+  /// No description provided for @homeOngoingCarouselSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips in progress. Swipe sideways to switch between them.'**
+  String get homeOngoingCarouselSemantic;
+
+  /// No description provided for @tripTabsOnboardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How this trip screen is organized'**
+  String get tripTabsOnboardingTitle;
+
+  /// No description provided for @tripTabsOnboardingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview: budget and pacing.\nPlan: notes, packing, reminders.\nBy person: balances and suggested settlements.\nBy day: daily totals, bar chart, and the person × day matrix.\nTip: use the ⋮ menu for export and more.'**
+  String get tripTabsOnboardingBody;
+
+  /// No description provided for @tripTabsOnboardingGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get tripTabsOnboardingGotIt;
+
+  /// No description provided for @dataSelfCheckIssueLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: total {expenseAmount}, splits add to {allocAmount}'**
+  String dataSelfCheckIssueLine(
+    Object title,
+    Object expenseAmount,
+    Object allocAmount,
+  );
+
+  /// No description provided for @exportCsvMenuItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get exportCsvMenuItem;
+
+  /// No description provided for @tripDetailJumpMatrixMenuItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense matrix (By day tab)'**
+  String get tripDetailJumpMatrixMenuItem;
+
+  /// No description provided for @profileCloudFeaturesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud & collaboration'**
+  String get profileCloudFeaturesTitle;
+
+  /// No description provided for @profileCloudFeaturesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'After sign-in and email verification: automatic sync across devices, share trips with invite codes (VIP), and safer backups together with JSON export.\nSet a display name above so collaborators see who edited an expense.'**
+  String get profileCloudFeaturesBody;
+
+  /// No description provided for @expenseLastEditedByDisplayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Last edited by {name}'**
+  String expenseLastEditedByDisplayName(Object name);
+
+  /// No description provided for @expenseLastEditedByCollaboratorAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'Last edited by another signed-in collaborator'**
+  String get expenseLastEditedByCollaboratorAnonymous;
+
+  /// No description provided for @byDayHeatmapCellSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{dayLabel}, spent {amount}'**
+  String byDayHeatmapCellSemantics(Object dayLabel, Object amount);
+
+  /// No description provided for @shortcutRecordExpenseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record expense'**
+  String get shortcutRecordExpenseTitle;
+
+  /// No description provided for @joinTripSuccessDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined trip'**
+  String get joinTripSuccessDialogTitle;
+
+  /// No description provided for @joinTripSuccessDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip will appear in your list after sync. Pull to refresh or reopen the app if you do not see it yet.'**
+  String get joinTripSuccessDialogBody;
 }
 
 class _AppLocalizationsDelegate

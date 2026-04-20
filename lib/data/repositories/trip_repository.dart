@@ -3,7 +3,9 @@ import 'dart:ui' as ui;
 
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
+import 'package:travel_budget_app/core/database/database_lock.dart';
 import 'package:travel_budget_app/core/local_ops_store.dart';
+import 'package:travel_budget_app/core/trip_sync_source.dart';
 import 'package:travel_budget_app/data/drift/database.dart';
 import 'package:travel_budget_app/data/repositories/expense_repository.dart';
 import 'package:travel_budget_app/domain/split_calculator.dart';
@@ -11,27 +13,50 @@ import 'package:travel_budget_app/features/import/import_diagnostics.dart';
 import 'package:travel_budget_app/l10n/app_localizations.dart';
 
 class TripRepository {
-  TripRepository(this._db);
+  TripRepository(this._db, {void Function()? onDataChanged})
+    : _onDataChanged = onDataChanged;
 
   final AppDatabase _db;
+  final void Function()? _onDataChanged;
   final ImportDiagnostics _importDiagnostics = const ImportDiagnostics();
 
   Stream<List<Trip>> watchTrips() {
     return (_db.select(
       _db.trips,
-    )..orderBy([(t) => OrderingTerm.desc(t.updatedAtMillis)])).watch();
+    )
+          ..where((t) => t.deletedAtMillis.isNull())
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAtMillis)]))
+        .watch();
   }
 
   Stream<Trip?> watchTrip(int id) {
-    return (_db.select(_db.trips)..where((t) => t.id.equals(id))).watch().map(
-      (rows) => rows.isEmpty ? null : rows.first,
-    );
+    return (_db.select(_db.trips)
+          ..where((t) => t.id.equals(id) & t.deletedAtMillis.isNull()))
+        .watch()
+        .map((rows) => rows.isEmpty ? null : rows.first);
   }
 
   Future<Trip?> getTrip(int id) {
-    return (_db.select(
-      _db.trips,
-    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    return (_db.select(_db.trips)
+          ..where((t) => t.id.equals(id) & t.deletedAtMillis.isNull()))
+        .getSingleOrNull();
+  }
+
+  Future<String> ensureTripSyncId(int tripId) async {
+    return databaseMutationLock.synchronized(() async {
+      final trip = await (_db.select(
+        _db.trips,
+      )..where((t) => t.id.equals(tripId))).getSingleOrNull();
+      if (trip == null) throw ArgumentError('trip not found');
+      final current = trip.syncId;
+      if (current != null && current.isNotEmpty) return current;
+      final syncId = const Uuid().v4();
+      await (_db.update(_db.trips)..where((t) => t.id.equals(tripId))).write(
+        TripsCompanion(syncId: Value(syncId)),
+      );
+      _onDataChanged?.call();
+      return syncId;
+    });
   }
 
   Future<int> createTrip({
@@ -41,20 +66,26 @@ class TripRepository {
     required String currency,
     int? totalBudgetMinor,
     required String clientUuid,
-  }) {
-    return _db
-        .into(_db.trips)
-        .insert(
-          TripsCompanion.insert(
-            clientUuid: clientUuid,
-            name: name,
-            startDateMillis: start.millisecondsSinceEpoch,
-            endDateMillis: end.millisecondsSinceEpoch,
-            currency: Value(currency),
-            totalBudgetMinor: Value(totalBudgetMinor),
-            updatedAtMillis: DateTime.now().millisecondsSinceEpoch,
-          ),
-        );
+  }) async {
+    return databaseMutationLock.synchronized(() async {
+      final id = await _db
+          .into(_db.trips)
+          .insert(
+            TripsCompanion.insert(
+              clientUuid: clientUuid,
+              syncId: Value(const Uuid().v4()),
+              name: name,
+              startDateMillis: start.millisecondsSinceEpoch,
+              endDateMillis: end.millisecondsSinceEpoch,
+              currency: Value(currency),
+              totalBudgetMinor: Value(totalBudgetMinor),
+              updatedAtMillis: Value(DateTime.now().millisecondsSinceEpoch),
+              tripSource: const Value(TripSyncSource.cloud),
+            ),
+          );
+      _onDataChanged?.call();
+      return id;
+    });
   }
 
   Future<void> updateTrip({
@@ -64,17 +95,20 @@ class TripRepository {
     required DateTime end,
     required String currency,
     int? totalBudgetMinor,
-  }) {
-    return (_db.update(_db.trips)..where((t) => t.id.equals(id))).write(
-      TripsCompanion(
-        name: Value(name),
-        startDateMillis: Value(start.millisecondsSinceEpoch),
-        endDateMillis: Value(end.millisecondsSinceEpoch),
-        currency: Value(currency),
-        totalBudgetMinor: Value(totalBudgetMinor),
-        updatedAtMillis: Value(DateTime.now().millisecondsSinceEpoch),
-      ),
-    );
+  }) async {
+    await databaseMutationLock.synchronized(() async {
+      await (_db.update(_db.trips)..where((t) => t.id.equals(id))).write(
+        TripsCompanion(
+          name: Value(name),
+          startDateMillis: Value(start.millisecondsSinceEpoch),
+          endDateMillis: Value(end.millisecondsSinceEpoch),
+          currency: Value(currency),
+          totalBudgetMinor: Value(totalBudgetMinor),
+          updatedAtMillis: Value(DateTime.now().millisecondsSinceEpoch),
+        ),
+      );
+      _onDataChanged?.call();
+    });
   }
 
   /// Whole-trip transport in Plan tab (outbound / return legs).
@@ -93,19 +127,28 @@ class TripRepository {
       return;
     }
     final now = DateTime.now().millisecondsSinceEpoch;
-    await (_db.update(_db.trips)..where((t) => t.id.equals(tripId))).write(
-      TripsCompanion(
-        planOutboundTravelMode: planOutboundTravelMode,
-        planReturnTravelMode: planReturnTravelMode,
-        planOutboundAtMillis: planOutboundAtMillis,
-        planReturnAtMillis: planReturnAtMillis,
-        updatedAtMillis: Value(now),
-      ),
-    );
+    await databaseMutationLock.synchronized(() async {
+      await (_db.update(_db.trips)..where((t) => t.id.equals(tripId))).write(
+        TripsCompanion(
+          planOutboundTravelMode: planOutboundTravelMode,
+          planReturnTravelMode: planReturnTravelMode,
+          planOutboundAtMillis: planOutboundAtMillis,
+          planReturnAtMillis: planReturnAtMillis,
+          updatedAtMillis: Value(now),
+        ),
+      );
+      _onDataChanged?.call();
+    });
   }
 
   Future<void> deleteTrip(int id) {
-    return (_db.delete(_db.trips)..where((t) => t.id.equals(id))).go();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    return databaseMutationLock.synchronized(() async {
+      await (_db.update(_db.trips)..where((t) => t.id.equals(id))).write(
+        TripsCompanion(updatedAtMillis: Value(now), deletedAtMillis: Value(now)),
+      );
+      _onDataChanged?.call();
+    });
   }
 
   Future<void> softDeleteTrip(
@@ -129,20 +172,23 @@ class TripRepository {
   }
 
   Future<void> restoreTripFromTrashPayload(String payloadJson) async {
-    await importTripsFromExportJson(payloadJson);
+    await importTripsFromExportJson(
+      payloadJson,
+      tripSourceForNewTrip: TripSyncSource.cloud,
+    );
     await LocalOpsStore.addAudit('restore_trip', 'from_trash');
   }
 
   Stream<List<Person>> watchPersons(int tripId) {
     return (_db.select(_db.persons)
-          ..where((p) => p.tripId.equals(tripId))
+          ..where((p) => p.tripId.equals(tripId) & p.deletedAtMillis.isNull())
           ..orderBy([(p) => OrderingTerm(expression: p.sortOrder)]))
         .watch();
   }
 
   Future<List<Person>> personsOnce(int tripId) {
     return (_db.select(_db.persons)
-          ..where((p) => p.tripId.equals(tripId))
+          ..where((p) => p.tripId.equals(tripId) & p.deletedAtMillis.isNull())
           ..orderBy([(p) => OrderingTerm(expression: p.sortOrder)]))
         .get();
   }
@@ -152,24 +198,31 @@ class TripRepository {
     required String name,
     required int colorArgb,
   }) async {
-    final maxOrder = await _db
-        .customSelect(
-          'SELECT COALESCE(MAX(sort_order), -1) AS m FROM persons WHERE trip_id = ?',
-          variables: [Variable<int>(tripId)],
-          readsFrom: {_db.persons},
-        )
-        .getSingle();
-    final next = (maxOrder.data['m'] as int) + 1;
-    return _db
-        .into(_db.persons)
-        .insert(
-          PersonsCompanion.insert(
-            tripId: tripId,
-            name: name,
-            colorArgb: Value(colorArgb),
-            sortOrder: Value(next),
-          ),
-        );
+    return databaseMutationLock.synchronized(() async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final maxOrder = await _db
+          .customSelect(
+            'SELECT COALESCE(MAX(sort_order), -1) AS m FROM persons WHERE trip_id = ?',
+            variables: [Variable<int>(tripId)],
+            readsFrom: {_db.persons},
+          )
+          .getSingle();
+      final next = (maxOrder.data['m'] as int) + 1;
+      final id = await _db
+          .into(_db.persons)
+          .insert(
+            PersonsCompanion.insert(
+              tripId: tripId,
+              syncId: Value(const Uuid().v4()),
+              name: name,
+              colorArgb: Value(colorArgb),
+              sortOrder: Value(next),
+              updatedAtMillis: Value(now),
+            ),
+          );
+      _onDataChanged?.call();
+      return id;
+    });
   }
 
   Future<void> updatePerson({
@@ -177,15 +230,25 @@ class TripRepository {
     required String name,
     required int colorArgb,
   }) {
-    return (_db.update(_db.persons)..where((p) => p.id.equals(id))).write(
-      PersonsCompanion(name: Value(name), colorArgb: Value(colorArgb)),
-    );
+    return databaseMutationLock.synchronized(() async {
+      await (_db.update(_db.persons)..where((p) => p.id.equals(id))).write(
+        PersonsCompanion(
+          name: Value(name),
+          colorArgb: Value(colorArgb),
+          updatedAtMillis: Value(DateTime.now().millisecondsSinceEpoch),
+        ),
+      );
+      _onDataChanged?.call();
+    });
   }
 
   Future<bool> canRemovePerson(int tripId, int personId) async {
     final payer =
         await (_db.select(_db.expenses)..where(
-              (e) => e.tripId.equals(tripId) & e.payerPersonId.equals(personId),
+              (e) =>
+                  e.tripId.equals(tripId) &
+                  e.payerPersonId.equals(personId) &
+                  e.deletedAtMillis.isNull(),
             ))
             .get();
     if (payer.isNotEmpty) return false;
@@ -195,7 +258,7 @@ class TripRepository {
           '''
       SELECT COUNT(*) AS c FROM expense_allocations ea
       INNER JOIN expenses ex ON ex.id = ea.expense_id
-      WHERE ex.trip_id = ? AND ea.person_id = ?
+      WHERE ex.trip_id = ? AND ex.deleted_at_millis IS NULL AND ea.person_id = ?
       ''',
           variables: [Variable<int>(tripId), Variable<int>(personId)],
           readsFrom: {_db.expenseAllocations, _db.expenses},
@@ -206,14 +269,25 @@ class TripRepository {
   }
 
   Future<void> deletePerson(int id) {
-    return (_db.delete(_db.persons)..where((p) => p.id.equals(id))).go();
+    return databaseMutationLock.synchronized(() async {
+      await (_db.update(_db.persons)..where((p) => p.id.equals(id))).write(
+        PersonsCompanion(
+          deletedAtMillis: Value(DateTime.now().millisecondsSinceEpoch),
+          updatedAtMillis: Value(DateTime.now().millisecondsSinceEpoch),
+        ),
+      );
+      _onDataChanged?.call();
+    });
   }
 
   /// Imports from backup JSON. Single-trip files use schemaVersion 1/3;
   /// multi-trip exports use schemaVersion 2 with a [trips] array.
   ///
   /// Returns the ids of all trips created, in file order.
-  Future<List<int>> importTripsFromExportJson(String jsonString) async {
+  Future<List<int>> importTripsFromExportJson(
+    String jsonString, {
+    int tripSourceForNewTrip = TripSyncSource.imported,
+  }) async {
     final diagnostics = diagnoseImportJson(jsonString);
     if (!diagnostics.importable) {
       final firstError = diagnostics.issues.firstWhere(
@@ -237,6 +311,7 @@ class TripRepository {
       final id = await _importExportDocument(
         decoded,
         schemaVersion: schema as int,
+        tripSource: tripSourceForNewTrip,
       );
       return [id];
     }
@@ -248,7 +323,13 @@ class TripRepository {
       for (final item in list) {
         if (item is! Map<String, dynamic>) continue;
         final innerSchema = (item['schemaVersion'] as num?)?.toInt() ?? 1;
-        out.add(await _importExportDocument(item, schemaVersion: innerSchema));
+        out.add(
+          await _importExportDocument(
+            item,
+            schemaVersion: innerSchema,
+            tripSource: tripSourceForNewTrip,
+          ),
+        );
       }
       if (out.isEmpty) throw const FormatException('no valid trips in file');
       return out;
@@ -263,6 +344,7 @@ class TripRepository {
   Future<int> _importExportDocument(
     Map<String, dynamic> root, {
     required int schemaVersion,
+    int tripSource = TripSyncSource.imported,
   }) async {
     final inner = root['schemaVersion'];
     if (inner != null && inner != 1 && inner != 3) {
@@ -277,11 +359,13 @@ class TripRepository {
     if (trip is! Map) throw const FormatException('missing trip');
     if (persons is! List) throw const FormatException('missing persons');
     if (expenses is! List) throw const FormatException('missing expenses');
-    if (allocations is! List)
+    if (allocations is! List) {
       throw const FormatException('missing allocations');
+    }
 
-    return _db.transaction(() async {
-      final now = DateTime.now().millisecondsSinceEpoch;
+    return databaseMutationLock.synchronized(() async {
+      return _db.transaction(() async {
+        final now = DateTime.now().millisecondsSinceEpoch;
       int readInt(dynamic value, {int fallback = 0}) {
         if (value is num) return value.toInt();
         if (value is String) return int.tryParse(value) ?? fallback;
@@ -292,6 +376,7 @@ class TripRepository {
           .into(_db.trips)
           .insert(
             TripsCompanion.insert(
+              syncId: Value((trip['syncId'] as String?) ?? const Uuid().v4()),
               clientUuid: (trip['clientUuid'] as String?) ?? '',
               name:
                   (trip['name'] as String?) ??
@@ -322,7 +407,8 @@ class TripRepository {
                     ? null
                     : readInt(trip['planReturnAtMillis']),
               ),
-              updatedAtMillis: now,
+              updatedAtMillis: Value(now),
+              tripSource: Value(tripSource),
             ),
           );
 
@@ -339,6 +425,8 @@ class TripRepository {
                 name: (p['name'] as String?) ?? '',
                 colorArgb: Value(readInt(p['colorArgb'], fallback: 0xFF18181B)),
                 sortOrder: Value(readInt(p['sortOrder'])),
+                syncId: Value((p['syncId'] as String?) ?? const Uuid().v4()),
+                updatedAtMillis: Value(now),
               ),
             );
         personIdMap[oldId] = newId;
@@ -372,11 +460,13 @@ class TripRepository {
               : encodeSelectedIdsJson(newSelected);
         }
 
+        final ub = (e['updatedByUserId'] as String?)?.trim();
         final newExpenseId = await _db
             .into(_db.expenses)
             .insert(
               ExpensesCompanion.insert(
                 tripId: newTripId,
+                syncId: Value((e['syncId'] as String?) ?? const Uuid().v4()),
                 clientUuid: (e['clientUuid'] as String?) ?? '',
                 title: (e['title'] as String?) ?? '',
                 category: (e['category'] as String?) ?? 'other',
@@ -386,6 +476,10 @@ class TripRepository {
                 splitType: splitTypeDb,
                 selectedPersonIdsJson: Value(selectedJson),
                 createdAtMillis: readInt(e['createdAtMillis'], fallback: now),
+                updatedAtMillis: readInt(e['updatedAtMillis'], fallback: now),
+                updatedByUserId: Value(
+                  (ub != null && ub.isNotEmpty) ? ub : null,
+                ),
               ),
             );
         expenseIdMap[oldExpenseId] = newExpenseId;
@@ -493,6 +587,8 @@ class TripRepository {
                   TripPlanDaysCompanion.insert(
                     tripId: newTripId,
                     dayIndex: readInt(d['dayIndex']),
+                    syncId: Value(const Uuid().v4()),
+                    clientUuid: const Value(''),
                     planText: Value(d['planText'] as String?),
                     travelMode: Value(d['travelMode'] as String?),
                     updatedAtMillis: readInt(
@@ -530,6 +626,7 @@ class TripRepository {
               .insert(
                 TripPlanSettingsCompanion.insert(
                   tripId: newTripId,
+                  syncId: Value(const Uuid().v4()),
                   defaultReminderEnabled: Value(
                     (settings['defaultReminderEnabled'] as bool?) ?? false,
                   ),
@@ -548,7 +645,8 @@ class TripRepository {
         }
       }
 
-      return newTripId;
+        return newTripId;
+      });
     });
   }
 }

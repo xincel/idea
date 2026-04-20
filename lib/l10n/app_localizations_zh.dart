@@ -69,34 +69,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get currencyLabel_HKD => '港币（HKD）';
 
   @override
-  String get expenseCategory_transport => '✈️ 交通';
+  String get expenseCategory_transport => '交通';
 
   @override
-  String get expenseCategory_food => '🍔 餐饮';
+  String get expenseCategory_food => '餐饮';
 
   @override
-  String get expenseCategory_lodging => '🏨 住宿';
+  String get expenseCategory_lodging => '住宿';
 
   @override
-  String get expenseCategory_ticket => '🎫 门票';
+  String get expenseCategory_ticket => '门票';
 
   @override
-  String get expenseCategory_shopping => '🛍️ 购物';
+  String get expenseCategory_shopping => '购物';
 
   @override
-  String get expenseCategory_entertainment => '🎬 娱乐';
+  String get expenseCategory_entertainment => '娱乐';
 
   @override
-  String get expenseCategory_snacks => '🧋 零食饮料';
+  String get expenseCategory_snacks => '零食饮料';
 
   @override
-  String get expenseCategory_medical => '💊 医疗';
+  String get expenseCategory_medical => '医疗';
 
   @override
-  String get expenseCategory_communication => '📱 通讯流量';
+  String get expenseCategory_communication => '通讯流量';
 
   @override
-  String get expenseCategory_other => '📌 其他';
+  String get expenseCategory_other => '其他';
 
   @override
   String get backupJsonLabel => '备份 JSON';
@@ -221,9 +221,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get expenseSplitPreviewTotalLabel => '合计';
-
-  @override
-  String get expenseSplitPreviewPayerBadge => '已付';
 
   @override
   String expenseSplitPreviewOthers(Object count) {
@@ -650,7 +647,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ledgerTooltip => '支出明细';
 
   @override
-  String get exportJsonTooltip => '导出 JSON';
+  String get exportJsonTooltip => '导出备份';
 
   @override
   String get membersTooltip => '成员';
@@ -685,10 +682,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exportSelectedTooltip => '导出所选';
 
   @override
-  String get importTripsMenuItem => '从文件导入行程';
+  String get importTripsMenuItem => '导入备份';
 
   @override
-  String get multiExportBackupMenuItem => '多选 / 导出备份';
+  String get multiExportBackupMenuItem => '导出备份';
 
   @override
   String get moreActionsMenuItem => '更多功能';
@@ -950,6 +947,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auditEmpty => '暂无变更记录';
 
   @override
+  String get auditEmptySubtitle => '这里记录本设备上对行程、支出的删除与恢复操作。删除或恢复一项后，会在此显示一条记录。';
+
+  @override
+  String get trashEmptySubtitle => '已删除的行程和支出会暂存在这里一段时间，可在下方列表中恢复。';
+
+  @override
   String get expenseQuickTemplateTitle => '快捷模板';
 
   @override
@@ -962,7 +965,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get byDayTrendTitle => '每日趋势';
 
   @override
-  String get byDayTrendHint => '双折线：按日期展示支付总金额与支付笔数';
+  String get byDayTrendHint => '柱高表示当日消费总额；点击柱子查看金额与笔数';
 
   @override
   String get byDayTrendAmountLegend => '支付总金额';
@@ -981,6 +984,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get byDayTrendTapHint => '点击图表查看当日总金额与支付笔数；再次点击同一天或长按可清除';
+
+  @override
+  String get byDayTrendYAxisLabel => '纵轴：金额';
+
+  @override
+  String get byDayTrendXAxisLabel => '横轴：日期';
 
   @override
   String byDayTrendDayDetail(
@@ -1025,6 +1034,39 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupFrequencyHint => '设置自动备份执行间隔';
+
+  @override
+  String get userFacingNetworkError => '网络异常，请检查连接后重试。';
+
+  @override
+  String get syncSectionTitle => '云端同步';
+
+  @override
+  String get syncLastSuccessNever => '本设备尚未成功完成过云端同步。';
+
+  @override
+  String syncLastSuccessAt(Object dateTime) {
+    return '上次云端同步成功：$dateTime';
+  }
+
+  @override
+  String get syncNowButton => '立即同步';
+
+  @override
+  String get syncUnavailableNotConfigured =>
+      '当前构建未配置 Supabase（缺少 dart-define）。';
+
+  @override
+  String get syncUnavailableNeedSignIn => '登录后即可与云端同步。';
+
+  @override
+  String get syncUnavailableNeedEmailVerify => '请先完成邮箱验证以启用云端同步。';
+
+  @override
+  String get syncCompletedSnack => '云端同步已完成。';
+
+  @override
+  String get syncFailedSnack => '云端同步未完成，请检查网络后重试。';
 
   @override
   String get performancePanelTitle => 'Build 次数面板';
@@ -1177,6 +1219,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get planRemoveImage => '移除图片';
 
   @override
+  String get planImageNoCloudHint => '图片仅保存在本机，不会同步给其他同行人。';
+
+  @override
   String get planTodayCardTitle => '当天行程';
 
   @override
@@ -1261,6 +1306,393 @@ class AppLocalizationsZh extends AppLocalizations {
   String importDiagnosticsSummaryPlanImages(Object count) {
     return '计划-图片：$count';
   }
+
+  @override
+  String get authPageTitle => '账号';
+
+  @override
+  String get authConfigMissingHint =>
+      '未配置 Supabase，请使用 SUPABASE_URL 和 SUPABASE_ANON_KEY 启动。';
+
+  @override
+  String get authLoginTab => '登录';
+
+  @override
+  String get authRegisterTab => '注册';
+
+  @override
+  String get authEmailLabel => '邮箱';
+
+  @override
+  String get authPasswordLabel => '密码（至少 6 位）';
+
+  @override
+  String get authRegisterSuccessCheckEmail => '注册成功，请前往邮箱完成验证。';
+
+  @override
+  String get authRateLimitExceeded => '邮件发送过于频繁，请稍后再试。';
+
+  @override
+  String get authInvalidCredentials => '邮箱或密码不正确。';
+
+  @override
+  String authFailed(Object error) {
+    return '认证失败：$error';
+  }
+
+  @override
+  String get authEmailVerifyRequiredHint => '完成邮箱验证后才会开启云端同步。';
+
+  @override
+  String get loginRequired => '请先登录';
+
+  @override
+  String get emailVerifyRequired => '请先完成邮箱验证';
+
+  @override
+  String get inviteCodeCreatedTitle => '邀请码已生成';
+
+  @override
+  String inviteCodeCopiedBody(Object code) {
+    return '邀请码：$code\n\n已复制到剪贴板。';
+  }
+
+  @override
+  String createInviteFailed(Object error) {
+    return '生成邀请码失败：$error';
+  }
+
+  @override
+  String get shareTripMenuItem => '分享行程';
+
+  @override
+  String get joinTripMenuItem => '加入行程';
+
+  @override
+  String get joinTripDialogTitle => '加入行程';
+
+  @override
+  String get joinTripCodeHint => '输入邀请码';
+
+  @override
+  String get joinButton => '加入';
+
+  @override
+  String get tripJoinedSyncing => '已加入行程，正在同步...';
+
+  @override
+  String get joinTripProgressMessage => '正在加入行程并同步…';
+
+  @override
+  String get joinTripSuccessSnack => '已加入行程，同步完成。';
+
+  @override
+  String get homeProfileTooltip => '个人中心';
+
+  @override
+  String get homeSettingsTooltip => '设置';
+
+  @override
+  String get homeSyncTooltip => '同步与备份';
+
+  @override
+  String get homeSyncSheetTitle => '同步与备份';
+
+  @override
+  String get homeSettingsSheetTitle => '设置';
+
+  @override
+  String joinFailed(Object error) {
+    return '加入失败：$error';
+  }
+
+  @override
+  String get joinInviteCodeNotFound => '邀请码不存在';
+
+  @override
+  String get joinInviteInvalidData => '邀请码数据无效';
+
+  @override
+  String get joinInviteAlreadyUsed => '该邀请码已被他人使用。';
+
+  @override
+  String get joinInviteExpired => '该邀请已过期。';
+
+  @override
+  String get joinTripAlreadyMember => '你已在该行程中。';
+
+  @override
+  String get loginRegisterMenuItem => '登录 / 注册';
+
+  @override
+  String get logoutMenuItem => '退出登录';
+
+  @override
+  String get loggedOutToast => '已退出登录';
+
+  @override
+  String logoutFailed(Object error) {
+    return '退出失败：$error';
+  }
+
+  @override
+  String get logoutDialogTitle => '退出登录';
+
+  @override
+  String get logoutDialogBody => '将在本机退出当前账号。除非勾选下方选项，否则行程数据仍会保留在本机。';
+
+  @override
+  String get logoutDeleteLocalCheckboxLabel => '同时删除本机该账号的本地数据库';
+
+  @override
+  String get logoutConfirmButton => '退出登录';
+
+  @override
+  String get authSessionExpiredSnack => '登录已失效，数据仍在本机；重新登录后可继续同步云端。';
+
+  @override
+  String get tripShareVipRequired => '分享行程或使用邀请码加入需要 VIP。';
+
+  @override
+  String get profileMenuItem => '个人中心';
+
+  @override
+  String get profilePageTitle => '个人中心';
+
+  @override
+  String get profileSectionAccount => '账号';
+
+  @override
+  String get profileSectionVip => '⭐ VIP';
+
+  @override
+  String get profileEmailLabel => '邮箱';
+
+  @override
+  String get profileEmailVerifiedLabel => '已验证';
+
+  @override
+  String get profileEmailUnverifiedLabel => '未验证';
+
+  @override
+  String profileVipActiveUntil(Object date) {
+    return 'VIP 有效期至 $date';
+  }
+
+  @override
+  String get profileVipInactive => '未开通 VIP';
+
+  @override
+  String get profileDisplayNameLabel => '显示名称';
+
+  @override
+  String get profileSaveDisplayName => '保存显示名称';
+
+  @override
+  String get profileDisplayNameSaved => '已保存显示名称';
+
+  @override
+  String get profileChangePasswordTile => '修改密码';
+
+  @override
+  String get profileChangePasswordTitle => '修改密码';
+
+  @override
+  String get profileNewPasswordLabel => '新密码（至少 6 位）';
+
+  @override
+  String get profileConfirmPasswordLabel => '确认密码';
+
+  @override
+  String get profilePasswordMismatch => '两次密码不一致';
+
+  @override
+  String get profilePasswordUpdated => '密码已更新';
+
+  @override
+  String get profileActivationTile => '激活码';
+
+  @override
+  String get activationPageTitle => '激活 VIP';
+
+  @override
+  String get activationCodeLabel => '激活码';
+
+  @override
+  String get activationRedeemButton => '兑换';
+
+  @override
+  String get activationRedeemSuccess => 'VIP 已激活';
+
+  @override
+  String get activationHelpFallback => '请联系运营方获取激活码。';
+
+  @override
+  String get activationCodeEmpty => '请输入激活码';
+
+  @override
+  String get activationErrorNotFound => '激活码无效';
+
+  @override
+  String get activationErrorUsed => '该激活码已使用';
+
+  @override
+  String get activationErrorExpired => '激活码已过期';
+
+  @override
+  String get authForgotPasswordButton => '忘记密码？';
+
+  @override
+  String get authForgotPasswordTitle => '重置密码';
+
+  @override
+  String get authForgotPasswordHint => '我们将向您的邮箱发送重置链接。';
+
+  @override
+  String get authResetEmailSent => '请查收邮件中的重置链接';
+
+  @override
+  String get homeMoreSectionPreferences => '偏好';
+
+  @override
+  String get homeMoreSectionTools => '工具';
+
+  @override
+  String get homeMoreSectionAbout => '关于';
+
+  @override
+  String get expenseLastEditedByYou => '最后由您编辑';
+
+  @override
+  String expenseLastEditedByUser(Object userIdPrefix) {
+    return '最后编辑 · 协作者 $userIdPrefix';
+  }
+
+  @override
+  String get auditActionDeleteTrip => '删除行程';
+
+  @override
+  String get auditActionRestoreTrip => '从回收站恢复行程';
+
+  @override
+  String get auditActionDeleteExpense => '删除消费';
+
+  @override
+  String get auditActionRestoreExpense => '恢复消费';
+
+  @override
+  String auditActionUnknown(Object action) {
+    return '操作：$action';
+  }
+
+  @override
+  String get backupCsvLabel => 'CSV';
+
+  @override
+  String get backupShareSubjectTripCsv => '行程支出 CSV';
+
+  @override
+  String get exportSavedDialogTitle => '已保存文件';
+
+  @override
+  String get exportSavedDialogBody => '导出已完成。若使用系统分享面板，可将文件存储到「文件」或其他应用。';
+
+  @override
+  String get expenseListSortMenuTooltip => '排序';
+
+  @override
+  String get expenseListSortDateDesc => '最新在前';
+
+  @override
+  String get expenseListSortAmountDesc => '金额 · 从高到低';
+
+  @override
+  String get expenseListSortAmountAsc => '金额 · 从低到高';
+
+  @override
+  String get expenseListFilteredEmptyTitle => '没有匹配的支出';
+
+  @override
+  String get expenseListFilteredEmptySubtitle => '试试调整搜索或筛选，或清除筛选查看全部。';
+
+  @override
+  String get expenseListClearFiltersButton => '清除筛选';
+
+  @override
+  String get activeTripCardBadge => '进行中';
+
+  @override
+  String activeTripCardSpentLine(Object spent, Object budget) {
+    return '已花 $spent · 预算 $budget';
+  }
+
+  @override
+  String activeTripCardSpentLineNoBudget(Object spent) {
+    return '已花 $spent';
+  }
+
+  @override
+  String get activeTripCardOpenTrip => '进入行程';
+
+  @override
+  String get activeTripCardRecordExpense => '记一笔';
+
+  @override
+  String get homeOngoingCarouselSemantic => '进行中的行程，左右滑动可切换。';
+
+  @override
+  String get tripTabsOnboardingTitle => '行程页各标签做什么';
+
+  @override
+  String get tripTabsOnboardingBody =>
+      '总览：预算与节奏。\n规划：笔记、打包与提醒。\n按人：每人承担与建议结算。\n按天：每日汇总、柱状趋势图，以及下方的人×天费用矩阵。\n提示：可用右上角 ⋮ 菜单导出等更多操作。';
+
+  @override
+  String get tripTabsOnboardingGotIt => '知道了';
+
+  @override
+  String dataSelfCheckIssueLine(
+    Object title,
+    Object expenseAmount,
+    Object allocAmount,
+  ) {
+    return '$title：账单总额 $expenseAmount，分摊明细合计 $allocAmount';
+  }
+
+  @override
+  String get exportCsvMenuItem => '导出 CSV';
+
+  @override
+  String get tripDetailJumpMatrixMenuItem => '费用矩阵（按天页底部）';
+
+  @override
+  String get profileCloudFeaturesTitle => '云端与协作';
+
+  @override
+  String get profileCloudFeaturesBody =>
+      '登录并验证邮箱后：多设备同步、邀请码分享行程（VIP）、与 JSON 备份配合更安全。\n在上方设置显示名，协作者即可看到是谁最后编辑了支出。';
+
+  @override
+  String expenseLastEditedByDisplayName(Object name) {
+    return '最后由 $name 编辑';
+  }
+
+  @override
+  String get expenseLastEditedByCollaboratorAnonymous => '最后由其他已登录协作者编辑';
+
+  @override
+  String byDayHeatmapCellSemantics(Object dayLabel, Object amount) {
+    return '$dayLabel，支出 $amount';
+  }
+
+  @override
+  String get shortcutRecordExpenseTitle => '记一笔';
+
+  @override
+  String get joinTripSuccessDialogTitle => '已加入行程';
+
+  @override
+  String get joinTripSuccessDialogBody => '已加入行程，同步完成。若列表未更新，可下拉刷新或重新打开应用。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -1328,34 +1760,34 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get currencyLabel_HKD => '港币（HKD）';
 
   @override
-  String get expenseCategory_transport => '✈️ 交通';
+  String get expenseCategory_transport => '交通';
 
   @override
-  String get expenseCategory_food => '🍔 餐饮';
+  String get expenseCategory_food => '餐饮';
 
   @override
-  String get expenseCategory_lodging => '🏨 住宿';
+  String get expenseCategory_lodging => '住宿';
 
   @override
-  String get expenseCategory_ticket => '🎫 门票';
+  String get expenseCategory_ticket => '门票';
 
   @override
-  String get expenseCategory_shopping => '🛍️ 购物';
+  String get expenseCategory_shopping => '购物';
 
   @override
-  String get expenseCategory_entertainment => '🎬 娱乐';
+  String get expenseCategory_entertainment => '娱乐';
 
   @override
-  String get expenseCategory_snacks => '🧋 零食饮料';
+  String get expenseCategory_snacks => '零食饮料';
 
   @override
-  String get expenseCategory_medical => '💊 医疗';
+  String get expenseCategory_medical => '医疗';
 
   @override
-  String get expenseCategory_communication => '📱 通讯流量';
+  String get expenseCategory_communication => '通讯流量';
 
   @override
-  String get expenseCategory_other => '📌 其他';
+  String get expenseCategory_other => '其他';
 
   @override
   String get backupJsonLabel => '备份 JSON';
@@ -1480,9 +1912,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get expenseSplitPreviewTotalLabel => '合计';
-
-  @override
-  String get expenseSplitPreviewPayerBadge => '已付';
 
   @override
   String expenseSplitPreviewOthers(Object count) {
@@ -1909,7 +2338,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get ledgerTooltip => '支出明细';
 
   @override
-  String get exportJsonTooltip => '导出 JSON';
+  String get exportJsonTooltip => '导出备份';
 
   @override
   String get membersTooltip => '成员';
@@ -1944,10 +2373,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get exportSelectedTooltip => '导出所选';
 
   @override
-  String get importTripsMenuItem => '从文件导入行程';
+  String get importTripsMenuItem => '导入备份';
 
   @override
-  String get multiExportBackupMenuItem => '多选 / 导出备份';
+  String get multiExportBackupMenuItem => '导出备份';
 
   @override
   String get moreActionsMenuItem => '更多功能';
@@ -2209,6 +2638,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get auditEmpty => '暂无变更记录';
 
   @override
+  String get auditEmptySubtitle => '这里记录本设备上对行程、支出的删除与恢复操作。删除或恢复一项后，会在此显示一条记录。';
+
+  @override
+  String get trashEmptySubtitle => '已删除的行程和支出会暂存在这里一段时间，可在下方列表中恢复。';
+
+  @override
   String get expenseQuickTemplateTitle => '快捷模板';
 
   @override
@@ -2221,7 +2656,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get byDayTrendTitle => '每日趋势';
 
   @override
-  String get byDayTrendHint => '双折线：按日期展示支付总金额与支付笔数';
+  String get byDayTrendHint => '柱高表示当日消费总额；点击柱子查看金额与笔数';
 
   @override
   String get byDayTrendAmountLegend => '支付总金额';
@@ -2240,6 +2675,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get byDayTrendTapHint => '点击图表查看当日总金额与支付笔数；再次点击同一天或长按可清除';
+
+  @override
+  String get byDayTrendYAxisLabel => '纵轴：金额';
+
+  @override
+  String get byDayTrendXAxisLabel => '横轴：日期';
 
   @override
   String byDayTrendDayDetail(
@@ -2284,6 +2725,39 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get backupFrequencyHint => '设置自动备份执行间隔';
+
+  @override
+  String get userFacingNetworkError => '网络异常，请检查连接后重试。';
+
+  @override
+  String get syncSectionTitle => '云端同步';
+
+  @override
+  String get syncLastSuccessNever => '本设备尚未成功完成过云端同步。';
+
+  @override
+  String syncLastSuccessAt(Object dateTime) {
+    return '上次云端同步成功：$dateTime';
+  }
+
+  @override
+  String get syncNowButton => '立即同步';
+
+  @override
+  String get syncUnavailableNotConfigured =>
+      '当前构建未配置 Supabase（缺少 dart-define）。';
+
+  @override
+  String get syncUnavailableNeedSignIn => '登录后即可与云端同步。';
+
+  @override
+  String get syncUnavailableNeedEmailVerify => '请先完成邮箱验证以启用云端同步。';
+
+  @override
+  String get syncCompletedSnack => '云端同步已完成。';
+
+  @override
+  String get syncFailedSnack => '云端同步未完成，请检查网络后重试。';
 
   @override
   String get performancePanelTitle => 'Build 次数面板';
@@ -2436,6 +2910,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get planRemoveImage => '移除图片';
 
   @override
+  String get planImageNoCloudHint => '图片仅保存在本机，不会同步给其他同行人。';
+
+  @override
   String get planTodayCardTitle => '当天行程';
 
   @override
@@ -2520,6 +2997,393 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String importDiagnosticsSummaryPlanImages(Object count) {
     return '计划-图片：$count';
   }
+
+  @override
+  String get authPageTitle => '账号';
+
+  @override
+  String get authConfigMissingHint =>
+      '未配置 Supabase，请使用 SUPABASE_URL 和 SUPABASE_ANON_KEY 启动。';
+
+  @override
+  String get authLoginTab => '登录';
+
+  @override
+  String get authRegisterTab => '注册';
+
+  @override
+  String get authEmailLabel => '邮箱';
+
+  @override
+  String get authPasswordLabel => '密码（至少 6 位）';
+
+  @override
+  String get authRegisterSuccessCheckEmail => '注册成功，请前往邮箱完成验证。';
+
+  @override
+  String get authRateLimitExceeded => '邮件发送过于频繁，请稍后再试。';
+
+  @override
+  String get authInvalidCredentials => '邮箱或密码不正确。';
+
+  @override
+  String authFailed(Object error) {
+    return '认证失败：$error';
+  }
+
+  @override
+  String get authEmailVerifyRequiredHint => '完成邮箱验证后才会开启云端同步。';
+
+  @override
+  String get loginRequired => '请先登录';
+
+  @override
+  String get emailVerifyRequired => '请先完成邮箱验证';
+
+  @override
+  String get inviteCodeCreatedTitle => '邀请码已生成';
+
+  @override
+  String inviteCodeCopiedBody(Object code) {
+    return '邀请码：$code\n\n已复制到剪贴板。';
+  }
+
+  @override
+  String createInviteFailed(Object error) {
+    return '生成邀请码失败：$error';
+  }
+
+  @override
+  String get shareTripMenuItem => '分享行程';
+
+  @override
+  String get joinTripMenuItem => '加入行程';
+
+  @override
+  String get joinTripDialogTitle => '加入行程';
+
+  @override
+  String get joinTripCodeHint => '输入邀请码';
+
+  @override
+  String get joinButton => '加入';
+
+  @override
+  String get tripJoinedSyncing => '已加入行程，正在同步...';
+
+  @override
+  String get joinTripProgressMessage => '正在加入行程并同步…';
+
+  @override
+  String get joinTripSuccessSnack => '已加入行程，同步完成。';
+
+  @override
+  String get homeProfileTooltip => '个人中心';
+
+  @override
+  String get homeSettingsTooltip => '设置';
+
+  @override
+  String get homeSyncTooltip => '同步与备份';
+
+  @override
+  String get homeSyncSheetTitle => '同步与备份';
+
+  @override
+  String get homeSettingsSheetTitle => '设置';
+
+  @override
+  String joinFailed(Object error) {
+    return '加入失败：$error';
+  }
+
+  @override
+  String get joinInviteCodeNotFound => '邀请码不存在';
+
+  @override
+  String get joinInviteInvalidData => '邀请码数据无效';
+
+  @override
+  String get joinInviteAlreadyUsed => '该邀请码已被他人使用。';
+
+  @override
+  String get joinInviteExpired => '该邀请已过期。';
+
+  @override
+  String get joinTripAlreadyMember => '你已在该行程中。';
+
+  @override
+  String get loginRegisterMenuItem => '登录 / 注册';
+
+  @override
+  String get logoutMenuItem => '退出登录';
+
+  @override
+  String get loggedOutToast => '已退出登录';
+
+  @override
+  String logoutFailed(Object error) {
+    return '退出失败：$error';
+  }
+
+  @override
+  String get logoutDialogTitle => '退出登录';
+
+  @override
+  String get logoutDialogBody => '将在本机退出当前账号。除非勾选下方选项，否则行程数据仍会保留在本机。';
+
+  @override
+  String get logoutDeleteLocalCheckboxLabel => '同时删除本机该账号的本地数据库';
+
+  @override
+  String get logoutConfirmButton => '退出登录';
+
+  @override
+  String get authSessionExpiredSnack => '登录已失效，数据仍在本机；重新登录后可继续同步云端。';
+
+  @override
+  String get tripShareVipRequired => '分享行程或使用邀请码加入需要 VIP。';
+
+  @override
+  String get profileMenuItem => '个人中心';
+
+  @override
+  String get profilePageTitle => '个人中心';
+
+  @override
+  String get profileSectionAccount => '账号';
+
+  @override
+  String get profileSectionVip => '⭐ VIP';
+
+  @override
+  String get profileEmailLabel => '邮箱';
+
+  @override
+  String get profileEmailVerifiedLabel => '已验证';
+
+  @override
+  String get profileEmailUnverifiedLabel => '未验证';
+
+  @override
+  String profileVipActiveUntil(Object date) {
+    return 'VIP 有效期至 $date';
+  }
+
+  @override
+  String get profileVipInactive => '未开通 VIP';
+
+  @override
+  String get profileDisplayNameLabel => '显示名称';
+
+  @override
+  String get profileSaveDisplayName => '保存显示名称';
+
+  @override
+  String get profileDisplayNameSaved => '已保存显示名称';
+
+  @override
+  String get profileChangePasswordTile => '修改密码';
+
+  @override
+  String get profileChangePasswordTitle => '修改密码';
+
+  @override
+  String get profileNewPasswordLabel => '新密码（至少 6 位）';
+
+  @override
+  String get profileConfirmPasswordLabel => '确认密码';
+
+  @override
+  String get profilePasswordMismatch => '两次密码不一致';
+
+  @override
+  String get profilePasswordUpdated => '密码已更新';
+
+  @override
+  String get profileActivationTile => '激活码';
+
+  @override
+  String get activationPageTitle => '激活 VIP';
+
+  @override
+  String get activationCodeLabel => '激活码';
+
+  @override
+  String get activationRedeemButton => '兑换';
+
+  @override
+  String get activationRedeemSuccess => 'VIP 已激活';
+
+  @override
+  String get activationHelpFallback => '请联系运营方获取激活码。';
+
+  @override
+  String get activationCodeEmpty => '请输入激活码';
+
+  @override
+  String get activationErrorNotFound => '激活码无效';
+
+  @override
+  String get activationErrorUsed => '该激活码已使用';
+
+  @override
+  String get activationErrorExpired => '激活码已过期';
+
+  @override
+  String get authForgotPasswordButton => '忘记密码？';
+
+  @override
+  String get authForgotPasswordTitle => '重置密码';
+
+  @override
+  String get authForgotPasswordHint => '我们将向您的邮箱发送重置链接。';
+
+  @override
+  String get authResetEmailSent => '请查收邮件中的重置链接';
+
+  @override
+  String get homeMoreSectionPreferences => '偏好';
+
+  @override
+  String get homeMoreSectionTools => '工具';
+
+  @override
+  String get homeMoreSectionAbout => '关于';
+
+  @override
+  String get expenseLastEditedByYou => '最后由您编辑';
+
+  @override
+  String expenseLastEditedByUser(Object userIdPrefix) {
+    return '最后编辑 · 协作者 $userIdPrefix';
+  }
+
+  @override
+  String get auditActionDeleteTrip => '删除行程';
+
+  @override
+  String get auditActionRestoreTrip => '从回收站恢复行程';
+
+  @override
+  String get auditActionDeleteExpense => '删除消费';
+
+  @override
+  String get auditActionRestoreExpense => '恢复消费';
+
+  @override
+  String auditActionUnknown(Object action) {
+    return '操作：$action';
+  }
+
+  @override
+  String get backupCsvLabel => 'CSV';
+
+  @override
+  String get backupShareSubjectTripCsv => '行程支出 CSV';
+
+  @override
+  String get exportSavedDialogTitle => '已保存文件';
+
+  @override
+  String get exportSavedDialogBody => '导出已完成。若使用系统分享面板，可将文件存储到「文件」或其他应用。';
+
+  @override
+  String get expenseListSortMenuTooltip => '排序';
+
+  @override
+  String get expenseListSortDateDesc => '最新在前';
+
+  @override
+  String get expenseListSortAmountDesc => '金额 · 从高到低';
+
+  @override
+  String get expenseListSortAmountAsc => '金额 · 从低到高';
+
+  @override
+  String get expenseListFilteredEmptyTitle => '没有匹配的支出';
+
+  @override
+  String get expenseListFilteredEmptySubtitle => '试试调整搜索或筛选，或清除筛选查看全部。';
+
+  @override
+  String get expenseListClearFiltersButton => '清除筛选';
+
+  @override
+  String get activeTripCardBadge => '进行中';
+
+  @override
+  String activeTripCardSpentLine(Object spent, Object budget) {
+    return '已花 $spent · 预算 $budget';
+  }
+
+  @override
+  String activeTripCardSpentLineNoBudget(Object spent) {
+    return '已花 $spent';
+  }
+
+  @override
+  String get activeTripCardOpenTrip => '进入行程';
+
+  @override
+  String get activeTripCardRecordExpense => '记一笔';
+
+  @override
+  String get homeOngoingCarouselSemantic => '进行中的行程，左右滑动可切换。';
+
+  @override
+  String get tripTabsOnboardingTitle => '行程页各标签做什么';
+
+  @override
+  String get tripTabsOnboardingBody =>
+      '总览：预算与节奏。\n规划：笔记、打包与提醒。\n按人：每人承担与建议结算。\n按天：每日汇总、柱状趋势图，以及下方的人×天费用矩阵。\n提示：可用右上角 ⋮ 菜单导出等更多操作。';
+
+  @override
+  String get tripTabsOnboardingGotIt => '知道了';
+
+  @override
+  String dataSelfCheckIssueLine(
+    Object title,
+    Object expenseAmount,
+    Object allocAmount,
+  ) {
+    return '$title：账单总额 $expenseAmount，分摊明细合计 $allocAmount';
+  }
+
+  @override
+  String get exportCsvMenuItem => '导出 CSV';
+
+  @override
+  String get tripDetailJumpMatrixMenuItem => '费用矩阵（按天页底部）';
+
+  @override
+  String get profileCloudFeaturesTitle => '云端与协作';
+
+  @override
+  String get profileCloudFeaturesBody =>
+      '登录并验证邮箱后：多设备同步、邀请码分享行程（VIP）、与 JSON 备份配合更安全。\n在上方设置显示名，协作者即可看到是谁最后编辑了支出。';
+
+  @override
+  String expenseLastEditedByDisplayName(Object name) {
+    return '最后由 $name 编辑';
+  }
+
+  @override
+  String get expenseLastEditedByCollaboratorAnonymous => '最后由其他已登录协作者编辑';
+
+  @override
+  String byDayHeatmapCellSemantics(Object dayLabel, Object amount) {
+    return '$dayLabel，支出 $amount';
+  }
+
+  @override
+  String get shortcutRecordExpenseTitle => '记一笔';
+
+  @override
+  String get joinTripSuccessDialogTitle => '已加入行程';
+
+  @override
+  String get joinTripSuccessDialogBody => '已加入行程，同步完成。若列表未更新，可下拉刷新或重新打开应用。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2587,34 +3451,34 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get currencyLabel_HKD => '港幣（HKD）';
 
   @override
-  String get expenseCategory_transport => '✈️ 交通';
+  String get expenseCategory_transport => '交通';
 
   @override
-  String get expenseCategory_food => '🍔 飲食';
+  String get expenseCategory_food => '飲食';
 
   @override
-  String get expenseCategory_lodging => '🏨 住宿';
+  String get expenseCategory_lodging => '住宿';
 
   @override
-  String get expenseCategory_ticket => '🎫 門票';
+  String get expenseCategory_ticket => '門票';
 
   @override
-  String get expenseCategory_shopping => '🛍️ 購物';
+  String get expenseCategory_shopping => '購物';
 
   @override
-  String get expenseCategory_entertainment => '🎬 娛樂';
+  String get expenseCategory_entertainment => '娛樂';
 
   @override
-  String get expenseCategory_snacks => '🧋 零食飲料';
+  String get expenseCategory_snacks => '零食飲料';
 
   @override
-  String get expenseCategory_medical => '💊 醫療';
+  String get expenseCategory_medical => '醫療';
 
   @override
-  String get expenseCategory_communication => '📱 通訊流量';
+  String get expenseCategory_communication => '通訊流量';
 
   @override
-  String get expenseCategory_other => '📌 其他';
+  String get expenseCategory_other => '其他';
 
   @override
   String get backupJsonLabel => '備份 JSON';
@@ -2739,9 +3603,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get expenseSplitPreviewTotalLabel => '合計';
-
-  @override
-  String get expenseSplitPreviewPayerBadge => '已付';
 
   @override
   String expenseSplitPreviewOthers(Object count) {
@@ -3168,7 +4029,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get ledgerTooltip => '支出明細';
 
   @override
-  String get exportJsonTooltip => '匯出 JSON';
+  String get exportJsonTooltip => '匯出備份';
 
   @override
   String get membersTooltip => '成員';
@@ -3203,10 +4064,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get exportSelectedTooltip => '匯出所選';
 
   @override
-  String get importTripsMenuItem => '從檔案匯入行程';
+  String get importTripsMenuItem => '匯入備份';
 
   @override
-  String get multiExportBackupMenuItem => '多選 / 匯出備份';
+  String get multiExportBackupMenuItem => '匯出備份';
 
   @override
   String get moreActionsMenuItem => '更多功能';
@@ -3468,6 +4329,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get auditEmpty => '暫無變更記錄';
 
   @override
+  String get auditEmptySubtitle =>
+      '此處記錄本裝置上對行程、支出的刪除與還原操作。刪除或還原一筆資料後，會在此顯示一條記錄。';
+
+  @override
+  String get trashEmptySubtitle => '已刪除的行程與支出會暫存在此一段時間，可在下方列表中還原。';
+
+  @override
   String get expenseQuickTemplateTitle => '快捷模板';
 
   @override
@@ -3480,7 +4348,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get byDayTrendTitle => '每日趨勢';
 
   @override
-  String get byDayTrendHint => '雙折線：按日期展示支付總金額與支付筆數';
+  String get byDayTrendHint => '柱高表示當日消費總額；點擊柱子查看金額與筆數';
 
   @override
   String get byDayTrendAmountLegend => '支付總金額';
@@ -3499,6 +4367,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get byDayTrendTapHint => '點擊圖表查看當日總金額與支付筆數；再次點擊同一天或長按可清除';
+
+  @override
+  String get byDayTrendYAxisLabel => '縱軸：金額';
+
+  @override
+  String get byDayTrendXAxisLabel => '橫軸：日期';
 
   @override
   String byDayTrendDayDetail(
@@ -3543,6 +4417,39 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get backupFrequencyHint => '設定自動備份執行間隔';
+
+  @override
+  String get userFacingNetworkError => '網路異常，請檢查連線後重試。';
+
+  @override
+  String get syncSectionTitle => '雲端同步';
+
+  @override
+  String get syncLastSuccessNever => '本裝置尚未成功完成過雲端同步。';
+
+  @override
+  String syncLastSuccessAt(Object dateTime) {
+    return '上次雲端同步成功：$dateTime';
+  }
+
+  @override
+  String get syncNowButton => '立即同步';
+
+  @override
+  String get syncUnavailableNotConfigured =>
+      '目前建置未設定 Supabase（缺少 dart-define）。';
+
+  @override
+  String get syncUnavailableNeedSignIn => '登入後即可與雲端同步。';
+
+  @override
+  String get syncUnavailableNeedEmailVerify => '請先完成信箱驗證以啟用雲端同步。';
+
+  @override
+  String get syncCompletedSnack => '雲端同步已完成。';
+
+  @override
+  String get syncFailedSnack => '雲端同步未完成，請檢查網路後重試。';
 
   @override
   String get performancePanelTitle => 'Build 次數面板';
@@ -3695,6 +4602,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get planRemoveImage => '移除圖片';
 
   @override
+  String get planImageNoCloudHint => '圖片僅保存在本機，不會同步給其他同行人。';
+
+  @override
   String get planTodayCardTitle => '當天行程';
 
   @override
@@ -3779,4 +4689,391 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String importDiagnosticsSummaryPlanImages(Object count) {
     return '計劃-圖片：$count';
   }
+
+  @override
+  String get authPageTitle => '帳號';
+
+  @override
+  String get authConfigMissingHint =>
+      '尚未設定 Supabase，請使用 SUPABASE_URL 與 SUPABASE_ANON_KEY 啟動。';
+
+  @override
+  String get authLoginTab => '登入';
+
+  @override
+  String get authRegisterTab => '註冊';
+
+  @override
+  String get authEmailLabel => '電子郵件';
+
+  @override
+  String get authPasswordLabel => '密碼（至少 6 碼）';
+
+  @override
+  String get authRegisterSuccessCheckEmail => '註冊成功，請前往信箱完成驗證。';
+
+  @override
+  String get authRateLimitExceeded => '郵件發送過於頻繁，請稍後再試。';
+
+  @override
+  String get authInvalidCredentials => '電子郵件或密碼不正確。';
+
+  @override
+  String authFailed(Object error) {
+    return '驗證失敗：$error';
+  }
+
+  @override
+  String get authEmailVerifyRequiredHint => '完成信箱驗證後才會開啟雲端同步。';
+
+  @override
+  String get loginRequired => '請先登入';
+
+  @override
+  String get emailVerifyRequired => '請先完成信箱驗證';
+
+  @override
+  String get inviteCodeCreatedTitle => '邀請碼已產生';
+
+  @override
+  String inviteCodeCopiedBody(Object code) {
+    return '邀請碼：$code\n\n已複製到剪貼簿。';
+  }
+
+  @override
+  String createInviteFailed(Object error) {
+    return '產生邀請碼失敗：$error';
+  }
+
+  @override
+  String get shareTripMenuItem => '分享行程';
+
+  @override
+  String get joinTripMenuItem => '加入行程';
+
+  @override
+  String get joinTripDialogTitle => '加入行程';
+
+  @override
+  String get joinTripCodeHint => '輸入邀請碼';
+
+  @override
+  String get joinButton => '加入';
+
+  @override
+  String get tripJoinedSyncing => '已加入行程，正在同步...';
+
+  @override
+  String get joinTripProgressMessage => '正在加入行程並同步…';
+
+  @override
+  String get joinTripSuccessSnack => '已加入行程，同步完成。';
+
+  @override
+  String get homeProfileTooltip => '個人中心';
+
+  @override
+  String get homeSettingsTooltip => '設定';
+
+  @override
+  String get homeSyncTooltip => '同步與備份';
+
+  @override
+  String get homeSyncSheetTitle => '同步與備份';
+
+  @override
+  String get homeSettingsSheetTitle => '設定';
+
+  @override
+  String joinFailed(Object error) {
+    return '加入失敗：$error';
+  }
+
+  @override
+  String get joinInviteCodeNotFound => '邀請碼不存在';
+
+  @override
+  String get joinInviteInvalidData => '邀請碼資料無效';
+
+  @override
+  String get joinInviteAlreadyUsed => '此邀請碼已被他人使用。';
+
+  @override
+  String get joinInviteExpired => '此邀請已過期。';
+
+  @override
+  String get joinTripAlreadyMember => '你已在該行程中。';
+
+  @override
+  String get loginRegisterMenuItem => '登入 / 註冊';
+
+  @override
+  String get logoutMenuItem => '登出';
+
+  @override
+  String get loggedOutToast => '已登出';
+
+  @override
+  String logoutFailed(Object error) {
+    return '登出失敗：$error';
+  }
+
+  @override
+  String get logoutDialogTitle => '登出';
+
+  @override
+  String get logoutDialogBody => '將在本機登出目前帳號。除非勾選下方選項，否則行程資料仍會保留在本機。';
+
+  @override
+  String get logoutDeleteLocalCheckboxLabel => '同時刪除本機該帳號的本地資料庫';
+
+  @override
+  String get logoutConfirmButton => '登出';
+
+  @override
+  String get authSessionExpiredSnack => '登入已失效，資料仍在本機；重新登入後可繼續同步雲端。';
+
+  @override
+  String get tripShareVipRequired => '分享行程或使用邀請碼加入需要 VIP。';
+
+  @override
+  String get profileMenuItem => '個人中心';
+
+  @override
+  String get profilePageTitle => '個人中心';
+
+  @override
+  String get profileSectionAccount => '帳號';
+
+  @override
+  String get profileSectionVip => '⭐ VIP';
+
+  @override
+  String get profileEmailLabel => '信箱';
+
+  @override
+  String get profileEmailVerifiedLabel => '已驗證';
+
+  @override
+  String get profileEmailUnverifiedLabel => '未驗證';
+
+  @override
+  String profileVipActiveUntil(Object date) {
+    return 'VIP 有效至 $date';
+  }
+
+  @override
+  String get profileVipInactive => '未開通 VIP';
+
+  @override
+  String get profileDisplayNameLabel => '顯示名稱';
+
+  @override
+  String get profileSaveDisplayName => '儲存顯示名稱';
+
+  @override
+  String get profileDisplayNameSaved => '已儲存顯示名稱';
+
+  @override
+  String get profileChangePasswordTile => '修改密碼';
+
+  @override
+  String get profileChangePasswordTitle => '修改密碼';
+
+  @override
+  String get profileNewPasswordLabel => '新密碼（至少 6 位）';
+
+  @override
+  String get profileConfirmPasswordLabel => '確認密碼';
+
+  @override
+  String get profilePasswordMismatch => '兩次密碼不一致';
+
+  @override
+  String get profilePasswordUpdated => '密碼已更新';
+
+  @override
+  String get profileActivationTile => '啟用碼';
+
+  @override
+  String get activationPageTitle => '啟用 VIP';
+
+  @override
+  String get activationCodeLabel => '啟用碼';
+
+  @override
+  String get activationRedeemButton => '兌換';
+
+  @override
+  String get activationRedeemSuccess => 'VIP 已啟用';
+
+  @override
+  String get activationHelpFallback => '請聯絡營運方取得啟用碼。';
+
+  @override
+  String get activationCodeEmpty => '請輸入啟用碼';
+
+  @override
+  String get activationErrorNotFound => '啟用碼無效';
+
+  @override
+  String get activationErrorUsed => '此啟用碼已使用';
+
+  @override
+  String get activationErrorExpired => '啟用碼已過期';
+
+  @override
+  String get authForgotPasswordButton => '忘記密碼？';
+
+  @override
+  String get authForgotPasswordTitle => '重設密碼';
+
+  @override
+  String get authForgotPasswordHint => '我們會寄送重設連結到您的信箱。';
+
+  @override
+  String get authResetEmailSent => '請查收郵件中的重設連結';
+
+  @override
+  String get homeMoreSectionPreferences => '偏好';
+
+  @override
+  String get homeMoreSectionTools => '工具';
+
+  @override
+  String get homeMoreSectionAbout => '關於';
+
+  @override
+  String get expenseLastEditedByYou => '最後由您編輯';
+
+  @override
+  String expenseLastEditedByUser(Object userIdPrefix) {
+    return '最後編輯 · 協作者 $userIdPrefix';
+  }
+
+  @override
+  String get auditActionDeleteTrip => '刪除行程';
+
+  @override
+  String get auditActionRestoreTrip => '從垃圾桶還原行程';
+
+  @override
+  String get auditActionDeleteExpense => '刪除消費';
+
+  @override
+  String get auditActionRestoreExpense => '還原消費';
+
+  @override
+  String auditActionUnknown(Object action) {
+    return '操作：$action';
+  }
+
+  @override
+  String get backupCsvLabel => 'CSV';
+
+  @override
+  String get backupShareSubjectTripCsv => '行程支出 CSV';
+
+  @override
+  String get exportSavedDialogTitle => '已儲存檔案';
+
+  @override
+  String get exportSavedDialogBody => '匯出已完成。若使用系統分享面板，可將檔案儲存到「檔案」或其他 App。';
+
+  @override
+  String get expenseListSortMenuTooltip => '排序';
+
+  @override
+  String get expenseListSortDateDesc => '最新在前';
+
+  @override
+  String get expenseListSortAmountDesc => '金額 · 由高到低';
+
+  @override
+  String get expenseListSortAmountAsc => '金額 · 由低到高';
+
+  @override
+  String get expenseListFilteredEmptyTitle => '沒有符合的支出';
+
+  @override
+  String get expenseListFilteredEmptySubtitle => '試著調整搜尋或篩選，或清除篩選以查看全部。';
+
+  @override
+  String get expenseListClearFiltersButton => '清除篩選';
+
+  @override
+  String get activeTripCardBadge => '進行中';
+
+  @override
+  String activeTripCardSpentLine(Object spent, Object budget) {
+    return '已花 $spent · 預算 $budget';
+  }
+
+  @override
+  String activeTripCardSpentLineNoBudget(Object spent) {
+    return '已花 $spent';
+  }
+
+  @override
+  String get activeTripCardOpenTrip => '進入行程';
+
+  @override
+  String get activeTripCardRecordExpense => '記一筆';
+
+  @override
+  String get homeOngoingCarouselSemantic => '進行中的行程，左右滑動可切換。';
+
+  @override
+  String get tripTabsOnboardingTitle => '行程頁各分頁做什麼';
+
+  @override
+  String get tripTabsOnboardingBody =>
+      '總覽：預算與節奏。\n規劃：筆記、打包與提醒。\n按人：每人承擔與建議結算。\n按天：每日彙總、柱狀趨勢圖，以及下方的人×天費用矩陣。\n提示：可用右上角 ⋮ 選單匯出等更多操作。';
+
+  @override
+  String get tripTabsOnboardingGotIt => '知道了';
+
+  @override
+  String dataSelfCheckIssueLine(
+    Object title,
+    Object expenseAmount,
+    Object allocAmount,
+  ) {
+    return '$title：帳單總額 $expenseAmount，分攤明細合計 $allocAmount';
+  }
+
+  @override
+  String get exportCsvMenuItem => '匯出 CSV';
+
+  @override
+  String get tripDetailJumpMatrixMenuItem => '費用矩陣（按天分頁底部）';
+
+  @override
+  String get profileCloudFeaturesTitle => '雲端與協作';
+
+  @override
+  String get profileCloudFeaturesBody =>
+      '登入並驗證信箱後：多裝置同步、邀請碼分享行程（VIP）、與 JSON 備份搭配更安全。\n在上方設定顯示名稱，協作者即可看到是誰最後編輯了支出。';
+
+  @override
+  String expenseLastEditedByDisplayName(Object name) {
+    return '最後由 $name 編輯';
+  }
+
+  @override
+  String get expenseLastEditedByCollaboratorAnonymous => '最後由其他已登入協作者編輯';
+
+  @override
+  String byDayHeatmapCellSemantics(Object dayLabel, Object amount) {
+    return '$dayLabel，支出 $amount';
+  }
+
+  @override
+  String get shortcutRecordExpenseTitle => '記一筆';
+
+  @override
+  String get joinTripSuccessDialogTitle => '已加入行程';
+
+  @override
+  String get joinTripSuccessDialogBody => '已加入行程，同步完成。若列表未更新，可下拉重新整理或重新開啟 App。';
 }

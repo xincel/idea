@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linked_scroll_controller/linked_scroll_controller.dart';
 import 'package:travel_budget_app/app_providers.dart';
+import 'package:travel_budget_app/core/auth/friendly_auth_message.dart';
 import 'package:travel_budget_app/core/money.dart';
 import 'package:travel_budget_app/core/theme/app_theme.dart';
 import 'package:travel_budget_app/core/trip_dates.dart';
@@ -15,9 +16,11 @@ const _headerH = 36.0;
 const _subHeaderH = 28.0;
 
 class MatrixTab extends ConsumerStatefulWidget {
-  const MatrixTab({super.key, required this.trip});
+  const MatrixTab({super.key, required this.trip, this.embeddedInScroll = false});
 
   final Trip trip;
+  /// When true, used inside another scroll view (e.g. By day tab).
+  final bool embeddedInScroll;
 
   @override
   ConsumerState<MatrixTab> createState() => _MatrixTabState();
@@ -111,14 +114,21 @@ class _MatrixTabState extends ConsumerState<MatrixTab> {
 
     return personsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('$e')),
+      error: (e, _) => Center(child: Text(l.errorCenterText(userFacingErrorDetail(l, e)))),
       data: (_) {
         if (persons.isEmpty) {
-          return Center(child: Text(l.pleaseAddMembersFirst));
+          final msg = Text(l.pleaseAddMembersFirst);
+          if (widget.embeddedInScroll) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
+              child: msg,
+            );
+          }
+          return Center(child: msg);
         }
         return matrixAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('$e')),
+          error: (e, _) => Center(child: Text(l.errorCenterText(userFacingErrorDetail(l, e)))),
           data: (shareMatrix) {
             var mismatchCells = 0;
             for (final p in persons) {
@@ -170,15 +180,24 @@ class _MatrixTabState extends ConsumerState<MatrixTab> {
             }
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
+              shrinkWrap: widget.embeddedInScroll,
+              physics: widget.embeddedInScroll
+                  ? const NeverScrollableScrollPhysics()
+                  : null,
+              padding: widget.embeddedInScroll
+                  ? const EdgeInsets.fromLTRB(12, 0, 12, 40)
+                  : const EdgeInsets.fromLTRB(12, 8, 12, 96),
               children: [
-                Text(
-                  l.matrixTableTitle,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
+                if (!widget.embeddedInScroll) ...[
+                  Text(
+                    l.matrixTableTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 6),
+                  const SizedBox(height: 6),
+                ] else
+                  const SizedBox(height: 2),
                 Text(
                   l.matrixTableIntro,
                   style: theme.textTheme.bodySmall?.copyWith(

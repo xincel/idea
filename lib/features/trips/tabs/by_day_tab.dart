@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:travel_budget_app/app_providers.dart';
+import 'package:travel_budget_app/core/auth/friendly_auth_message.dart';
 import 'package:travel_budget_app/core/expense_categories.dart';
 import 'package:travel_budget_app/core/money.dart';
 import 'package:travel_budget_app/core/trip_dates.dart';
 import 'package:travel_budget_app/data/drift/database.dart';
 import 'package:travel_budget_app/domain/split_calculator.dart';
+import 'package:travel_budget_app/features/trips/tabs/matrix_tab.dart';
 import 'package:travel_budget_app/l10n/app_localizations.dart';
 
 class ByDayTab extends ConsumerStatefulWidget {
@@ -33,44 +35,139 @@ class _ByDayTabState extends ConsumerState<ByDayTab> {
 
     return personsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('$e')),
+      error: (e, _) => Center(child: Text(l.errorCenterText(userFacingErrorDetail(l, e)))),
       data: (persons) {
         final personMap = {for (final p in persons) p.id: p};
         return expensesAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('$e')),
+          error: (e, _) => Center(child: Text(l.errorCenterText(userFacingErrorDetail(l, e)))),
           data: (expenses) {
-            return ListView.builder(
+            final dayTotals = <int>[];
+            for (var d = 0; d < dayCount; d++) {
+              dayTotals.add(
+                expenses
+                    .where((e) => e.dayIndex == d)
+                    .fold<int>(0, (s, e) => s + e.amountMinor),
+              );
+            }
+            final maxDay = dayTotals.isEmpty
+                ? 0
+                : dayTotals.reduce((a, b) => a > b ? a : b);
+
+            Widget dayTile(int dayIndex) {
+              final dayExpenses =
+                  expenses.where((e) => e.dayIndex == dayIndex).toList();
+              final dayTotal = dayExpenses.fold<int>(
+                0,
+                (sum, e) => sum + e.amountMinor,
+              );
+              final ratio = spent > 0 ? dayTotal / spent : 0.0;
+              final label = formatTripDayLabel(context, start, dayIndex);
+              final catMap = <String, int>{};
+              for (final e in dayExpenses) {
+                catMap[e.category] =
+                    (catMap[e.category] ?? 0) + e.amountMinor;
+              }
+              final sortedCats = catMap.entries.toList()
+                ..sort((a, b) => b.value.compareTo(a.value));
+              final detailExpenses = dayExpenses.toList()
+                ..sort((a, b) => b.amountMinor.compareTo(a.amountMinor));
+              return Card(
+                margin: const EdgeInsets.only(bottom: 6),
+                child: ExpansionTile(
+                  title: Text(label),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: LinearProgressIndicator(
+                            value: ratio.clamp(0.0, 1.0),
+                            minHeight: 6,
+                            backgroundColor:
+                                theme.colorScheme.surfaceContainerHighest,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: sortedCats.map((entry) {
+                            return Chip(
+                              visualDensity: VisualDensity.compact,
+                              label: Text(
+                                '${categoryEmoji(entry.key)} ${categoryLabel(context, entry.key)} ${formatMoneyFromMinor(entry.value, trip.currency)}',
+                                style: theme.textTheme.labelSmall,
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ],
+                    ),
+                  ),
+                  trailing: Text(
+                    formatMoneyFromMinor(dayTotal, trip.currency),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  children: detailExpenses.isEmpty
+                      ? [
+                          ListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(l.emptyExpenseListTitle),
+                          ),
+                        ]
+                      : detailExpenses.map((e) {
+                          final payerName =
+                              personMap[e.payerPersonId]?.name ?? '-';
+                          final splitNames = _splitNamesForExpense(
+                            e,
+                            persons,
+                            personMap,
+                          );
+                          return ListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(e.title),
+                            subtitle: Text(
+                              '${l.expensePayerDropdownLabel}: $payerName · ${l.byDaySplitMembersLabel(splitNames)}',
+                            ),
+                            trailing: Text(
+                              formatMoneyFromMinor(
+                                e.amountMinor,
+                                trip.currency,
+                              ),
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                ),
+              ).animate().fade(delay: (28 * dayIndex).ms).slideX(begin: 0.03);
+            }
+
+            return Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 120),
-              itemCount: dayCount + 1,
-              itemBuilder: (context, i) {
-                if (i == 0) {
-                  final dayTotals = <int>[];
-                  for (var d = 0; d < dayCount; d++) {
-                    dayTotals.add(
-                      expenses
-                          .where((e) => e.dayIndex == d)
-                          .fold<int>(0, (s, e) => s + e.amountMinor),
-                    );
-                  }
-                  final maxDay = dayTotals.isEmpty
-                      ? 0
-                      : dayTotals.reduce((a, b) => a > b ? a : b);
-                  return Card(
+              child: CustomScrollView(
+                slivers: [
+                SliverToBoxAdapter(
+                  child: Card(
                     margin: const EdgeInsets.only(bottom: 6),
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
                       child: Column(
                         children: [
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                Text(
-                                  l.byDayTrendTitle,
-                                  style: theme.textTheme.labelLarge,
-                                ),
-                              ],
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              l.byDayTrendTitle,
+                              style: theme.textTheme.labelLarge,
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -91,18 +188,34 @@ class _ByDayTabState extends ConsumerState<ByDayTab> {
                                   : 0.0;
                               final color = Color.lerp(
                                 theme.colorScheme.surfaceContainerHighest,
-                                Colors.red.shade400,
+                                theme.colorScheme.primary,
                                 ratio.clamp(0.0, 1.0),
                               )!;
-                              return Tooltip(
-                                message:
-                                    '${formatTripDayLabel(context, start, d)} ${formatMoneyFromMinor(dayTotals[d], trip.currency)}',
-                                child: Container(
-                                  width: 16,
-                                  height: 16,
-                                  decoration: BoxDecoration(
-                                    color: color,
-                                    borderRadius: BorderRadius.circular(4),
+                              final dayLabel =
+                                  formatTripDayLabel(context, start, d);
+                              final amountLabel = formatMoneyFromMinor(
+                                dayTotals[d],
+                                trip.currency,
+                              );
+                              return Semantics(
+                                label: l.byDayHeatmapCellSemantics(
+                                  dayLabel,
+                                  amountLabel,
+                                ),
+                                button: false,
+                                child: Tooltip(
+                                  message: '$dayLabel $amountLabel',
+                                  child: Container(
+                                    width: 16,
+                                    height: 16,
+                                    decoration: BoxDecoration(
+                                      color: color,
+                                      borderRadius: BorderRadius.circular(4),
+                                      border: Border.all(
+                                        color: theme.colorScheme.outline
+                                            .withValues(alpha: 0.25),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               );
@@ -128,106 +241,33 @@ class _ByDayTabState extends ConsumerState<ByDayTab> {
                         ],
                       ),
                     ),
-                  );
-                }
-                final dayIndex = i - 1;
-                final dayExpenses = expenses
-                    .where((e) => e.dayIndex == dayIndex)
-                    .toList();
-                final dayTotal = dayExpenses.fold<int>(
-                  0,
-                  (sum, e) => sum + e.amountMinor,
-                );
-                final ratio = spent > 0 ? dayTotal / spent : 0.0;
-                final label = formatTripDayLabel(context, start, dayIndex);
-                final catMap = <String, int>{};
-                for (final e in dayExpenses) {
-                  catMap[e.category] =
-                      (catMap[e.category] ?? 0) + e.amountMinor;
-                }
-                final sortedCats = catMap.entries.toList()
-                  ..sort((a, b) => b.value.compareTo(a.value));
-                final detailExpenses = dayExpenses.toList()
-                  ..sort((a, b) => b.amountMinor.compareTo(a.amountMinor));
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 6),
-                  child: ExpansionTile(
-                    title: Text(label),
-                    subtitle: Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: LinearProgressIndicator(
-                              value: ratio.clamp(0.0, 1.0),
-                              minHeight: 6,
-                              backgroundColor:
-                                  theme.colorScheme.surfaceContainerHighest,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: sortedCats.map((entry) {
-                              return Chip(
-                                visualDensity: VisualDensity.compact,
-                                label: Text(
-                                  '${categoryLabel(context, entry.key)} ${formatMoneyFromMinor(entry.value, trip.currency)}',
-                                  style: theme.textTheme.labelSmall,
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ],
-                      ),
-                    ),
-                    trailing: Text(
-                      formatMoneyFromMinor(dayTotal, trip.currency),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                    children: detailExpenses.isEmpty
-                        ? [
-                            ListTile(
-                              dense: true,
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(l.emptyExpenseListTitle),
-                            ),
-                          ]
-                        : detailExpenses.map((e) {
-                            final payerName =
-                                personMap[e.payerPersonId]?.name ?? '-';
-                            final splitNames = _splitNamesForExpense(
-                              e,
-                              persons,
-                              personMap,
-                            );
-                            return ListTile(
-                              dense: true,
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(e.title),
-                              subtitle: Text(
-                                '${l.expensePayerDropdownLabel}: $payerName · ${l.byDaySplitMembersLabel(splitNames)}',
-                              ),
-                              trailing: Text(
-                                formatMoneyFromMinor(
-                                  e.amountMinor,
-                                  trip.currency,
-                                ),
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            );
-                          }).toList(),
                   ),
-                ).animate().fade(delay: (28 * dayIndex).ms).slideX(begin: 0.03);
-              },
+                ),
+                SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, dayIndex) => dayTile(dayIndex),
+                    childCount: dayCount,
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 12, bottom: 8),
+                    child: Text(
+                      l.matrixTabLabel,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: MatrixTab(
+                    trip: trip,
+                    embeddedInScroll: true,
+                  ),
+                ),
+              ],
+              ),
             );
           },
         );
@@ -277,11 +317,11 @@ class _ByDayTrendChartState extends State<_ByDayTrendChart> {
   int _dayIndexFromTapX(double localDx, double chartWidth) {
     final n = widget.dayCount;
     if (n <= 0) return 0;
-    if (n == 1) return 0;
     final w = chartWidth - _pad * 2;
     if (w <= 0) return 0;
     final x = (localDx - _pad).clamp(0.0, w);
-    final i = ((x / w) * (n - 1)).round();
+    final slot = w / n;
+    final i = (x / slot).floor();
     return i.clamp(0, n - 1);
   }
 
@@ -311,36 +351,170 @@ class _ByDayTrendChartState extends State<_ByDayTrendChart> {
         const SizedBox(height: 6),
         LayoutBuilder(
           builder: (context, constraints) {
-            return SizedBox(
-              height: _chartHeight,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapDown: (d) {
-                  final idx = _dayIndexFromTapX(
-                    d.localPosition.dx,
-                    constraints.maxWidth,
-                  );
-                  setState(() {
-                    _selectedDayIndex = _selectedDayIndex == idx ? null : idx;
-                  });
-                },
-                onLongPress: () {
-                  setState(() => _selectedDayIndex = null);
-                },
-                child: CustomPaint(
-                  size: Size(constraints.maxWidth, _chartHeight),
-                  painter: _TrendPainter(
-                    totals: totals,
-                    counts: counts,
-                    maxTotal: maxTotal == 0 ? 1 : maxTotal,
-                    maxCount: maxCount == 0 ? 1 : maxCount,
-                    amountColor: Theme.of(context).colorScheme.primary,
-                    countColor: Theme.of(context).colorScheme.tertiary,
-                    axisColor: Theme.of(context).colorScheme.outline,
-                    selectedIndex: selected,
+            final theme = Theme.of(context);
+            final yTop = formatMoneyFromMinor(maxTotal, widget.currency);
+            final yBottom = formatMoneyFromMinor(0, widget.currency);
+            final xStart = formatTripDayLabel(context, widget.start, 0);
+            final xEnd = formatTripDayLabel(
+              context,
+              widget.start,
+              widget.dayCount > 1 ? widget.dayCount - 1 : 0,
+            );
+            final xMid = widget.dayCount > 2
+                ? formatTripDayLabel(
+                    context,
+                    widget.start,
+                    widget.dayCount ~/ 2,
+                  )
+                : null;
+            const yAxisW = 52.0;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    SizedBox(
+                      width: yAxisW,
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 4),
+                        child: SizedBox(
+                          height: _chartHeight,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                yTop,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                              Text(
+                                yBottom,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Semantics(
+                        label: '${l.byDayTrendTitle}. ${l.byDayTrendHint}',
+                        child: SizedBox(
+                          height: _chartHeight,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTapDown: (d) {
+                              final idx = _dayIndexFromTapX(
+                                d.localPosition.dx,
+                                constraints.maxWidth - yAxisW,
+                              );
+                              setState(() {
+                                _selectedDayIndex =
+                                    _selectedDayIndex == idx ? null : idx;
+                              });
+                            },
+                            onLongPress: () {
+                              setState(() => _selectedDayIndex = null);
+                            },
+                            child: CustomPaint(
+                              size: Size(
+                                constraints.maxWidth - yAxisW,
+                                _chartHeight,
+                              ),
+                              painter: _BarAmountPainter(
+                                totals: totals,
+                                maxTotal: maxTotal == 0 ? 1 : maxTotal,
+                                amountColor: theme.colorScheme.primary,
+                                axisColor: theme.colorScheme.outline,
+                                selectedIndex: selected,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: yAxisW, top: 2),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          xStart,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                      if (xMid != null) ...[
+                        Expanded(
+                          child: Text(
+                            xMid,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                      Expanded(
+                        child: Text(
+                          xEnd,
+                          textAlign: TextAlign.end,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.only(left: yAxisW, top: 2),
+                  child: Row(
+                    children: [
+                      Text(
+                        l.byDayTrendYAxisLabel,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.outline,
+                        ),
+                      ),
+                      Text(
+                        ' · ',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.outline,
+                        ),
+                      ),
+                      Text(
+                        l.byDayTrendXAxisLabel,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.outline,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             );
           },
         ),
@@ -382,10 +556,14 @@ class _ByDayTrendChartState extends State<_ByDayTrendChart> {
               color: Theme.of(context).colorScheme.primary,
               text: l.byDayTrendAmountLegend,
             ),
-            const SizedBox(width: 12),
-            _LegendDot(
-              color: Theme.of(context).colorScheme.tertiary,
-              text: l.byDayTrendCountLegend,
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                l.byDayTrendCountLegend,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
             ),
           ],
         ),
@@ -410,24 +588,18 @@ class _ByDayTrendChartState extends State<_ByDayTrendChart> {
   }
 }
 
-class _TrendPainter extends CustomPainter {
-  _TrendPainter({
+class _BarAmountPainter extends CustomPainter {
+  _BarAmountPainter({
     required this.totals,
-    required this.counts,
     required this.maxTotal,
-    required this.maxCount,
     required this.amountColor,
-    required this.countColor,
     required this.axisColor,
     this.selectedIndex,
   });
 
   final List<int> totals;
-  final List<int> counts;
   final int maxTotal;
-  final int maxCount;
   final Color amountColor;
-  final Color countColor;
   final Color axisColor;
   final int? selectedIndex;
 
@@ -444,76 +616,44 @@ class _TrendPainter extends CustomPainter {
     canvas.drawLine(Offset(pad, pad + h), Offset(pad + w, pad + h), axis);
     canvas.drawLine(Offset(pad, pad), Offset(pad, pad + h), axis);
 
-    if (selectedIndex != null &&
-        selectedIndex! >= 0 &&
-        selectedIndex! < totals.length) {
-      final sx = totals.length == 1
-          ? pad + w / 2
-          : pad + (w * selectedIndex! / (totals.length - 1));
-      final fill = Paint()
-        ..color = axisColor.withValues(alpha: 0.12)
-        ..style = PaintingStyle.fill;
-      canvas.drawRect(Rect.fromLTRB(sx - 10, pad, sx + 10, pad + h), fill);
-      final vline = Paint()
-        ..color = axisColor.withValues(alpha: 0.45)
-        ..strokeWidth = 1;
-      canvas.drawLine(Offset(sx, pad), Offset(sx, pad + h), vline);
-    }
+    final n = totals.length;
+    final slotW = w / n;
+    const barFillRatio = 0.58;
 
-    if (totals.length == 1) {
-      final x = pad + w / 2;
-      final yAmount = pad + h - (h * totals[0] / maxTotal);
-      final yCount = pad + h - (h * counts[0] / maxCount);
-      _drawDot(canvas, Offset(x, yAmount), amountColor);
-      _drawDot(canvas, Offset(x, yCount), countColor);
-      return;
-    }
-
-    final amountPath = Path();
-    final countPath = Path();
-    for (var i = 0; i < totals.length; i++) {
-      final x = pad + (w * i / (totals.length - 1));
-      final yAmount = pad + h - (h * totals[i] / maxTotal);
-      final yCount = pad + h - (h * counts[i] / maxCount);
-      if (i == 0) {
-        amountPath.moveTo(x, yAmount);
-        countPath.moveTo(x, yCount);
-      } else {
-        amountPath.lineTo(x, yAmount);
-        countPath.lineTo(x, yCount);
+    for (var i = 0; i < n; i++) {
+      final barW = slotW * barFillRatio;
+      final gap = (slotW - barW) / 2;
+      final left = pad + i * slotW + gap;
+      final barH = maxTotal > 0 ? h * (totals[i] / maxTotal) : 0.0;
+      final top = pad + h - barH;
+      final r = RRect.fromRectAndRadius(
+        Rect.fromLTRB(left, top, left + barW, pad + h),
+        const Radius.circular(3),
+      );
+      final isSel = selectedIndex == i;
+      canvas.drawRRect(
+        r,
+        Paint()
+          ..color = isSel
+              ? amountColor.withValues(alpha: 0.95)
+              : amountColor.withValues(alpha: 0.72),
+      );
+      if (isSel) {
+        canvas.drawRRect(
+          r,
+          Paint()
+            ..color = axisColor.withValues(alpha: 0.55)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5,
+        );
       }
     }
-    canvas.drawPath(
-      amountPath,
-      Paint()
-        ..color = amountColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.2,
-    );
-    canvas.drawPath(
-      countPath,
-      Paint()
-        ..color = countColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.2,
-    );
-    for (var i = 0; i < totals.length; i++) {
-      final x = pad + (w * i / (totals.length - 1));
-      final yAmount = pad + h - (h * totals[i] / maxTotal);
-      final yCount = pad + h - (h * counts[i] / maxCount);
-      _drawDot(canvas, Offset(x, yAmount), amountColor);
-      _drawDot(canvas, Offset(x, yCount), countColor);
-    }
-  }
-
-  void _drawDot(Canvas canvas, Offset c, Color color) {
-    canvas.drawCircle(c, 3.5, Paint()..color = color);
   }
 
   @override
-  bool shouldRepaint(covariant _TrendPainter oldDelegate) {
+  bool shouldRepaint(covariant _BarAmountPainter oldDelegate) {
     return oldDelegate.totals != totals ||
-        oldDelegate.counts != counts ||
+        oldDelegate.maxTotal != maxTotal ||
         oldDelegate.selectedIndex != selectedIndex;
   }
 }

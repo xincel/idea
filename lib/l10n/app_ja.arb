@@ -18,16 +18,16 @@
   "currencyLabel_EUR": "ユーロ（EUR）",
   "currencyLabel_JPY": "日本円（JPY）",
   "currencyLabel_HKD": "香港ドル（HKD）",
-  "expenseCategory_transport": "✈️ 交通",
-  "expenseCategory_food": "🍔 食費",
-  "expenseCategory_lodging": "🏨 宿泊",
-  "expenseCategory_ticket": "🎫 チケット",
-  "expenseCategory_shopping": "🛍️ ショッピング",
-  "expenseCategory_entertainment": "🎬 娯楽",
-  "expenseCategory_snacks": "🧋 軽食・飲み物",
-  "expenseCategory_medical": "💊 医療",
-  "expenseCategory_communication": "📱 通信・データ",
-  "expenseCategory_other": "📌 その他",
+  "expenseCategory_transport": "交通",
+  "expenseCategory_food": "食費",
+  "expenseCategory_lodging": "宿泊",
+  "expenseCategory_ticket": "チケット",
+  "expenseCategory_shopping": "ショッピング",
+  "expenseCategory_entertainment": "娯楽",
+  "expenseCategory_snacks": "軽食・飲み物",
+  "expenseCategory_medical": "医療",
+  "expenseCategory_communication": "通信・データ",
+  "expenseCategory_other": "その他",
   "backupJsonLabel": "バックアップ JSON",
   "backupShareSubjectTrip": "旅行予算のバックアップ",
   "onboardingWelcomeTitle": "ようこそ！",
@@ -69,7 +69,6 @@
   "expenseSplitPreviewSelectMembersHint": "分担メンバーを選択するとプレビューできます",
   "expenseSplitPreviewEmptyHint": "プレビューできる分担データがありません",
   "expenseSplitPreviewTotalLabel": "合計",
-  "expenseSplitPreviewPayerBadge": "支払い済み",
   "expenseSplitPreviewOthers": "他 {count} 人",
   "@expenseSplitPreviewOthers": {
     "placeholders": {
@@ -282,7 +281,7 @@
   "tripNotFoundOrDeletedMessage": "旅行が見つからないか削除されています",
   "returnButtonLabel": "戻る",
   "ledgerTooltip": "支出の詳細",
-  "exportJsonTooltip": "JSONを出力",
+  "exportJsonTooltip": "バックアップをエクスポート",
   "membersTooltip": "同行メンバー",
   "editTripTooltip": "旅行を編集",
   "overviewTabLabel": "概要",
@@ -293,8 +292,8 @@
   "exitMultiSelectTooltip": "複数選択を終了",
   "selectAllButton": "すべて選択",
   "exportSelectedTooltip": "選択項目をエクスポート",
-  "importTripsMenuItem": "ファイルから旅行をインポート",
-  "multiExportBackupMenuItem": "複数選択 / バックアップをエクスポート",
+  "importTripsMenuItem": "バックアップをインポート",
+  "multiExportBackupMenuItem": "バックアップをエクスポート",
   "moreActionsMenuItem": "その他の機能",
   "aboutMenuItem": "このアプリについて",
   "donateMenuItem": "寄付 / サポート",
@@ -405,11 +404,13 @@
   "restoreButton": "復元",
   "auditTitle": "最近の変更",
   "auditEmpty": "変更履歴はありません",
+  "auditEmptySubtitle": "この端末で旅行や支出を削除・復元したときの記録が表示されます。操作後にここへ1件追加されます。",
+  "trashEmptySubtitle": "削除した旅行や支出は一定期間ここに残り、下の一覧から復元できます。",
   "expenseQuickTemplateTitle": "クイックテンプレート",
   "byPersonFairnessTitle": "公平性ランキング",
   "byDayHeatmapTitle": "日次ヒートマップ",
   "byDayTrendTitle": "日次トレンド",
-  "byDayTrendHint": "二重折れ線：日付ごとの合計金額と支払い件数",
+  "byDayTrendHint": "棒の高さはその日の合計支出。タップで金額と件数を表示",
   "byDayTrendAmountLegend": "合計金額",
   "byDayTrendCountLegend": "支払い件数",
   "byDayTrendPeakLabel": "金額ピーク：{dayLabel} · {amountText} · 件数ピーク {countText}",
@@ -421,6 +422,8 @@
     }
   },
   "byDayTrendTapHint": "チャートをタップでその日の合計金額と件数を表示。同じ日をもう一度タップするか長押しで解除",
+  "byDayTrendYAxisLabel": "縦：金額",
+  "byDayTrendXAxisLabel": "横：日付",
   "byDayTrendDayDetail": "{dayLabel} · {amountText} · 支払い {countText} 件",
   "@byDayTrendDayDetail": {
     "placeholders": {
@@ -446,6 +449,21 @@
   "opsSettingsTitle": "運用設定",
   "backupFrequencyTitle": "自動バックアップ頻度",
   "backupFrequencyHint": "自動バックアップの実行間隔を設定",
+  "userFacingNetworkError": "ネットワークエラーです。接続を確認してもう一度お試しください。",
+  "syncSectionTitle": "クラウド同期",
+  "syncLastSuccessNever": "この端末ではまだクラウド同期が成功していません。",
+  "syncLastSuccessAt": "前回の同期成功: {dateTime}",
+  "@syncLastSuccessAt": {
+    "placeholders": {
+      "dateTime": {}
+    }
+  },
+  "syncNowButton": "今すぐ同期",
+  "syncUnavailableNotConfigured": "このビルドでは Supabase が設定されていません（dart-define 不足）。",
+  "syncUnavailableNeedSignIn": "ログインするとクラウドと同期できます。",
+  "syncUnavailableNeedEmailVerify": "メール認証を完了するとクラウド同期が有効になります。",
+  "syncCompletedSnack": "クラウド同期が完了しました。",
+  "syncFailedSnack": "クラウド同期が完了しませんでした。接続を確認してもう一度お試しください。",
   "performancePanelTitle": "ビルド回数パネル",
   "performancePanelEmpty": "ビルド統計はまだありません",
   "tripCardSortMenuTooltip": "メンバー並び替え",
@@ -522,6 +540,7 @@
   "planNoImages": "画像なし",
   "planImageMissing": "ファイルなし",
   "planRemoveImage": "画像を削除",
+  "planImageNoCloudHint": "画像はこの端末にのみ保存され、同行者には共有されません。",
   "planTodayCardTitle": "今日の予定",
   "planTodayLabel": "本日",
   "planFirstDayLabel": "初日",
@@ -580,5 +599,192 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "authPageTitle": "アカウント",
+  "authConfigMissingHint": "Supabase が未設定です。SUPABASE_URL と SUPABASE_ANON_KEY を指定して起動してください。",
+  "authLoginTab": "ログイン",
+  "authRegisterTab": "登録",
+  "authEmailLabel": "メール",
+  "authPasswordLabel": "パスワード（6文字以上）",
+  "authRegisterSuccessCheckEmail": "登録に成功しました。確認メールを確認してください。",
+  "authRateLimitExceeded": "メール送信が多すぎます。しばらくしてから再試行してください。",
+  "authInvalidCredentials": "メールアドレスまたはパスワードが正しくありません。",
+  "authFailed": "認証に失敗しました: {error}",
+  "@authFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "authEmailVerifyRequiredHint": "メール確認が完了するとクラウド同期が有効になります。",
+  "loginRequired": "先にログインしてください",
+  "emailVerifyRequired": "先にメール確認を完了してください",
+  "inviteCodeCreatedTitle": "招待コードを作成しました",
+  "inviteCodeCopiedBody": "コード: {code}\n\nクリップボードにコピーしました。",
+  "@inviteCodeCopiedBody": {
+    "placeholders": {
+      "code": {}
+    }
+  },
+  "createInviteFailed": "招待コードの作成に失敗しました: {error}",
+  "@createInviteFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "shareTripMenuItem": "旅行を共有",
+  "joinTripMenuItem": "旅行に参加",
+  "joinTripDialogTitle": "旅行に参加",
+  "joinTripCodeHint": "招待コード",
+  "joinButton": "参加",
+  "tripJoinedSyncing": "旅行に参加しました。同期しています...",
+  "joinTripProgressMessage": "参加処理と同期を実行しています…",
+  "joinTripSuccessSnack": "旅行に参加しました。同期が完了しました。",
+  "homeProfileTooltip": "プロフィール",
+  "homeSettingsTooltip": "設定",
+  "homeSyncTooltip": "同期とバックアップ",
+  "homeSyncSheetTitle": "同期とバックアップ",
+  "homeSettingsSheetTitle": "設定",
+  "joinFailed": "参加に失敗しました: {error}",
+  "@joinFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "joinInviteCodeNotFound": "招待コードが見つかりません",
+  "joinInviteInvalidData": "招待データが無効です",
+  "joinInviteAlreadyUsed": "この招待コードは、ほかのアカウントですでに使用されています。",
+  "joinInviteExpired": "この招待の有効期限が切れています。",
+  "joinTripAlreadyMember": "すでにこの旅行に参加しています。",
+  "loginRegisterMenuItem": "ログイン / 登録",
+  "logoutMenuItem": "ログアウト",
+  "loggedOutToast": "ログアウトしました",
+  "logoutFailed": "ログアウトに失敗しました: {error}",
+  "@logoutFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "logoutDialogTitle": "ログアウト",
+  "logoutDialogBody": "この端末でアカウントからサインアウトします。下のオプションを選ばない限り、旅程データは端末に残ります。",
+  "logoutDeleteLocalCheckboxLabel": "このアカウントのローカルデータベースも削除する",
+  "logoutConfirmButton": "ログアウト",
+  "authSessionExpiredSnack": "セッションの有効期限が切れました。データは端末に残っています。再ログインでクラウドと同期できます。",
+  "tripShareVipRequired": "旅程の共有や招待コードでの参加には VIP が必要です。",
+  "profileMenuItem": "マイページ",
+  "profilePageTitle": "マイページ",
+  "profileSectionAccount": "アカウント",
+  "profileSectionVip": "⭐ VIP",
+  "profileEmailLabel": "メール",
+  "profileEmailVerifiedLabel": "確認済み",
+  "profileEmailUnverifiedLabel": "未確認",
+  "profileVipActiveUntil": "VIP 有効期限: {date}",
+  "@profileVipActiveUntil": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "profileVipInactive": "VIP 未契約",
+  "profileDisplayNameLabel": "表示名",
+  "profileSaveDisplayName": "表示名を保存",
+  "profileDisplayNameSaved": "表示名を保存しました",
+  "profileChangePasswordTile": "パスワード変更",
+  "profileChangePasswordTitle": "パスワード変更",
+  "profileNewPasswordLabel": "新しいパスワード（6 文字以上）",
+  "profileConfirmPasswordLabel": "パスワード確認",
+  "profilePasswordMismatch": "パスワードが一致しません",
+  "profilePasswordUpdated": "パスワードを更新しました",
+  "profileActivationTile": "有効化コード",
+  "activationPageTitle": "VIP を有効化",
+  "activationCodeLabel": "有効化コード",
+  "activationRedeemButton": "適用",
+  "activationRedeemSuccess": "VIP を有効化しました",
+  "activationHelpFallback": "運営に連絡して有効化コードを取得してください。",
+  "activationCodeEmpty": "コードを入力してください",
+  "activationErrorNotFound": "コードが無効です",
+  "activationErrorUsed": "このコードは使用済みです",
+  "activationErrorExpired": "コードの期限が切れています",
+  "authForgotPasswordButton": "パスワードをお忘れですか？",
+  "authForgotPasswordTitle": "パスワード再設定",
+  "authForgotPasswordHint": "再設定用のリンクをメールでお送りします。",
+  "authResetEmailSent": "メールのリンクをご確認ください",
+  "homeMoreSectionPreferences": "設定",
+  "homeMoreSectionTools": "ツール",
+  "homeMoreSectionAbout": "情報",
+  "expenseLastEditedByYou": "最終編集: あなた",
+  "expenseLastEditedByUser": "最終編集 · 共同編集者 {userIdPrefix}",
+  "@expenseLastEditedByUser": {
+    "placeholders": {
+      "userIdPrefix": {}
+    }
+  },
+  "auditActionDeleteTrip": "旅程を削除",
+  "auditActionRestoreTrip": "ゴミ箱から旅程を復元",
+  "auditActionDeleteExpense": "支出を削除",
+  "auditActionRestoreExpense": "支出を復元",
+  "auditActionUnknown": "操作: {action}",
+  "@auditActionUnknown": {
+    "placeholders": {
+      "action": {}
+    }
+  },
+  "backupCsvLabel": "CSV",
+  "backupShareSubjectTripCsv": "旅程の支出 CSV",
+  "exportSavedDialogTitle": "ファイルを保存しました",
+  "exportSavedDialogBody": "エクスポートが完了しました。共有シートからファイルに保存できます。",
+  "expenseListSortMenuTooltip": "並べ替え",
+  "expenseListSortDateDesc": "新しい順",
+  "expenseListSortAmountDesc": "金額 · 高い順",
+  "expenseListSortAmountAsc": "金額 · 低い順",
+  "expenseListFilteredEmptyTitle": "該当する支出がありません",
+  "expenseListFilteredEmptySubtitle": "検索やフィルタを変えるか、フィルタを解除してください。",
+  "expenseListClearFiltersButton": "フィルタを解除",
+  "activeTripCardBadge": "実施中",
+  "activeTripCardSpentLine": "支出 {spent} · 予算 {budget}",
+  "@activeTripCardSpentLine": {
+    "placeholders": {
+      "spent": {},
+      "budget": {}
+    }
+  },
+  "activeTripCardSpentLineNoBudget": "支出 {spent}",
+  "@activeTripCardSpentLineNoBudget": {
+    "placeholders": {
+      "spent": {}
+    }
+  },
+  "activeTripCardOpenTrip": "旅程を開く",
+  "activeTripCardRecordExpense": "支出を記録",
+  "homeOngoingCarouselSemantic": "実施中の旅程です。横にスワイプして切り替えられます。",
+  "tripTabsOnboardingTitle": "各タブの役割",
+  "tripTabsOnboardingBody": "概要：予算とペース。\n計画：メモ・持ち物・リマインダー。\nメンバー別：負担額と精算の提案。\n日別：日次合計、棒グラフの推移、および下の人×日マトリクス。\nヒント：右上の ⋮ からエクスポートなど。",
+  "tripTabsOnboardingGotIt": "了解",
+  "dataSelfCheckIssueLine": "{title}: 合計 {expenseAmount}、按分の合計 {allocAmount}",
+  "@dataSelfCheckIssueLine": {
+    "placeholders": {
+      "title": {},
+      "expenseAmount": {},
+      "allocAmount": {}
+    }
+  },
+  "exportCsvMenuItem": "CSV をエクスポート",
+  "tripDetailJumpMatrixMenuItem": "費用マトリクス（日別タブ下部）",
+  "profileCloudFeaturesTitle": "クラウドと共同編集",
+  "profileCloudFeaturesBody": "ログインしてメール確認後：端末間の同期、招待コードでの共有（VIP）、JSON バックアップと組み合わせた保管が可能です。\n表示名を設定すると、共同編集者が最終編集者を分かりやすく確認できます。",
+  "expenseLastEditedByDisplayName": "最終編集: {name}",
+  "@expenseLastEditedByDisplayName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "expenseLastEditedByCollaboratorAnonymous": "最終編集: 他のログイン中メンバー",
+  "byDayHeatmapCellSemantics": "{dayLabel}、支出 {amount}",
+  "@byDayHeatmapCellSemantics": {
+    "placeholders": {
+      "dayLabel": {},
+      "amount": {}
+    }
+  },
+  "shortcutRecordExpenseTitle": "支出を記録",
+  "joinTripSuccessDialogTitle": "参加しました",
+  "joinTripSuccessDialogBody": "旅程がリストに表示されます。表示されない場合は更新するかアプリを開き直してください。"
 }

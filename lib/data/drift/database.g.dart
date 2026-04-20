@@ -21,6 +21,15 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, Trip> {
       'PRIMARY KEY AUTOINCREMENT',
     ),
   );
+  static const VerificationMeta _syncIdMeta = const VerificationMeta('syncId');
+  @override
+  late final GeneratedColumn<String> syncId = GeneratedColumn<String>(
+    'sync_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _clientUuidMeta = const VerificationMeta(
     'clientUuid',
   );
@@ -137,11 +146,36 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, Trip> {
     aliasedName,
     false,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _deletedAtMillisMeta = const VerificationMeta(
+    'deletedAtMillis',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAtMillis = GeneratedColumn<int>(
+    'deleted_at_millis',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tripSourceMeta = const VerificationMeta(
+    'tripSource',
+  );
+  @override
+  late final GeneratedColumn<int> tripSource = GeneratedColumn<int>(
+    'trip_source',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
   );
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    syncId,
     clientUuid,
     name,
     startDateMillis,
@@ -153,6 +187,8 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, Trip> {
     planOutboundAtMillis,
     planReturnAtMillis,
     updatedAtMillis,
+    deletedAtMillis,
+    tripSource,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -168,6 +204,12 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, Trip> {
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('sync_id')) {
+      context.handle(
+        _syncIdMeta,
+        syncId.isAcceptableOrUnknown(data['sync_id']!, _syncIdMeta),
+      );
     }
     if (data.containsKey('client_uuid')) {
       context.handle(
@@ -266,8 +308,21 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, Trip> {
           _updatedAtMillisMeta,
         ),
       );
-    } else if (isInserting) {
-      context.missing(_updatedAtMillisMeta);
+    }
+    if (data.containsKey('deleted_at_millis')) {
+      context.handle(
+        _deletedAtMillisMeta,
+        deletedAtMillis.isAcceptableOrUnknown(
+          data['deleted_at_millis']!,
+          _deletedAtMillisMeta,
+        ),
+      );
+    }
+    if (data.containsKey('trip_source')) {
+      context.handle(
+        _tripSourceMeta,
+        tripSource.isAcceptableOrUnknown(data['trip_source']!, _tripSourceMeta),
+      );
     }
     return context;
   }
@@ -282,6 +337,10 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, Trip> {
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
+      syncId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_id'],
+      ),
       clientUuid: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}client_uuid'],
@@ -326,6 +385,14 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, Trip> {
         DriftSqlType.int,
         data['${effectivePrefix}updated_at_millis'],
       )!,
+      deletedAtMillis: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at_millis'],
+      ),
+      tripSource: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}trip_source'],
+      )!,
     );
   }
 
@@ -337,6 +404,7 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, Trip> {
 
 class Trip extends DataClass implements Insertable<Trip> {
   final int id;
+  final String? syncId;
   final String clientUuid;
   final String name;
   final int startDateMillis;
@@ -356,8 +424,13 @@ class Trip extends DataClass implements Insertable<Trip> {
   /// Whole-trip plan: return date-time (epoch millis).
   final int? planReturnAtMillis;
   final int updatedAtMillis;
+  final int? deletedAtMillis;
+
+  /// 0 = created here; 1 = imported JSON; 2 = joined via invite (协作). All may sync when signed in.
+  final int tripSource;
   const Trip({
     required this.id,
+    this.syncId,
     required this.clientUuid,
     required this.name,
     required this.startDateMillis,
@@ -369,11 +442,16 @@ class Trip extends DataClass implements Insertable<Trip> {
     this.planOutboundAtMillis,
     this.planReturnAtMillis,
     required this.updatedAtMillis,
+    this.deletedAtMillis,
+    required this.tripSource,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
+    if (!nullToAbsent || syncId != null) {
+      map['sync_id'] = Variable<String>(syncId);
+    }
     map['client_uuid'] = Variable<String>(clientUuid);
     map['name'] = Variable<String>(name);
     map['start_date_millis'] = Variable<int>(startDateMillis);
@@ -397,12 +475,19 @@ class Trip extends DataClass implements Insertable<Trip> {
       map['plan_return_at_millis'] = Variable<int>(planReturnAtMillis);
     }
     map['updated_at_millis'] = Variable<int>(updatedAtMillis);
+    if (!nullToAbsent || deletedAtMillis != null) {
+      map['deleted_at_millis'] = Variable<int>(deletedAtMillis);
+    }
+    map['trip_source'] = Variable<int>(tripSource);
     return map;
   }
 
   TripsCompanion toCompanion(bool nullToAbsent) {
     return TripsCompanion(
       id: Value(id),
+      syncId: syncId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncId),
       clientUuid: Value(clientUuid),
       name: Value(name),
       startDateMillis: Value(startDateMillis),
@@ -424,6 +509,10 @@ class Trip extends DataClass implements Insertable<Trip> {
           ? const Value.absent()
           : Value(planReturnAtMillis),
       updatedAtMillis: Value(updatedAtMillis),
+      deletedAtMillis: deletedAtMillis == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtMillis),
+      tripSource: Value(tripSource),
     );
   }
 
@@ -434,6 +523,7 @@ class Trip extends DataClass implements Insertable<Trip> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Trip(
       id: serializer.fromJson<int>(json['id']),
+      syncId: serializer.fromJson<String?>(json['syncId']),
       clientUuid: serializer.fromJson<String>(json['clientUuid']),
       name: serializer.fromJson<String>(json['name']),
       startDateMillis: serializer.fromJson<int>(json['startDateMillis']),
@@ -451,6 +541,8 @@ class Trip extends DataClass implements Insertable<Trip> {
       ),
       planReturnAtMillis: serializer.fromJson<int?>(json['planReturnAtMillis']),
       updatedAtMillis: serializer.fromJson<int>(json['updatedAtMillis']),
+      deletedAtMillis: serializer.fromJson<int?>(json['deletedAtMillis']),
+      tripSource: serializer.fromJson<int>(json['tripSource']),
     );
   }
   @override
@@ -458,6 +550,7 @@ class Trip extends DataClass implements Insertable<Trip> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
+      'syncId': serializer.toJson<String?>(syncId),
       'clientUuid': serializer.toJson<String>(clientUuid),
       'name': serializer.toJson<String>(name),
       'startDateMillis': serializer.toJson<int>(startDateMillis),
@@ -471,11 +564,14 @@ class Trip extends DataClass implements Insertable<Trip> {
       'planOutboundAtMillis': serializer.toJson<int?>(planOutboundAtMillis),
       'planReturnAtMillis': serializer.toJson<int?>(planReturnAtMillis),
       'updatedAtMillis': serializer.toJson<int>(updatedAtMillis),
+      'deletedAtMillis': serializer.toJson<int?>(deletedAtMillis),
+      'tripSource': serializer.toJson<int>(tripSource),
     };
   }
 
   Trip copyWith({
     int? id,
+    Value<String?> syncId = const Value.absent(),
     String? clientUuid,
     String? name,
     int? startDateMillis,
@@ -487,8 +583,11 @@ class Trip extends DataClass implements Insertable<Trip> {
     Value<int?> planOutboundAtMillis = const Value.absent(),
     Value<int?> planReturnAtMillis = const Value.absent(),
     int? updatedAtMillis,
+    Value<int?> deletedAtMillis = const Value.absent(),
+    int? tripSource,
   }) => Trip(
     id: id ?? this.id,
+    syncId: syncId.present ? syncId.value : this.syncId,
     clientUuid: clientUuid ?? this.clientUuid,
     name: name ?? this.name,
     startDateMillis: startDateMillis ?? this.startDateMillis,
@@ -510,10 +609,15 @@ class Trip extends DataClass implements Insertable<Trip> {
         ? planReturnAtMillis.value
         : this.planReturnAtMillis,
     updatedAtMillis: updatedAtMillis ?? this.updatedAtMillis,
+    deletedAtMillis: deletedAtMillis.present
+        ? deletedAtMillis.value
+        : this.deletedAtMillis,
+    tripSource: tripSource ?? this.tripSource,
   );
   Trip copyWithCompanion(TripsCompanion data) {
     return Trip(
       id: data.id.present ? data.id.value : this.id,
+      syncId: data.syncId.present ? data.syncId.value : this.syncId,
       clientUuid: data.clientUuid.present
           ? data.clientUuid.value
           : this.clientUuid,
@@ -543,6 +647,12 @@ class Trip extends DataClass implements Insertable<Trip> {
       updatedAtMillis: data.updatedAtMillis.present
           ? data.updatedAtMillis.value
           : this.updatedAtMillis,
+      deletedAtMillis: data.deletedAtMillis.present
+          ? data.deletedAtMillis.value
+          : this.deletedAtMillis,
+      tripSource: data.tripSource.present
+          ? data.tripSource.value
+          : this.tripSource,
     );
   }
 
@@ -550,6 +660,7 @@ class Trip extends DataClass implements Insertable<Trip> {
   String toString() {
     return (StringBuffer('Trip(')
           ..write('id: $id, ')
+          ..write('syncId: $syncId, ')
           ..write('clientUuid: $clientUuid, ')
           ..write('name: $name, ')
           ..write('startDateMillis: $startDateMillis, ')
@@ -560,7 +671,9 @@ class Trip extends DataClass implements Insertable<Trip> {
           ..write('planReturnTravelMode: $planReturnTravelMode, ')
           ..write('planOutboundAtMillis: $planOutboundAtMillis, ')
           ..write('planReturnAtMillis: $planReturnAtMillis, ')
-          ..write('updatedAtMillis: $updatedAtMillis')
+          ..write('updatedAtMillis: $updatedAtMillis, ')
+          ..write('deletedAtMillis: $deletedAtMillis, ')
+          ..write('tripSource: $tripSource')
           ..write(')'))
         .toString();
   }
@@ -568,6 +681,7 @@ class Trip extends DataClass implements Insertable<Trip> {
   @override
   int get hashCode => Object.hash(
     id,
+    syncId,
     clientUuid,
     name,
     startDateMillis,
@@ -579,12 +693,15 @@ class Trip extends DataClass implements Insertable<Trip> {
     planOutboundAtMillis,
     planReturnAtMillis,
     updatedAtMillis,
+    deletedAtMillis,
+    tripSource,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Trip &&
           other.id == this.id &&
+          other.syncId == this.syncId &&
           other.clientUuid == this.clientUuid &&
           other.name == this.name &&
           other.startDateMillis == this.startDateMillis &&
@@ -595,11 +712,14 @@ class Trip extends DataClass implements Insertable<Trip> {
           other.planReturnTravelMode == this.planReturnTravelMode &&
           other.planOutboundAtMillis == this.planOutboundAtMillis &&
           other.planReturnAtMillis == this.planReturnAtMillis &&
-          other.updatedAtMillis == this.updatedAtMillis);
+          other.updatedAtMillis == this.updatedAtMillis &&
+          other.deletedAtMillis == this.deletedAtMillis &&
+          other.tripSource == this.tripSource);
 }
 
 class TripsCompanion extends UpdateCompanion<Trip> {
   final Value<int> id;
+  final Value<String?> syncId;
   final Value<String> clientUuid;
   final Value<String> name;
   final Value<int> startDateMillis;
@@ -611,8 +731,11 @@ class TripsCompanion extends UpdateCompanion<Trip> {
   final Value<int?> planOutboundAtMillis;
   final Value<int?> planReturnAtMillis;
   final Value<int> updatedAtMillis;
+  final Value<int?> deletedAtMillis;
+  final Value<int> tripSource;
   const TripsCompanion({
     this.id = const Value.absent(),
+    this.syncId = const Value.absent(),
     this.clientUuid = const Value.absent(),
     this.name = const Value.absent(),
     this.startDateMillis = const Value.absent(),
@@ -624,9 +747,12 @@ class TripsCompanion extends UpdateCompanion<Trip> {
     this.planOutboundAtMillis = const Value.absent(),
     this.planReturnAtMillis = const Value.absent(),
     this.updatedAtMillis = const Value.absent(),
+    this.deletedAtMillis = const Value.absent(),
+    this.tripSource = const Value.absent(),
   });
   TripsCompanion.insert({
     this.id = const Value.absent(),
+    this.syncId = const Value.absent(),
     required String clientUuid,
     required String name,
     required int startDateMillis,
@@ -637,14 +763,16 @@ class TripsCompanion extends UpdateCompanion<Trip> {
     this.planReturnTravelMode = const Value.absent(),
     this.planOutboundAtMillis = const Value.absent(),
     this.planReturnAtMillis = const Value.absent(),
-    required int updatedAtMillis,
+    this.updatedAtMillis = const Value.absent(),
+    this.deletedAtMillis = const Value.absent(),
+    this.tripSource = const Value.absent(),
   }) : clientUuid = Value(clientUuid),
        name = Value(name),
        startDateMillis = Value(startDateMillis),
-       endDateMillis = Value(endDateMillis),
-       updatedAtMillis = Value(updatedAtMillis);
+       endDateMillis = Value(endDateMillis);
   static Insertable<Trip> custom({
     Expression<int>? id,
+    Expression<String>? syncId,
     Expression<String>? clientUuid,
     Expression<String>? name,
     Expression<int>? startDateMillis,
@@ -656,9 +784,12 @@ class TripsCompanion extends UpdateCompanion<Trip> {
     Expression<int>? planOutboundAtMillis,
     Expression<int>? planReturnAtMillis,
     Expression<int>? updatedAtMillis,
+    Expression<int>? deletedAtMillis,
+    Expression<int>? tripSource,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (syncId != null) 'sync_id': syncId,
       if (clientUuid != null) 'client_uuid': clientUuid,
       if (name != null) 'name': name,
       if (startDateMillis != null) 'start_date_millis': startDateMillis,
@@ -674,11 +805,14 @@ class TripsCompanion extends UpdateCompanion<Trip> {
       if (planReturnAtMillis != null)
         'plan_return_at_millis': planReturnAtMillis,
       if (updatedAtMillis != null) 'updated_at_millis': updatedAtMillis,
+      if (deletedAtMillis != null) 'deleted_at_millis': deletedAtMillis,
+      if (tripSource != null) 'trip_source': tripSource,
     });
   }
 
   TripsCompanion copyWith({
     Value<int>? id,
+    Value<String?>? syncId,
     Value<String>? clientUuid,
     Value<String>? name,
     Value<int>? startDateMillis,
@@ -690,9 +824,12 @@ class TripsCompanion extends UpdateCompanion<Trip> {
     Value<int?>? planOutboundAtMillis,
     Value<int?>? planReturnAtMillis,
     Value<int>? updatedAtMillis,
+    Value<int?>? deletedAtMillis,
+    Value<int>? tripSource,
   }) {
     return TripsCompanion(
       id: id ?? this.id,
+      syncId: syncId ?? this.syncId,
       clientUuid: clientUuid ?? this.clientUuid,
       name: name ?? this.name,
       startDateMillis: startDateMillis ?? this.startDateMillis,
@@ -705,6 +842,8 @@ class TripsCompanion extends UpdateCompanion<Trip> {
       planOutboundAtMillis: planOutboundAtMillis ?? this.planOutboundAtMillis,
       planReturnAtMillis: planReturnAtMillis ?? this.planReturnAtMillis,
       updatedAtMillis: updatedAtMillis ?? this.updatedAtMillis,
+      deletedAtMillis: deletedAtMillis ?? this.deletedAtMillis,
+      tripSource: tripSource ?? this.tripSource,
     );
   }
 
@@ -713,6 +852,9 @@ class TripsCompanion extends UpdateCompanion<Trip> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<int>(id.value);
+    }
+    if (syncId.present) {
+      map['sync_id'] = Variable<String>(syncId.value);
     }
     if (clientUuid.present) {
       map['client_uuid'] = Variable<String>(clientUuid.value);
@@ -753,6 +895,12 @@ class TripsCompanion extends UpdateCompanion<Trip> {
     if (updatedAtMillis.present) {
       map['updated_at_millis'] = Variable<int>(updatedAtMillis.value);
     }
+    if (deletedAtMillis.present) {
+      map['deleted_at_millis'] = Variable<int>(deletedAtMillis.value);
+    }
+    if (tripSource.present) {
+      map['trip_source'] = Variable<int>(tripSource.value);
+    }
     return map;
   }
 
@@ -760,6 +908,7 @@ class TripsCompanion extends UpdateCompanion<Trip> {
   String toString() {
     return (StringBuffer('TripsCompanion(')
           ..write('id: $id, ')
+          ..write('syncId: $syncId, ')
           ..write('clientUuid: $clientUuid, ')
           ..write('name: $name, ')
           ..write('startDateMillis: $startDateMillis, ')
@@ -770,7 +919,9 @@ class TripsCompanion extends UpdateCompanion<Trip> {
           ..write('planReturnTravelMode: $planReturnTravelMode, ')
           ..write('planOutboundAtMillis: $planOutboundAtMillis, ')
           ..write('planReturnAtMillis: $planReturnAtMillis, ')
-          ..write('updatedAtMillis: $updatedAtMillis')
+          ..write('updatedAtMillis: $updatedAtMillis, ')
+          ..write('deletedAtMillis: $deletedAtMillis, ')
+          ..write('tripSource: $tripSource')
           ..write(')'))
         .toString();
   }
@@ -793,6 +944,15 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, Person> {
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'PRIMARY KEY AUTOINCREMENT',
     ),
+  );
+  static const VerificationMeta _syncIdMeta = const VerificationMeta('syncId');
+  @override
+  late final GeneratedColumn<String> syncId = GeneratedColumn<String>(
+    'sync_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _tripIdMeta = const VerificationMeta('tripId');
   @override
@@ -839,13 +999,39 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, Person> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _updatedAtMillisMeta = const VerificationMeta(
+    'updatedAtMillis',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtMillis = GeneratedColumn<int>(
+    'updated_at_millis',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _deletedAtMillisMeta = const VerificationMeta(
+    'deletedAtMillis',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAtMillis = GeneratedColumn<int>(
+    'deleted_at_millis',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    syncId,
     tripId,
     name,
     colorArgb,
     sortOrder,
+    updatedAtMillis,
+    deletedAtMillis,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -861,6 +1047,12 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, Person> {
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('sync_id')) {
+      context.handle(
+        _syncIdMeta,
+        syncId.isAcceptableOrUnknown(data['sync_id']!, _syncIdMeta),
+      );
     }
     if (data.containsKey('trip_id')) {
       context.handle(
@@ -890,6 +1082,24 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, Person> {
         sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
       );
     }
+    if (data.containsKey('updated_at_millis')) {
+      context.handle(
+        _updatedAtMillisMeta,
+        updatedAtMillis.isAcceptableOrUnknown(
+          data['updated_at_millis']!,
+          _updatedAtMillisMeta,
+        ),
+      );
+    }
+    if (data.containsKey('deleted_at_millis')) {
+      context.handle(
+        _deletedAtMillisMeta,
+        deletedAtMillis.isAcceptableOrUnknown(
+          data['deleted_at_millis']!,
+          _deletedAtMillisMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -903,6 +1113,10 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, Person> {
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
+      syncId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_id'],
+      ),
       tripId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}trip_id'],
@@ -919,6 +1133,14 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, Person> {
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
       )!,
+      updatedAtMillis: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_millis'],
+      )!,
+      deletedAtMillis: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at_millis'],
+      ),
     );
   }
 
@@ -930,35 +1152,55 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, Person> {
 
 class Person extends DataClass implements Insertable<Person> {
   final int id;
+  final String? syncId;
   final int tripId;
   final String name;
   final int colorArgb;
   final int sortOrder;
+  final int updatedAtMillis;
+  final int? deletedAtMillis;
   const Person({
     required this.id,
+    this.syncId,
     required this.tripId,
     required this.name,
     required this.colorArgb,
     required this.sortOrder,
+    required this.updatedAtMillis,
+    this.deletedAtMillis,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
+    if (!nullToAbsent || syncId != null) {
+      map['sync_id'] = Variable<String>(syncId);
+    }
     map['trip_id'] = Variable<int>(tripId);
     map['name'] = Variable<String>(name);
     map['color_argb'] = Variable<int>(colorArgb);
     map['sort_order'] = Variable<int>(sortOrder);
+    map['updated_at_millis'] = Variable<int>(updatedAtMillis);
+    if (!nullToAbsent || deletedAtMillis != null) {
+      map['deleted_at_millis'] = Variable<int>(deletedAtMillis);
+    }
     return map;
   }
 
   PersonsCompanion toCompanion(bool nullToAbsent) {
     return PersonsCompanion(
       id: Value(id),
+      syncId: syncId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncId),
       tripId: Value(tripId),
       name: Value(name),
       colorArgb: Value(colorArgb),
       sortOrder: Value(sortOrder),
+      updatedAtMillis: Value(updatedAtMillis),
+      deletedAtMillis: deletedAtMillis == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtMillis),
     );
   }
 
@@ -969,10 +1211,13 @@ class Person extends DataClass implements Insertable<Person> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Person(
       id: serializer.fromJson<int>(json['id']),
+      syncId: serializer.fromJson<String?>(json['syncId']),
       tripId: serializer.fromJson<int>(json['tripId']),
       name: serializer.fromJson<String>(json['name']),
       colorArgb: serializer.fromJson<int>(json['colorArgb']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      updatedAtMillis: serializer.fromJson<int>(json['updatedAtMillis']),
+      deletedAtMillis: serializer.fromJson<int?>(json['deletedAtMillis']),
     );
   }
   @override
@@ -980,33 +1225,51 @@ class Person extends DataClass implements Insertable<Person> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
+      'syncId': serializer.toJson<String?>(syncId),
       'tripId': serializer.toJson<int>(tripId),
       'name': serializer.toJson<String>(name),
       'colorArgb': serializer.toJson<int>(colorArgb),
       'sortOrder': serializer.toJson<int>(sortOrder),
+      'updatedAtMillis': serializer.toJson<int>(updatedAtMillis),
+      'deletedAtMillis': serializer.toJson<int?>(deletedAtMillis),
     };
   }
 
   Person copyWith({
     int? id,
+    Value<String?> syncId = const Value.absent(),
     int? tripId,
     String? name,
     int? colorArgb,
     int? sortOrder,
+    int? updatedAtMillis,
+    Value<int?> deletedAtMillis = const Value.absent(),
   }) => Person(
     id: id ?? this.id,
+    syncId: syncId.present ? syncId.value : this.syncId,
     tripId: tripId ?? this.tripId,
     name: name ?? this.name,
     colorArgb: colorArgb ?? this.colorArgb,
     sortOrder: sortOrder ?? this.sortOrder,
+    updatedAtMillis: updatedAtMillis ?? this.updatedAtMillis,
+    deletedAtMillis: deletedAtMillis.present
+        ? deletedAtMillis.value
+        : this.deletedAtMillis,
   );
   Person copyWithCompanion(PersonsCompanion data) {
     return Person(
       id: data.id.present ? data.id.value : this.id,
+      syncId: data.syncId.present ? data.syncId.value : this.syncId,
       tripId: data.tripId.present ? data.tripId.value : this.tripId,
       name: data.name.present ? data.name.value : this.name,
       colorArgb: data.colorArgb.present ? data.colorArgb.value : this.colorArgb,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      updatedAtMillis: data.updatedAtMillis.present
+          ? data.updatedAtMillis.value
+          : this.updatedAtMillis,
+      deletedAtMillis: data.deletedAtMillis.present
+          ? data.deletedAtMillis.value
+          : this.deletedAtMillis,
     );
   }
 
@@ -1014,77 +1277,113 @@ class Person extends DataClass implements Insertable<Person> {
   String toString() {
     return (StringBuffer('Person(')
           ..write('id: $id, ')
+          ..write('syncId: $syncId, ')
           ..write('tripId: $tripId, ')
           ..write('name: $name, ')
           ..write('colorArgb: $colorArgb, ')
-          ..write('sortOrder: $sortOrder')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('updatedAtMillis: $updatedAtMillis, ')
+          ..write('deletedAtMillis: $deletedAtMillis')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, tripId, name, colorArgb, sortOrder);
+  int get hashCode => Object.hash(
+    id,
+    syncId,
+    tripId,
+    name,
+    colorArgb,
+    sortOrder,
+    updatedAtMillis,
+    deletedAtMillis,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Person &&
           other.id == this.id &&
+          other.syncId == this.syncId &&
           other.tripId == this.tripId &&
           other.name == this.name &&
           other.colorArgb == this.colorArgb &&
-          other.sortOrder == this.sortOrder);
+          other.sortOrder == this.sortOrder &&
+          other.updatedAtMillis == this.updatedAtMillis &&
+          other.deletedAtMillis == this.deletedAtMillis);
 }
 
 class PersonsCompanion extends UpdateCompanion<Person> {
   final Value<int> id;
+  final Value<String?> syncId;
   final Value<int> tripId;
   final Value<String> name;
   final Value<int> colorArgb;
   final Value<int> sortOrder;
+  final Value<int> updatedAtMillis;
+  final Value<int?> deletedAtMillis;
   const PersonsCompanion({
     this.id = const Value.absent(),
+    this.syncId = const Value.absent(),
     this.tripId = const Value.absent(),
     this.name = const Value.absent(),
     this.colorArgb = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.updatedAtMillis = const Value.absent(),
+    this.deletedAtMillis = const Value.absent(),
   });
   PersonsCompanion.insert({
     this.id = const Value.absent(),
+    this.syncId = const Value.absent(),
     required int tripId,
     required String name,
     this.colorArgb = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.updatedAtMillis = const Value.absent(),
+    this.deletedAtMillis = const Value.absent(),
   }) : tripId = Value(tripId),
        name = Value(name);
   static Insertable<Person> custom({
     Expression<int>? id,
+    Expression<String>? syncId,
     Expression<int>? tripId,
     Expression<String>? name,
     Expression<int>? colorArgb,
     Expression<int>? sortOrder,
+    Expression<int>? updatedAtMillis,
+    Expression<int>? deletedAtMillis,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (syncId != null) 'sync_id': syncId,
       if (tripId != null) 'trip_id': tripId,
       if (name != null) 'name': name,
       if (colorArgb != null) 'color_argb': colorArgb,
       if (sortOrder != null) 'sort_order': sortOrder,
+      if (updatedAtMillis != null) 'updated_at_millis': updatedAtMillis,
+      if (deletedAtMillis != null) 'deleted_at_millis': deletedAtMillis,
     });
   }
 
   PersonsCompanion copyWith({
     Value<int>? id,
+    Value<String?>? syncId,
     Value<int>? tripId,
     Value<String>? name,
     Value<int>? colorArgb,
     Value<int>? sortOrder,
+    Value<int>? updatedAtMillis,
+    Value<int?>? deletedAtMillis,
   }) {
     return PersonsCompanion(
       id: id ?? this.id,
+      syncId: syncId ?? this.syncId,
       tripId: tripId ?? this.tripId,
       name: name ?? this.name,
       colorArgb: colorArgb ?? this.colorArgb,
       sortOrder: sortOrder ?? this.sortOrder,
+      updatedAtMillis: updatedAtMillis ?? this.updatedAtMillis,
+      deletedAtMillis: deletedAtMillis ?? this.deletedAtMillis,
     );
   }
 
@@ -1093,6 +1392,9 @@ class PersonsCompanion extends UpdateCompanion<Person> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<int>(id.value);
+    }
+    if (syncId.present) {
+      map['sync_id'] = Variable<String>(syncId.value);
     }
     if (tripId.present) {
       map['trip_id'] = Variable<int>(tripId.value);
@@ -1106,6 +1408,12 @@ class PersonsCompanion extends UpdateCompanion<Person> {
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
+    if (updatedAtMillis.present) {
+      map['updated_at_millis'] = Variable<int>(updatedAtMillis.value);
+    }
+    if (deletedAtMillis.present) {
+      map['deleted_at_millis'] = Variable<int>(deletedAtMillis.value);
+    }
     return map;
   }
 
@@ -1113,10 +1421,13 @@ class PersonsCompanion extends UpdateCompanion<Person> {
   String toString() {
     return (StringBuffer('PersonsCompanion(')
           ..write('id: $id, ')
+          ..write('syncId: $syncId, ')
           ..write('tripId: $tripId, ')
           ..write('name: $name, ')
           ..write('colorArgb: $colorArgb, ')
-          ..write('sortOrder: $sortOrder')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('updatedAtMillis: $updatedAtMillis, ')
+          ..write('deletedAtMillis: $deletedAtMillis')
           ..write(')'))
         .toString();
   }
@@ -1139,6 +1450,15 @@ class $ExpensesTable extends Expenses with TableInfo<$ExpensesTable, Expense> {
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'PRIMARY KEY AUTOINCREMENT',
     ),
+  );
+  static const VerificationMeta _syncIdMeta = const VerificationMeta('syncId');
+  @override
+  late final GeneratedColumn<String> syncId = GeneratedColumn<String>(
+    'sync_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _tripIdMeta = const VerificationMeta('tripId');
   @override
@@ -1249,9 +1569,43 @@ class $ExpensesTable extends Expenses with TableInfo<$ExpensesTable, Expense> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _updatedAtMillisMeta = const VerificationMeta(
+    'updatedAtMillis',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtMillis = GeneratedColumn<int>(
+    'updated_at_millis',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMillisMeta = const VerificationMeta(
+    'deletedAtMillis',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAtMillis = GeneratedColumn<int>(
+    'deleted_at_millis',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedByUserIdMeta = const VerificationMeta(
+    'updatedByUserId',
+  );
+  @override
+  late final GeneratedColumn<String> updatedByUserId = GeneratedColumn<String>(
+    'updated_by_user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    syncId,
     tripId,
     clientUuid,
     title,
@@ -1262,6 +1616,9 @@ class $ExpensesTable extends Expenses with TableInfo<$ExpensesTable, Expense> {
     splitType,
     selectedPersonIdsJson,
     createdAtMillis,
+    updatedAtMillis,
+    deletedAtMillis,
+    updatedByUserId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1277,6 +1634,12 @@ class $ExpensesTable extends Expenses with TableInfo<$ExpensesTable, Expense> {
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('sync_id')) {
+      context.handle(
+        _syncIdMeta,
+        syncId.isAcceptableOrUnknown(data['sync_id']!, _syncIdMeta),
+      );
     }
     if (data.containsKey('trip_id')) {
       context.handle(
@@ -1368,6 +1731,35 @@ class $ExpensesTable extends Expenses with TableInfo<$ExpensesTable, Expense> {
     } else if (isInserting) {
       context.missing(_createdAtMillisMeta);
     }
+    if (data.containsKey('updated_at_millis')) {
+      context.handle(
+        _updatedAtMillisMeta,
+        updatedAtMillis.isAcceptableOrUnknown(
+          data['updated_at_millis']!,
+          _updatedAtMillisMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMillisMeta);
+    }
+    if (data.containsKey('deleted_at_millis')) {
+      context.handle(
+        _deletedAtMillisMeta,
+        deletedAtMillis.isAcceptableOrUnknown(
+          data['deleted_at_millis']!,
+          _deletedAtMillisMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_by_user_id')) {
+      context.handle(
+        _updatedByUserIdMeta,
+        updatedByUserId.isAcceptableOrUnknown(
+          data['updated_by_user_id']!,
+          _updatedByUserIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1381,6 +1773,10 @@ class $ExpensesTable extends Expenses with TableInfo<$ExpensesTable, Expense> {
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
+      syncId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_id'],
+      ),
       tripId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}trip_id'],
@@ -1421,6 +1817,18 @@ class $ExpensesTable extends Expenses with TableInfo<$ExpensesTable, Expense> {
         DriftSqlType.int,
         data['${effectivePrefix}created_at_millis'],
       )!,
+      updatedAtMillis: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_millis'],
+      )!,
+      deletedAtMillis: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at_millis'],
+      ),
+      updatedByUserId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_by_user_id'],
+      ),
     );
   }
 
@@ -1432,6 +1840,7 @@ class $ExpensesTable extends Expenses with TableInfo<$ExpensesTable, Expense> {
 
 class Expense extends DataClass implements Insertable<Expense> {
   final int id;
+  final String? syncId;
   final int tripId;
   final String clientUuid;
   final String title;
@@ -1444,8 +1853,14 @@ class Expense extends DataClass implements Insertable<Expense> {
   final int splitType;
   final String? selectedPersonIdsJson;
   final int createdAtMillis;
+  final int updatedAtMillis;
+  final int? deletedAtMillis;
+
+  /// Supabase auth user id (UUID string) who last changed this row; synced for collaboration.
+  final String? updatedByUserId;
   const Expense({
     required this.id,
+    this.syncId,
     required this.tripId,
     required this.clientUuid,
     required this.title,
@@ -1456,11 +1871,17 @@ class Expense extends DataClass implements Insertable<Expense> {
     required this.splitType,
     this.selectedPersonIdsJson,
     required this.createdAtMillis,
+    required this.updatedAtMillis,
+    this.deletedAtMillis,
+    this.updatedByUserId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
+    if (!nullToAbsent || syncId != null) {
+      map['sync_id'] = Variable<String>(syncId);
+    }
     map['trip_id'] = Variable<int>(tripId);
     map['client_uuid'] = Variable<String>(clientUuid);
     map['title'] = Variable<String>(title);
@@ -1473,12 +1894,22 @@ class Expense extends DataClass implements Insertable<Expense> {
       map['selected_person_ids_json'] = Variable<String>(selectedPersonIdsJson);
     }
     map['created_at_millis'] = Variable<int>(createdAtMillis);
+    map['updated_at_millis'] = Variable<int>(updatedAtMillis);
+    if (!nullToAbsent || deletedAtMillis != null) {
+      map['deleted_at_millis'] = Variable<int>(deletedAtMillis);
+    }
+    if (!nullToAbsent || updatedByUserId != null) {
+      map['updated_by_user_id'] = Variable<String>(updatedByUserId);
+    }
     return map;
   }
 
   ExpensesCompanion toCompanion(bool nullToAbsent) {
     return ExpensesCompanion(
       id: Value(id),
+      syncId: syncId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncId),
       tripId: Value(tripId),
       clientUuid: Value(clientUuid),
       title: Value(title),
@@ -1491,6 +1922,13 @@ class Expense extends DataClass implements Insertable<Expense> {
           ? const Value.absent()
           : Value(selectedPersonIdsJson),
       createdAtMillis: Value(createdAtMillis),
+      updatedAtMillis: Value(updatedAtMillis),
+      deletedAtMillis: deletedAtMillis == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtMillis),
+      updatedByUserId: updatedByUserId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedByUserId),
     );
   }
 
@@ -1501,6 +1939,7 @@ class Expense extends DataClass implements Insertable<Expense> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Expense(
       id: serializer.fromJson<int>(json['id']),
+      syncId: serializer.fromJson<String?>(json['syncId']),
       tripId: serializer.fromJson<int>(json['tripId']),
       clientUuid: serializer.fromJson<String>(json['clientUuid']),
       title: serializer.fromJson<String>(json['title']),
@@ -1513,6 +1952,9 @@ class Expense extends DataClass implements Insertable<Expense> {
         json['selectedPersonIdsJson'],
       ),
       createdAtMillis: serializer.fromJson<int>(json['createdAtMillis']),
+      updatedAtMillis: serializer.fromJson<int>(json['updatedAtMillis']),
+      deletedAtMillis: serializer.fromJson<int?>(json['deletedAtMillis']),
+      updatedByUserId: serializer.fromJson<String?>(json['updatedByUserId']),
     );
   }
   @override
@@ -1520,6 +1962,7 @@ class Expense extends DataClass implements Insertable<Expense> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
+      'syncId': serializer.toJson<String?>(syncId),
       'tripId': serializer.toJson<int>(tripId),
       'clientUuid': serializer.toJson<String>(clientUuid),
       'title': serializer.toJson<String>(title),
@@ -1532,11 +1975,15 @@ class Expense extends DataClass implements Insertable<Expense> {
         selectedPersonIdsJson,
       ),
       'createdAtMillis': serializer.toJson<int>(createdAtMillis),
+      'updatedAtMillis': serializer.toJson<int>(updatedAtMillis),
+      'deletedAtMillis': serializer.toJson<int?>(deletedAtMillis),
+      'updatedByUserId': serializer.toJson<String?>(updatedByUserId),
     };
   }
 
   Expense copyWith({
     int? id,
+    Value<String?> syncId = const Value.absent(),
     int? tripId,
     String? clientUuid,
     String? title,
@@ -1547,8 +1994,12 @@ class Expense extends DataClass implements Insertable<Expense> {
     int? splitType,
     Value<String?> selectedPersonIdsJson = const Value.absent(),
     int? createdAtMillis,
+    int? updatedAtMillis,
+    Value<int?> deletedAtMillis = const Value.absent(),
+    Value<String?> updatedByUserId = const Value.absent(),
   }) => Expense(
     id: id ?? this.id,
+    syncId: syncId.present ? syncId.value : this.syncId,
     tripId: tripId ?? this.tripId,
     clientUuid: clientUuid ?? this.clientUuid,
     title: title ?? this.title,
@@ -1561,10 +2012,18 @@ class Expense extends DataClass implements Insertable<Expense> {
         ? selectedPersonIdsJson.value
         : this.selectedPersonIdsJson,
     createdAtMillis: createdAtMillis ?? this.createdAtMillis,
+    updatedAtMillis: updatedAtMillis ?? this.updatedAtMillis,
+    deletedAtMillis: deletedAtMillis.present
+        ? deletedAtMillis.value
+        : this.deletedAtMillis,
+    updatedByUserId: updatedByUserId.present
+        ? updatedByUserId.value
+        : this.updatedByUserId,
   );
   Expense copyWithCompanion(ExpensesCompanion data) {
     return Expense(
       id: data.id.present ? data.id.value : this.id,
+      syncId: data.syncId.present ? data.syncId.value : this.syncId,
       tripId: data.tripId.present ? data.tripId.value : this.tripId,
       clientUuid: data.clientUuid.present
           ? data.clientUuid.value
@@ -1585,6 +2044,15 @@ class Expense extends DataClass implements Insertable<Expense> {
       createdAtMillis: data.createdAtMillis.present
           ? data.createdAtMillis.value
           : this.createdAtMillis,
+      updatedAtMillis: data.updatedAtMillis.present
+          ? data.updatedAtMillis.value
+          : this.updatedAtMillis,
+      deletedAtMillis: data.deletedAtMillis.present
+          ? data.deletedAtMillis.value
+          : this.deletedAtMillis,
+      updatedByUserId: data.updatedByUserId.present
+          ? data.updatedByUserId.value
+          : this.updatedByUserId,
     );
   }
 
@@ -1592,6 +2060,7 @@ class Expense extends DataClass implements Insertable<Expense> {
   String toString() {
     return (StringBuffer('Expense(')
           ..write('id: $id, ')
+          ..write('syncId: $syncId, ')
           ..write('tripId: $tripId, ')
           ..write('clientUuid: $clientUuid, ')
           ..write('title: $title, ')
@@ -1601,7 +2070,10 @@ class Expense extends DataClass implements Insertable<Expense> {
           ..write('payerPersonId: $payerPersonId, ')
           ..write('splitType: $splitType, ')
           ..write('selectedPersonIdsJson: $selectedPersonIdsJson, ')
-          ..write('createdAtMillis: $createdAtMillis')
+          ..write('createdAtMillis: $createdAtMillis, ')
+          ..write('updatedAtMillis: $updatedAtMillis, ')
+          ..write('deletedAtMillis: $deletedAtMillis, ')
+          ..write('updatedByUserId: $updatedByUserId')
           ..write(')'))
         .toString();
   }
@@ -1609,6 +2081,7 @@ class Expense extends DataClass implements Insertable<Expense> {
   @override
   int get hashCode => Object.hash(
     id,
+    syncId,
     tripId,
     clientUuid,
     title,
@@ -1619,12 +2092,16 @@ class Expense extends DataClass implements Insertable<Expense> {
     splitType,
     selectedPersonIdsJson,
     createdAtMillis,
+    updatedAtMillis,
+    deletedAtMillis,
+    updatedByUserId,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Expense &&
           other.id == this.id &&
+          other.syncId == this.syncId &&
           other.tripId == this.tripId &&
           other.clientUuid == this.clientUuid &&
           other.title == this.title &&
@@ -1634,11 +2111,15 @@ class Expense extends DataClass implements Insertable<Expense> {
           other.payerPersonId == this.payerPersonId &&
           other.splitType == this.splitType &&
           other.selectedPersonIdsJson == this.selectedPersonIdsJson &&
-          other.createdAtMillis == this.createdAtMillis);
+          other.createdAtMillis == this.createdAtMillis &&
+          other.updatedAtMillis == this.updatedAtMillis &&
+          other.deletedAtMillis == this.deletedAtMillis &&
+          other.updatedByUserId == this.updatedByUserId);
 }
 
 class ExpensesCompanion extends UpdateCompanion<Expense> {
   final Value<int> id;
+  final Value<String?> syncId;
   final Value<int> tripId;
   final Value<String> clientUuid;
   final Value<String> title;
@@ -1649,8 +2130,12 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
   final Value<int> splitType;
   final Value<String?> selectedPersonIdsJson;
   final Value<int> createdAtMillis;
+  final Value<int> updatedAtMillis;
+  final Value<int?> deletedAtMillis;
+  final Value<String?> updatedByUserId;
   const ExpensesCompanion({
     this.id = const Value.absent(),
+    this.syncId = const Value.absent(),
     this.tripId = const Value.absent(),
     this.clientUuid = const Value.absent(),
     this.title = const Value.absent(),
@@ -1661,9 +2146,13 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
     this.splitType = const Value.absent(),
     this.selectedPersonIdsJson = const Value.absent(),
     this.createdAtMillis = const Value.absent(),
+    this.updatedAtMillis = const Value.absent(),
+    this.deletedAtMillis = const Value.absent(),
+    this.updatedByUserId = const Value.absent(),
   });
   ExpensesCompanion.insert({
     this.id = const Value.absent(),
+    this.syncId = const Value.absent(),
     required int tripId,
     required String clientUuid,
     required String title,
@@ -1674,6 +2163,9 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
     required int splitType,
     this.selectedPersonIdsJson = const Value.absent(),
     required int createdAtMillis,
+    required int updatedAtMillis,
+    this.deletedAtMillis = const Value.absent(),
+    this.updatedByUserId = const Value.absent(),
   }) : tripId = Value(tripId),
        clientUuid = Value(clientUuid),
        title = Value(title),
@@ -1682,9 +2174,11 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
        dayIndex = Value(dayIndex),
        payerPersonId = Value(payerPersonId),
        splitType = Value(splitType),
-       createdAtMillis = Value(createdAtMillis);
+       createdAtMillis = Value(createdAtMillis),
+       updatedAtMillis = Value(updatedAtMillis);
   static Insertable<Expense> custom({
     Expression<int>? id,
+    Expression<String>? syncId,
     Expression<int>? tripId,
     Expression<String>? clientUuid,
     Expression<String>? title,
@@ -1695,9 +2189,13 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
     Expression<int>? splitType,
     Expression<String>? selectedPersonIdsJson,
     Expression<int>? createdAtMillis,
+    Expression<int>? updatedAtMillis,
+    Expression<int>? deletedAtMillis,
+    Expression<String>? updatedByUserId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (syncId != null) 'sync_id': syncId,
       if (tripId != null) 'trip_id': tripId,
       if (clientUuid != null) 'client_uuid': clientUuid,
       if (title != null) 'title': title,
@@ -1709,11 +2207,15 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
       if (selectedPersonIdsJson != null)
         'selected_person_ids_json': selectedPersonIdsJson,
       if (createdAtMillis != null) 'created_at_millis': createdAtMillis,
+      if (updatedAtMillis != null) 'updated_at_millis': updatedAtMillis,
+      if (deletedAtMillis != null) 'deleted_at_millis': deletedAtMillis,
+      if (updatedByUserId != null) 'updated_by_user_id': updatedByUserId,
     });
   }
 
   ExpensesCompanion copyWith({
     Value<int>? id,
+    Value<String?>? syncId,
     Value<int>? tripId,
     Value<String>? clientUuid,
     Value<String>? title,
@@ -1724,9 +2226,13 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
     Value<int>? splitType,
     Value<String?>? selectedPersonIdsJson,
     Value<int>? createdAtMillis,
+    Value<int>? updatedAtMillis,
+    Value<int?>? deletedAtMillis,
+    Value<String?>? updatedByUserId,
   }) {
     return ExpensesCompanion(
       id: id ?? this.id,
+      syncId: syncId ?? this.syncId,
       tripId: tripId ?? this.tripId,
       clientUuid: clientUuid ?? this.clientUuid,
       title: title ?? this.title,
@@ -1738,6 +2244,9 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
       selectedPersonIdsJson:
           selectedPersonIdsJson ?? this.selectedPersonIdsJson,
       createdAtMillis: createdAtMillis ?? this.createdAtMillis,
+      updatedAtMillis: updatedAtMillis ?? this.updatedAtMillis,
+      deletedAtMillis: deletedAtMillis ?? this.deletedAtMillis,
+      updatedByUserId: updatedByUserId ?? this.updatedByUserId,
     );
   }
 
@@ -1746,6 +2255,9 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<int>(id.value);
+    }
+    if (syncId.present) {
+      map['sync_id'] = Variable<String>(syncId.value);
     }
     if (tripId.present) {
       map['trip_id'] = Variable<int>(tripId.value);
@@ -1779,6 +2291,15 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
     if (createdAtMillis.present) {
       map['created_at_millis'] = Variable<int>(createdAtMillis.value);
     }
+    if (updatedAtMillis.present) {
+      map['updated_at_millis'] = Variable<int>(updatedAtMillis.value);
+    }
+    if (deletedAtMillis.present) {
+      map['deleted_at_millis'] = Variable<int>(deletedAtMillis.value);
+    }
+    if (updatedByUserId.present) {
+      map['updated_by_user_id'] = Variable<String>(updatedByUserId.value);
+    }
     return map;
   }
 
@@ -1786,6 +2307,7 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
   String toString() {
     return (StringBuffer('ExpensesCompanion(')
           ..write('id: $id, ')
+          ..write('syncId: $syncId, ')
           ..write('tripId: $tripId, ')
           ..write('clientUuid: $clientUuid, ')
           ..write('title: $title, ')
@@ -1795,7 +2317,10 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
           ..write('payerPersonId: $payerPersonId, ')
           ..write('splitType: $splitType, ')
           ..write('selectedPersonIdsJson: $selectedPersonIdsJson, ')
-          ..write('createdAtMillis: $createdAtMillis')
+          ..write('createdAtMillis: $createdAtMillis, ')
+          ..write('updatedAtMillis: $updatedAtMillis, ')
+          ..write('deletedAtMillis: $deletedAtMillis, ')
+          ..write('updatedByUserId: $updatedByUserId')
           ..write(')'))
         .toString();
   }
@@ -3323,6 +3848,27 @@ class $TripPlanDaysTable extends TripPlanDays
       'PRIMARY KEY AUTOINCREMENT',
     ),
   );
+  static const VerificationMeta _syncIdMeta = const VerificationMeta('syncId');
+  @override
+  late final GeneratedColumn<String> syncId = GeneratedColumn<String>(
+    'sync_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _clientUuidMeta = const VerificationMeta(
+    'clientUuid',
+  );
+  @override
+  late final GeneratedColumn<String> clientUuid = GeneratedColumn<String>(
+    'client_uuid',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _tripIdMeta = const VerificationMeta('tripId');
   @override
   late final GeneratedColumn<int> tripId = GeneratedColumn<int>(
@@ -3379,14 +3925,28 @@ class $TripPlanDaysTable extends TripPlanDays
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _deletedAtMillisMeta = const VerificationMeta(
+    'deletedAtMillis',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAtMillis = GeneratedColumn<int>(
+    'deleted_at_millis',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    syncId,
+    clientUuid,
     tripId,
     dayIndex,
     planText,
     travelMode,
     updatedAtMillis,
+    deletedAtMillis,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3402,6 +3962,18 @@ class $TripPlanDaysTable extends TripPlanDays
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('sync_id')) {
+      context.handle(
+        _syncIdMeta,
+        syncId.isAcceptableOrUnknown(data['sync_id']!, _syncIdMeta),
+      );
+    }
+    if (data.containsKey('client_uuid')) {
+      context.handle(
+        _clientUuidMeta,
+        clientUuid.isAcceptableOrUnknown(data['client_uuid']!, _clientUuidMeta),
+      );
     }
     if (data.containsKey('trip_id')) {
       context.handle(
@@ -3442,6 +4014,15 @@ class $TripPlanDaysTable extends TripPlanDays
     } else if (isInserting) {
       context.missing(_updatedAtMillisMeta);
     }
+    if (data.containsKey('deleted_at_millis')) {
+      context.handle(
+        _deletedAtMillisMeta,
+        deletedAtMillis.isAcceptableOrUnknown(
+          data['deleted_at_millis']!,
+          _deletedAtMillisMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -3454,6 +4035,14 @@ class $TripPlanDaysTable extends TripPlanDays
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
+      )!,
+      syncId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_id'],
+      ),
+      clientUuid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}client_uuid'],
       )!,
       tripId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -3475,6 +4064,10 @@ class $TripPlanDaysTable extends TripPlanDays
         DriftSqlType.int,
         data['${effectivePrefix}updated_at_millis'],
       )!,
+      deletedAtMillis: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at_millis'],
+      ),
     );
   }
 
@@ -3486,6 +4079,8 @@ class $TripPlanDaysTable extends TripPlanDays
 
 class TripPlanDay extends DataClass implements Insertable<TripPlanDay> {
   final int id;
+  final String? syncId;
+  final String clientUuid;
   final int tripId;
   final int dayIndex;
   final String? planText;
@@ -3493,18 +4088,26 @@ class TripPlanDay extends DataClass implements Insertable<TripPlanDay> {
   /// Legacy per-day field; unused in UI — prefer [Trips.planOutboundTravelMode] / [Trips.planReturnTravelMode].
   final String? travelMode;
   final int updatedAtMillis;
+  final int? deletedAtMillis;
   const TripPlanDay({
     required this.id,
+    this.syncId,
+    required this.clientUuid,
     required this.tripId,
     required this.dayIndex,
     this.planText,
     this.travelMode,
     required this.updatedAtMillis,
+    this.deletedAtMillis,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
+    if (!nullToAbsent || syncId != null) {
+      map['sync_id'] = Variable<String>(syncId);
+    }
+    map['client_uuid'] = Variable<String>(clientUuid);
     map['trip_id'] = Variable<int>(tripId);
     map['day_index'] = Variable<int>(dayIndex);
     if (!nullToAbsent || planText != null) {
@@ -3514,12 +4117,19 @@ class TripPlanDay extends DataClass implements Insertable<TripPlanDay> {
       map['travel_mode'] = Variable<String>(travelMode);
     }
     map['updated_at_millis'] = Variable<int>(updatedAtMillis);
+    if (!nullToAbsent || deletedAtMillis != null) {
+      map['deleted_at_millis'] = Variable<int>(deletedAtMillis);
+    }
     return map;
   }
 
   TripPlanDaysCompanion toCompanion(bool nullToAbsent) {
     return TripPlanDaysCompanion(
       id: Value(id),
+      syncId: syncId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncId),
+      clientUuid: Value(clientUuid),
       tripId: Value(tripId),
       dayIndex: Value(dayIndex),
       planText: planText == null && nullToAbsent
@@ -3529,6 +4139,9 @@ class TripPlanDay extends DataClass implements Insertable<TripPlanDay> {
           ? const Value.absent()
           : Value(travelMode),
       updatedAtMillis: Value(updatedAtMillis),
+      deletedAtMillis: deletedAtMillis == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtMillis),
     );
   }
 
@@ -3539,11 +4152,14 @@ class TripPlanDay extends DataClass implements Insertable<TripPlanDay> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TripPlanDay(
       id: serializer.fromJson<int>(json['id']),
+      syncId: serializer.fromJson<String?>(json['syncId']),
+      clientUuid: serializer.fromJson<String>(json['clientUuid']),
       tripId: serializer.fromJson<int>(json['tripId']),
       dayIndex: serializer.fromJson<int>(json['dayIndex']),
       planText: serializer.fromJson<String?>(json['planText']),
       travelMode: serializer.fromJson<String?>(json['travelMode']),
       updatedAtMillis: serializer.fromJson<int>(json['updatedAtMillis']),
+      deletedAtMillis: serializer.fromJson<int?>(json['deletedAtMillis']),
     );
   }
   @override
@@ -3551,32 +4167,47 @@ class TripPlanDay extends DataClass implements Insertable<TripPlanDay> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
+      'syncId': serializer.toJson<String?>(syncId),
+      'clientUuid': serializer.toJson<String>(clientUuid),
       'tripId': serializer.toJson<int>(tripId),
       'dayIndex': serializer.toJson<int>(dayIndex),
       'planText': serializer.toJson<String?>(planText),
       'travelMode': serializer.toJson<String?>(travelMode),
       'updatedAtMillis': serializer.toJson<int>(updatedAtMillis),
+      'deletedAtMillis': serializer.toJson<int?>(deletedAtMillis),
     };
   }
 
   TripPlanDay copyWith({
     int? id,
+    Value<String?> syncId = const Value.absent(),
+    String? clientUuid,
     int? tripId,
     int? dayIndex,
     Value<String?> planText = const Value.absent(),
     Value<String?> travelMode = const Value.absent(),
     int? updatedAtMillis,
+    Value<int?> deletedAtMillis = const Value.absent(),
   }) => TripPlanDay(
     id: id ?? this.id,
+    syncId: syncId.present ? syncId.value : this.syncId,
+    clientUuid: clientUuid ?? this.clientUuid,
     tripId: tripId ?? this.tripId,
     dayIndex: dayIndex ?? this.dayIndex,
     planText: planText.present ? planText.value : this.planText,
     travelMode: travelMode.present ? travelMode.value : this.travelMode,
     updatedAtMillis: updatedAtMillis ?? this.updatedAtMillis,
+    deletedAtMillis: deletedAtMillis.present
+        ? deletedAtMillis.value
+        : this.deletedAtMillis,
   );
   TripPlanDay copyWithCompanion(TripPlanDaysCompanion data) {
     return TripPlanDay(
       id: data.id.present ? data.id.value : this.id,
+      syncId: data.syncId.present ? data.syncId.value : this.syncId,
+      clientUuid: data.clientUuid.present
+          ? data.clientUuid.value
+          : this.clientUuid,
       tripId: data.tripId.present ? data.tripId.value : this.tripId,
       dayIndex: data.dayIndex.present ? data.dayIndex.value : this.dayIndex,
       planText: data.planText.present ? data.planText.value : this.planText,
@@ -3586,6 +4217,9 @@ class TripPlanDay extends DataClass implements Insertable<TripPlanDay> {
       updatedAtMillis: data.updatedAtMillis.present
           ? data.updatedAtMillis.value
           : this.updatedAtMillis,
+      deletedAtMillis: data.deletedAtMillis.present
+          ? data.deletedAtMillis.value
+          : this.deletedAtMillis,
     );
   }
 
@@ -3593,88 +4227,124 @@ class TripPlanDay extends DataClass implements Insertable<TripPlanDay> {
   String toString() {
     return (StringBuffer('TripPlanDay(')
           ..write('id: $id, ')
+          ..write('syncId: $syncId, ')
+          ..write('clientUuid: $clientUuid, ')
           ..write('tripId: $tripId, ')
           ..write('dayIndex: $dayIndex, ')
           ..write('planText: $planText, ')
           ..write('travelMode: $travelMode, ')
-          ..write('updatedAtMillis: $updatedAtMillis')
+          ..write('updatedAtMillis: $updatedAtMillis, ')
+          ..write('deletedAtMillis: $deletedAtMillis')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, tripId, dayIndex, planText, travelMode, updatedAtMillis);
+  int get hashCode => Object.hash(
+    id,
+    syncId,
+    clientUuid,
+    tripId,
+    dayIndex,
+    planText,
+    travelMode,
+    updatedAtMillis,
+    deletedAtMillis,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is TripPlanDay &&
           other.id == this.id &&
+          other.syncId == this.syncId &&
+          other.clientUuid == this.clientUuid &&
           other.tripId == this.tripId &&
           other.dayIndex == this.dayIndex &&
           other.planText == this.planText &&
           other.travelMode == this.travelMode &&
-          other.updatedAtMillis == this.updatedAtMillis);
+          other.updatedAtMillis == this.updatedAtMillis &&
+          other.deletedAtMillis == this.deletedAtMillis);
 }
 
 class TripPlanDaysCompanion extends UpdateCompanion<TripPlanDay> {
   final Value<int> id;
+  final Value<String?> syncId;
+  final Value<String> clientUuid;
   final Value<int> tripId;
   final Value<int> dayIndex;
   final Value<String?> planText;
   final Value<String?> travelMode;
   final Value<int> updatedAtMillis;
+  final Value<int?> deletedAtMillis;
   const TripPlanDaysCompanion({
     this.id = const Value.absent(),
+    this.syncId = const Value.absent(),
+    this.clientUuid = const Value.absent(),
     this.tripId = const Value.absent(),
     this.dayIndex = const Value.absent(),
     this.planText = const Value.absent(),
     this.travelMode = const Value.absent(),
     this.updatedAtMillis = const Value.absent(),
+    this.deletedAtMillis = const Value.absent(),
   });
   TripPlanDaysCompanion.insert({
     this.id = const Value.absent(),
+    this.syncId = const Value.absent(),
+    this.clientUuid = const Value.absent(),
     required int tripId,
     required int dayIndex,
     this.planText = const Value.absent(),
     this.travelMode = const Value.absent(),
     required int updatedAtMillis,
+    this.deletedAtMillis = const Value.absent(),
   }) : tripId = Value(tripId),
        dayIndex = Value(dayIndex),
        updatedAtMillis = Value(updatedAtMillis);
   static Insertable<TripPlanDay> custom({
     Expression<int>? id,
+    Expression<String>? syncId,
+    Expression<String>? clientUuid,
     Expression<int>? tripId,
     Expression<int>? dayIndex,
     Expression<String>? planText,
     Expression<String>? travelMode,
     Expression<int>? updatedAtMillis,
+    Expression<int>? deletedAtMillis,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (syncId != null) 'sync_id': syncId,
+      if (clientUuid != null) 'client_uuid': clientUuid,
       if (tripId != null) 'trip_id': tripId,
       if (dayIndex != null) 'day_index': dayIndex,
       if (planText != null) 'plan_text': planText,
       if (travelMode != null) 'travel_mode': travelMode,
       if (updatedAtMillis != null) 'updated_at_millis': updatedAtMillis,
+      if (deletedAtMillis != null) 'deleted_at_millis': deletedAtMillis,
     });
   }
 
   TripPlanDaysCompanion copyWith({
     Value<int>? id,
+    Value<String?>? syncId,
+    Value<String>? clientUuid,
     Value<int>? tripId,
     Value<int>? dayIndex,
     Value<String?>? planText,
     Value<String?>? travelMode,
     Value<int>? updatedAtMillis,
+    Value<int?>? deletedAtMillis,
   }) {
     return TripPlanDaysCompanion(
       id: id ?? this.id,
+      syncId: syncId ?? this.syncId,
+      clientUuid: clientUuid ?? this.clientUuid,
       tripId: tripId ?? this.tripId,
       dayIndex: dayIndex ?? this.dayIndex,
       planText: planText ?? this.planText,
       travelMode: travelMode ?? this.travelMode,
       updatedAtMillis: updatedAtMillis ?? this.updatedAtMillis,
+      deletedAtMillis: deletedAtMillis ?? this.deletedAtMillis,
     );
   }
 
@@ -3683,6 +4353,12 @@ class TripPlanDaysCompanion extends UpdateCompanion<TripPlanDay> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<int>(id.value);
+    }
+    if (syncId.present) {
+      map['sync_id'] = Variable<String>(syncId.value);
+    }
+    if (clientUuid.present) {
+      map['client_uuid'] = Variable<String>(clientUuid.value);
     }
     if (tripId.present) {
       map['trip_id'] = Variable<int>(tripId.value);
@@ -3699,6 +4375,9 @@ class TripPlanDaysCompanion extends UpdateCompanion<TripPlanDay> {
     if (updatedAtMillis.present) {
       map['updated_at_millis'] = Variable<int>(updatedAtMillis.value);
     }
+    if (deletedAtMillis.present) {
+      map['deleted_at_millis'] = Variable<int>(deletedAtMillis.value);
+    }
     return map;
   }
 
@@ -3706,11 +4385,14 @@ class TripPlanDaysCompanion extends UpdateCompanion<TripPlanDay> {
   String toString() {
     return (StringBuffer('TripPlanDaysCompanion(')
           ..write('id: $id, ')
+          ..write('syncId: $syncId, ')
+          ..write('clientUuid: $clientUuid, ')
           ..write('tripId: $tripId, ')
           ..write('dayIndex: $dayIndex, ')
           ..write('planText: $planText, ')
           ..write('travelMode: $travelMode, ')
-          ..write('updatedAtMillis: $updatedAtMillis')
+          ..write('updatedAtMillis: $updatedAtMillis, ')
+          ..write('deletedAtMillis: $deletedAtMillis')
           ..write(')'))
         .toString();
   }
@@ -4140,6 +4822,15 @@ class $TripPlanSettingsTable extends TripPlanSettings
       'PRIMARY KEY AUTOINCREMENT',
     ),
   );
+  static const VerificationMeta _syncIdMeta = const VerificationMeta('syncId');
+  @override
+  late final GeneratedColumn<String> syncId = GeneratedColumn<String>(
+    'sync_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _tripIdMeta = const VerificationMeta('tripId');
   @override
   late final GeneratedColumn<int> tripId = GeneratedColumn<int>(
@@ -4203,6 +4894,7 @@ class $TripPlanSettingsTable extends TripPlanSettings
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    syncId,
     tripId,
     defaultReminderEnabled,
     defaultReminderHour,
@@ -4223,6 +4915,12 @@ class $TripPlanSettingsTable extends TripPlanSettings
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('sync_id')) {
+      context.handle(
+        _syncIdMeta,
+        syncId.isAcceptableOrUnknown(data['sync_id']!, _syncIdMeta),
+      );
     }
     if (data.containsKey('trip_id')) {
       context.handle(
@@ -4283,6 +4981,10 @@ class $TripPlanSettingsTable extends TripPlanSettings
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
+      syncId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_id'],
+      ),
       tripId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}trip_id'],
@@ -4314,6 +5016,7 @@ class $TripPlanSettingsTable extends TripPlanSettings
 
 class TripPlanSetting extends DataClass implements Insertable<TripPlanSetting> {
   final int id;
+  final String? syncId;
   final int tripId;
   final bool defaultReminderEnabled;
   final int defaultReminderHour;
@@ -4321,6 +5024,7 @@ class TripPlanSetting extends DataClass implements Insertable<TripPlanSetting> {
   final int updatedAtMillis;
   const TripPlanSetting({
     required this.id,
+    this.syncId,
     required this.tripId,
     required this.defaultReminderEnabled,
     required this.defaultReminderHour,
@@ -4331,6 +5035,9 @@ class TripPlanSetting extends DataClass implements Insertable<TripPlanSetting> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
+    if (!nullToAbsent || syncId != null) {
+      map['sync_id'] = Variable<String>(syncId);
+    }
     map['trip_id'] = Variable<int>(tripId);
     map['default_reminder_enabled'] = Variable<bool>(defaultReminderEnabled);
     map['default_reminder_hour'] = Variable<int>(defaultReminderHour);
@@ -4342,6 +5049,9 @@ class TripPlanSetting extends DataClass implements Insertable<TripPlanSetting> {
   TripPlanSettingsCompanion toCompanion(bool nullToAbsent) {
     return TripPlanSettingsCompanion(
       id: Value(id),
+      syncId: syncId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncId),
       tripId: Value(tripId),
       defaultReminderEnabled: Value(defaultReminderEnabled),
       defaultReminderHour: Value(defaultReminderHour),
@@ -4357,6 +5067,7 @@ class TripPlanSetting extends DataClass implements Insertable<TripPlanSetting> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TripPlanSetting(
       id: serializer.fromJson<int>(json['id']),
+      syncId: serializer.fromJson<String?>(json['syncId']),
       tripId: serializer.fromJson<int>(json['tripId']),
       defaultReminderEnabled: serializer.fromJson<bool>(
         json['defaultReminderEnabled'],
@@ -4375,6 +5086,7 @@ class TripPlanSetting extends DataClass implements Insertable<TripPlanSetting> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
+      'syncId': serializer.toJson<String?>(syncId),
       'tripId': serializer.toJson<int>(tripId),
       'defaultReminderEnabled': serializer.toJson<bool>(defaultReminderEnabled),
       'defaultReminderHour': serializer.toJson<int>(defaultReminderHour),
@@ -4385,6 +5097,7 @@ class TripPlanSetting extends DataClass implements Insertable<TripPlanSetting> {
 
   TripPlanSetting copyWith({
     int? id,
+    Value<String?> syncId = const Value.absent(),
     int? tripId,
     bool? defaultReminderEnabled,
     int? defaultReminderHour,
@@ -4392,6 +5105,7 @@ class TripPlanSetting extends DataClass implements Insertable<TripPlanSetting> {
     int? updatedAtMillis,
   }) => TripPlanSetting(
     id: id ?? this.id,
+    syncId: syncId.present ? syncId.value : this.syncId,
     tripId: tripId ?? this.tripId,
     defaultReminderEnabled:
         defaultReminderEnabled ?? this.defaultReminderEnabled,
@@ -4402,6 +5116,7 @@ class TripPlanSetting extends DataClass implements Insertable<TripPlanSetting> {
   TripPlanSetting copyWithCompanion(TripPlanSettingsCompanion data) {
     return TripPlanSetting(
       id: data.id.present ? data.id.value : this.id,
+      syncId: data.syncId.present ? data.syncId.value : this.syncId,
       tripId: data.tripId.present ? data.tripId.value : this.tripId,
       defaultReminderEnabled: data.defaultReminderEnabled.present
           ? data.defaultReminderEnabled.value
@@ -4422,6 +5137,7 @@ class TripPlanSetting extends DataClass implements Insertable<TripPlanSetting> {
   String toString() {
     return (StringBuffer('TripPlanSetting(')
           ..write('id: $id, ')
+          ..write('syncId: $syncId, ')
           ..write('tripId: $tripId, ')
           ..write('defaultReminderEnabled: $defaultReminderEnabled, ')
           ..write('defaultReminderHour: $defaultReminderHour, ')
@@ -4434,6 +5150,7 @@ class TripPlanSetting extends DataClass implements Insertable<TripPlanSetting> {
   @override
   int get hashCode => Object.hash(
     id,
+    syncId,
     tripId,
     defaultReminderEnabled,
     defaultReminderHour,
@@ -4445,6 +5162,7 @@ class TripPlanSetting extends DataClass implements Insertable<TripPlanSetting> {
       identical(this, other) ||
       (other is TripPlanSetting &&
           other.id == this.id &&
+          other.syncId == this.syncId &&
           other.tripId == this.tripId &&
           other.defaultReminderEnabled == this.defaultReminderEnabled &&
           other.defaultReminderHour == this.defaultReminderHour &&
@@ -4454,6 +5172,7 @@ class TripPlanSetting extends DataClass implements Insertable<TripPlanSetting> {
 
 class TripPlanSettingsCompanion extends UpdateCompanion<TripPlanSetting> {
   final Value<int> id;
+  final Value<String?> syncId;
   final Value<int> tripId;
   final Value<bool> defaultReminderEnabled;
   final Value<int> defaultReminderHour;
@@ -4461,6 +5180,7 @@ class TripPlanSettingsCompanion extends UpdateCompanion<TripPlanSetting> {
   final Value<int> updatedAtMillis;
   const TripPlanSettingsCompanion({
     this.id = const Value.absent(),
+    this.syncId = const Value.absent(),
     this.tripId = const Value.absent(),
     this.defaultReminderEnabled = const Value.absent(),
     this.defaultReminderHour = const Value.absent(),
@@ -4469,6 +5189,7 @@ class TripPlanSettingsCompanion extends UpdateCompanion<TripPlanSetting> {
   });
   TripPlanSettingsCompanion.insert({
     this.id = const Value.absent(),
+    this.syncId = const Value.absent(),
     required int tripId,
     this.defaultReminderEnabled = const Value.absent(),
     this.defaultReminderHour = const Value.absent(),
@@ -4478,6 +5199,7 @@ class TripPlanSettingsCompanion extends UpdateCompanion<TripPlanSetting> {
        updatedAtMillis = Value(updatedAtMillis);
   static Insertable<TripPlanSetting> custom({
     Expression<int>? id,
+    Expression<String>? syncId,
     Expression<int>? tripId,
     Expression<bool>? defaultReminderEnabled,
     Expression<int>? defaultReminderHour,
@@ -4486,6 +5208,7 @@ class TripPlanSettingsCompanion extends UpdateCompanion<TripPlanSetting> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (syncId != null) 'sync_id': syncId,
       if (tripId != null) 'trip_id': tripId,
       if (defaultReminderEnabled != null)
         'default_reminder_enabled': defaultReminderEnabled,
@@ -4499,6 +5222,7 @@ class TripPlanSettingsCompanion extends UpdateCompanion<TripPlanSetting> {
 
   TripPlanSettingsCompanion copyWith({
     Value<int>? id,
+    Value<String?>? syncId,
     Value<int>? tripId,
     Value<bool>? defaultReminderEnabled,
     Value<int>? defaultReminderHour,
@@ -4507,6 +5231,7 @@ class TripPlanSettingsCompanion extends UpdateCompanion<TripPlanSetting> {
   }) {
     return TripPlanSettingsCompanion(
       id: id ?? this.id,
+      syncId: syncId ?? this.syncId,
       tripId: tripId ?? this.tripId,
       defaultReminderEnabled:
           defaultReminderEnabled ?? this.defaultReminderEnabled,
@@ -4522,6 +5247,9 @@ class TripPlanSettingsCompanion extends UpdateCompanion<TripPlanSetting> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<int>(id.value);
+    }
+    if (syncId.present) {
+      map['sync_id'] = Variable<String>(syncId.value);
     }
     if (tripId.present) {
       map['trip_id'] = Variable<int>(tripId.value);
@@ -4549,6 +5277,7 @@ class TripPlanSettingsCompanion extends UpdateCompanion<TripPlanSetting> {
   String toString() {
     return (StringBuffer('TripPlanSettingsCompanion(')
           ..write('id: $id, ')
+          ..write('syncId: $syncId, ')
           ..write('tripId: $tripId, ')
           ..write('defaultReminderEnabled: $defaultReminderEnabled, ')
           ..write('defaultReminderHour: $defaultReminderHour, ')
@@ -4657,6 +5386,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
 typedef $$TripsTableCreateCompanionBuilder =
     TripsCompanion Function({
       Value<int> id,
+      Value<String?> syncId,
       required String clientUuid,
       required String name,
       required int startDateMillis,
@@ -4667,11 +5397,14 @@ typedef $$TripsTableCreateCompanionBuilder =
       Value<String?> planReturnTravelMode,
       Value<int?> planOutboundAtMillis,
       Value<int?> planReturnAtMillis,
-      required int updatedAtMillis,
+      Value<int> updatedAtMillis,
+      Value<int?> deletedAtMillis,
+      Value<int> tripSource,
     });
 typedef $$TripsTableUpdateCompanionBuilder =
     TripsCompanion Function({
       Value<int> id,
+      Value<String?> syncId,
       Value<String> clientUuid,
       Value<String> name,
       Value<int> startDateMillis,
@@ -4683,6 +5416,8 @@ typedef $$TripsTableUpdateCompanionBuilder =
       Value<int?> planOutboundAtMillis,
       Value<int?> planReturnAtMillis,
       Value<int> updatedAtMillis,
+      Value<int?> deletedAtMillis,
+      Value<int> tripSource,
     });
 
 final class $$TripsTableReferences
@@ -4847,6 +5582,11 @@ class $$TripsTableFilterComposer extends Composer<_$AppDatabase, $TripsTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get clientUuid => $composableBuilder(
     column: $table.clientUuid,
     builder: (column) => ColumnFilters(column),
@@ -4899,6 +5639,16 @@ class $$TripsTableFilterComposer extends Composer<_$AppDatabase, $TripsTable> {
 
   ColumnFilters<int> get updatedAtMillis => $composableBuilder(
     column: $table.updatedAtMillis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAtMillis => $composableBuilder(
+    column: $table.deletedAtMillis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get tripSource => $composableBuilder(
+    column: $table.tripSource,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5092,6 +5842,11 @@ class $$TripsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get clientUuid => $composableBuilder(
     column: $table.clientUuid,
     builder: (column) => ColumnOrderings(column),
@@ -5146,6 +5901,16 @@ class $$TripsTableOrderingComposer
     column: $table.updatedAtMillis,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get deletedAtMillis => $composableBuilder(
+    column: $table.deletedAtMillis,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get tripSource => $composableBuilder(
+    column: $table.tripSource,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TripsTableAnnotationComposer
@@ -5159,6 +5924,9 @@ class $$TripsTableAnnotationComposer
   });
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get syncId =>
+      $composableBuilder(column: $table.syncId, builder: (column) => column);
 
   GeneratedColumn<String> get clientUuid => $composableBuilder(
     column: $table.clientUuid,
@@ -5208,6 +5976,16 @@ class $$TripsTableAnnotationComposer
 
   GeneratedColumn<int> get updatedAtMillis => $composableBuilder(
     column: $table.updatedAtMillis,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get deletedAtMillis => $composableBuilder(
+    column: $table.deletedAtMillis,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get tripSource => $composableBuilder(
+    column: $table.tripSource,
     builder: (column) => column,
   );
 
@@ -5426,6 +6204,7 @@ class $$TripsTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                Value<String?> syncId = const Value.absent(),
                 Value<String> clientUuid = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<int> startDateMillis = const Value.absent(),
@@ -5437,8 +6216,11 @@ class $$TripsTableTableManager
                 Value<int?> planOutboundAtMillis = const Value.absent(),
                 Value<int?> planReturnAtMillis = const Value.absent(),
                 Value<int> updatedAtMillis = const Value.absent(),
+                Value<int?> deletedAtMillis = const Value.absent(),
+                Value<int> tripSource = const Value.absent(),
               }) => TripsCompanion(
                 id: id,
+                syncId: syncId,
                 clientUuid: clientUuid,
                 name: name,
                 startDateMillis: startDateMillis,
@@ -5450,10 +6232,13 @@ class $$TripsTableTableManager
                 planOutboundAtMillis: planOutboundAtMillis,
                 planReturnAtMillis: planReturnAtMillis,
                 updatedAtMillis: updatedAtMillis,
+                deletedAtMillis: deletedAtMillis,
+                tripSource: tripSource,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                Value<String?> syncId = const Value.absent(),
                 required String clientUuid,
                 required String name,
                 required int startDateMillis,
@@ -5464,9 +6249,12 @@ class $$TripsTableTableManager
                 Value<String?> planReturnTravelMode = const Value.absent(),
                 Value<int?> planOutboundAtMillis = const Value.absent(),
                 Value<int?> planReturnAtMillis = const Value.absent(),
-                required int updatedAtMillis,
+                Value<int> updatedAtMillis = const Value.absent(),
+                Value<int?> deletedAtMillis = const Value.absent(),
+                Value<int> tripSource = const Value.absent(),
               }) => TripsCompanion.insert(
                 id: id,
+                syncId: syncId,
                 clientUuid: clientUuid,
                 name: name,
                 startDateMillis: startDateMillis,
@@ -5478,6 +6266,8 @@ class $$TripsTableTableManager
                 planOutboundAtMillis: planOutboundAtMillis,
                 planReturnAtMillis: planReturnAtMillis,
                 updatedAtMillis: updatedAtMillis,
+                deletedAtMillis: deletedAtMillis,
+                tripSource: tripSource,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -5677,18 +6467,24 @@ typedef $$TripsTableProcessedTableManager =
 typedef $$PersonsTableCreateCompanionBuilder =
     PersonsCompanion Function({
       Value<int> id,
+      Value<String?> syncId,
       required int tripId,
       required String name,
       Value<int> colorArgb,
       Value<int> sortOrder,
+      Value<int> updatedAtMillis,
+      Value<int?> deletedAtMillis,
     });
 typedef $$PersonsTableUpdateCompanionBuilder =
     PersonsCompanion Function({
       Value<int> id,
+      Value<String?> syncId,
       Value<int> tripId,
       Value<String> name,
       Value<int> colorArgb,
       Value<int> sortOrder,
+      Value<int> updatedAtMillis,
+      Value<int?> deletedAtMillis,
     });
 
 final class $$PersonsTableReferences
@@ -5728,6 +6524,11 @@ class $$PersonsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get name => $composableBuilder(
     column: $table.name,
     builder: (column) => ColumnFilters(column),
@@ -5740,6 +6541,16 @@ class $$PersonsTableFilterComposer
 
   ColumnFilters<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMillis => $composableBuilder(
+    column: $table.updatedAtMillis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAtMillis => $composableBuilder(
+    column: $table.deletedAtMillis,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5781,6 +6592,11 @@ class $$PersonsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get name => $composableBuilder(
     column: $table.name,
     builder: (column) => ColumnOrderings(column),
@@ -5793,6 +6609,16 @@ class $$PersonsTableOrderingComposer
 
   ColumnOrderings<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMillis => $composableBuilder(
+    column: $table.updatedAtMillis,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAtMillis => $composableBuilder(
+    column: $table.deletedAtMillis,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -5832,6 +6658,9 @@ class $$PersonsTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
+  GeneratedColumn<String> get syncId =>
+      $composableBuilder(column: $table.syncId, builder: (column) => column);
+
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
 
@@ -5840,6 +6669,16 @@ class $$PersonsTableAnnotationComposer
 
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAtMillis => $composableBuilder(
+    column: $table.updatedAtMillis,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get deletedAtMillis => $composableBuilder(
+    column: $table.deletedAtMillis,
+    builder: (column) => column,
+  );
 
   $$TripsTableAnnotationComposer get tripId {
     final $$TripsTableAnnotationComposer composer = $composerBuilder(
@@ -5894,30 +6733,42 @@ class $$PersonsTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                Value<String?> syncId = const Value.absent(),
                 Value<int> tripId = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<int> colorArgb = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<int> updatedAtMillis = const Value.absent(),
+                Value<int?> deletedAtMillis = const Value.absent(),
               }) => PersonsCompanion(
                 id: id,
+                syncId: syncId,
                 tripId: tripId,
                 name: name,
                 colorArgb: colorArgb,
                 sortOrder: sortOrder,
+                updatedAtMillis: updatedAtMillis,
+                deletedAtMillis: deletedAtMillis,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                Value<String?> syncId = const Value.absent(),
                 required int tripId,
                 required String name,
                 Value<int> colorArgb = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<int> updatedAtMillis = const Value.absent(),
+                Value<int?> deletedAtMillis = const Value.absent(),
               }) => PersonsCompanion.insert(
                 id: id,
+                syncId: syncId,
                 tripId: tripId,
                 name: name,
                 colorArgb: colorArgb,
                 sortOrder: sortOrder,
+                updatedAtMillis: updatedAtMillis,
+                deletedAtMillis: deletedAtMillis,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -5989,6 +6840,7 @@ typedef $$PersonsTableProcessedTableManager =
 typedef $$ExpensesTableCreateCompanionBuilder =
     ExpensesCompanion Function({
       Value<int> id,
+      Value<String?> syncId,
       required int tripId,
       required String clientUuid,
       required String title,
@@ -5999,10 +6851,14 @@ typedef $$ExpensesTableCreateCompanionBuilder =
       required int splitType,
       Value<String?> selectedPersonIdsJson,
       required int createdAtMillis,
+      required int updatedAtMillis,
+      Value<int?> deletedAtMillis,
+      Value<String?> updatedByUserId,
     });
 typedef $$ExpensesTableUpdateCompanionBuilder =
     ExpensesCompanion Function({
       Value<int> id,
+      Value<String?> syncId,
       Value<int> tripId,
       Value<String> clientUuid,
       Value<String> title,
@@ -6013,6 +6869,9 @@ typedef $$ExpensesTableUpdateCompanionBuilder =
       Value<int> splitType,
       Value<String?> selectedPersonIdsJson,
       Value<int> createdAtMillis,
+      Value<int> updatedAtMillis,
+      Value<int?> deletedAtMillis,
+      Value<String?> updatedByUserId,
     });
 
 final class $$ExpensesTableReferences
@@ -6076,6 +6935,11 @@ class $$ExpensesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get clientUuid => $composableBuilder(
     column: $table.clientUuid,
     builder: (column) => ColumnFilters(column),
@@ -6118,6 +6982,21 @@ class $$ExpensesTableFilterComposer
 
   ColumnFilters<int> get createdAtMillis => $composableBuilder(
     column: $table.createdAtMillis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMillis => $composableBuilder(
+    column: $table.updatedAtMillis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAtMillis => $composableBuilder(
+    column: $table.deletedAtMillis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedByUserId => $composableBuilder(
+    column: $table.updatedByUserId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6184,6 +7063,11 @@ class $$ExpensesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get clientUuid => $composableBuilder(
     column: $table.clientUuid,
     builder: (column) => ColumnOrderings(column),
@@ -6229,6 +7113,21 @@ class $$ExpensesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get updatedAtMillis => $composableBuilder(
+    column: $table.updatedAtMillis,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAtMillis => $composableBuilder(
+    column: $table.deletedAtMillis,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedByUserId => $composableBuilder(
+    column: $table.updatedByUserId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$TripsTableOrderingComposer get tripId {
     final $$TripsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -6265,6 +7164,9 @@ class $$ExpensesTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
+  GeneratedColumn<String> get syncId =>
+      $composableBuilder(column: $table.syncId, builder: (column) => column);
+
   GeneratedColumn<String> get clientUuid => $composableBuilder(
     column: $table.clientUuid,
     builder: (column) => column,
@@ -6299,6 +7201,21 @@ class $$ExpensesTableAnnotationComposer
 
   GeneratedColumn<int> get createdAtMillis => $composableBuilder(
     column: $table.createdAtMillis,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtMillis => $composableBuilder(
+    column: $table.updatedAtMillis,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get deletedAtMillis => $composableBuilder(
+    column: $table.deletedAtMillis,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get updatedByUserId => $composableBuilder(
+    column: $table.updatedByUserId,
     builder: (column) => column,
   );
 
@@ -6381,6 +7298,7 @@ class $$ExpensesTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                Value<String?> syncId = const Value.absent(),
                 Value<int> tripId = const Value.absent(),
                 Value<String> clientUuid = const Value.absent(),
                 Value<String> title = const Value.absent(),
@@ -6391,8 +7309,12 @@ class $$ExpensesTableTableManager
                 Value<int> splitType = const Value.absent(),
                 Value<String?> selectedPersonIdsJson = const Value.absent(),
                 Value<int> createdAtMillis = const Value.absent(),
+                Value<int> updatedAtMillis = const Value.absent(),
+                Value<int?> deletedAtMillis = const Value.absent(),
+                Value<String?> updatedByUserId = const Value.absent(),
               }) => ExpensesCompanion(
                 id: id,
+                syncId: syncId,
                 tripId: tripId,
                 clientUuid: clientUuid,
                 title: title,
@@ -6403,10 +7325,14 @@ class $$ExpensesTableTableManager
                 splitType: splitType,
                 selectedPersonIdsJson: selectedPersonIdsJson,
                 createdAtMillis: createdAtMillis,
+                updatedAtMillis: updatedAtMillis,
+                deletedAtMillis: deletedAtMillis,
+                updatedByUserId: updatedByUserId,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                Value<String?> syncId = const Value.absent(),
                 required int tripId,
                 required String clientUuid,
                 required String title,
@@ -6417,8 +7343,12 @@ class $$ExpensesTableTableManager
                 required int splitType,
                 Value<String?> selectedPersonIdsJson = const Value.absent(),
                 required int createdAtMillis,
+                required int updatedAtMillis,
+                Value<int?> deletedAtMillis = const Value.absent(),
+                Value<String?> updatedByUserId = const Value.absent(),
               }) => ExpensesCompanion.insert(
                 id: id,
+                syncId: syncId,
                 tripId: tripId,
                 clientUuid: clientUuid,
                 title: title,
@@ -6429,6 +7359,9 @@ class $$ExpensesTableTableManager
                 splitType: splitType,
                 selectedPersonIdsJson: selectedPersonIdsJson,
                 createdAtMillis: createdAtMillis,
+                updatedAtMillis: updatedAtMillis,
+                deletedAtMillis: deletedAtMillis,
+                updatedByUserId: updatedByUserId,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -7673,20 +8606,26 @@ typedef $$TripChecklistItemsTableProcessedTableManager =
 typedef $$TripPlanDaysTableCreateCompanionBuilder =
     TripPlanDaysCompanion Function({
       Value<int> id,
+      Value<String?> syncId,
+      Value<String> clientUuid,
       required int tripId,
       required int dayIndex,
       Value<String?> planText,
       Value<String?> travelMode,
       required int updatedAtMillis,
+      Value<int?> deletedAtMillis,
     });
 typedef $$TripPlanDaysTableUpdateCompanionBuilder =
     TripPlanDaysCompanion Function({
       Value<int> id,
+      Value<String?> syncId,
+      Value<String> clientUuid,
       Value<int> tripId,
       Value<int> dayIndex,
       Value<String?> planText,
       Value<String?> travelMode,
       Value<int> updatedAtMillis,
+      Value<int?> deletedAtMillis,
     });
 
 final class $$TripPlanDaysTableReferences
@@ -7726,6 +8665,16 @@ class $$TripPlanDaysTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get clientUuid => $composableBuilder(
+    column: $table.clientUuid,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get dayIndex => $composableBuilder(
     column: $table.dayIndex,
     builder: (column) => ColumnFilters(column),
@@ -7743,6 +8692,11 @@ class $$TripPlanDaysTableFilterComposer
 
   ColumnFilters<int> get updatedAtMillis => $composableBuilder(
     column: $table.updatedAtMillis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAtMillis => $composableBuilder(
+    column: $table.deletedAtMillis,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7784,6 +8738,16 @@ class $$TripPlanDaysTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get clientUuid => $composableBuilder(
+    column: $table.clientUuid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get dayIndex => $composableBuilder(
     column: $table.dayIndex,
     builder: (column) => ColumnOrderings(column),
@@ -7801,6 +8765,11 @@ class $$TripPlanDaysTableOrderingComposer
 
   ColumnOrderings<int> get updatedAtMillis => $composableBuilder(
     column: $table.updatedAtMillis,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAtMillis => $composableBuilder(
+    column: $table.deletedAtMillis,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7840,6 +8809,14 @@ class $$TripPlanDaysTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
+  GeneratedColumn<String> get syncId =>
+      $composableBuilder(column: $table.syncId, builder: (column) => column);
+
+  GeneratedColumn<String> get clientUuid => $composableBuilder(
+    column: $table.clientUuid,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get dayIndex =>
       $composableBuilder(column: $table.dayIndex, builder: (column) => column);
 
@@ -7853,6 +8830,11 @@ class $$TripPlanDaysTableAnnotationComposer
 
   GeneratedColumn<int> get updatedAtMillis => $composableBuilder(
     column: $table.updatedAtMillis,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get deletedAtMillis => $composableBuilder(
+    column: $table.deletedAtMillis,
     builder: (column) => column,
   );
 
@@ -7909,34 +8891,46 @@ class $$TripPlanDaysTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                Value<String?> syncId = const Value.absent(),
+                Value<String> clientUuid = const Value.absent(),
                 Value<int> tripId = const Value.absent(),
                 Value<int> dayIndex = const Value.absent(),
                 Value<String?> planText = const Value.absent(),
                 Value<String?> travelMode = const Value.absent(),
                 Value<int> updatedAtMillis = const Value.absent(),
+                Value<int?> deletedAtMillis = const Value.absent(),
               }) => TripPlanDaysCompanion(
                 id: id,
+                syncId: syncId,
+                clientUuid: clientUuid,
                 tripId: tripId,
                 dayIndex: dayIndex,
                 planText: planText,
                 travelMode: travelMode,
                 updatedAtMillis: updatedAtMillis,
+                deletedAtMillis: deletedAtMillis,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                Value<String?> syncId = const Value.absent(),
+                Value<String> clientUuid = const Value.absent(),
                 required int tripId,
                 required int dayIndex,
                 Value<String?> planText = const Value.absent(),
                 Value<String?> travelMode = const Value.absent(),
                 required int updatedAtMillis,
+                Value<int?> deletedAtMillis = const Value.absent(),
               }) => TripPlanDaysCompanion.insert(
                 id: id,
+                syncId: syncId,
+                clientUuid: clientUuid,
                 tripId: tripId,
                 dayIndex: dayIndex,
                 planText: planText,
                 travelMode: travelMode,
                 updatedAtMillis: updatedAtMillis,
+                deletedAtMillis: deletedAtMillis,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -8357,6 +9351,7 @@ typedef $$TripPlanDayImagesTableProcessedTableManager =
 typedef $$TripPlanSettingsTableCreateCompanionBuilder =
     TripPlanSettingsCompanion Function({
       Value<int> id,
+      Value<String?> syncId,
       required int tripId,
       Value<bool> defaultReminderEnabled,
       Value<int> defaultReminderHour,
@@ -8366,6 +9361,7 @@ typedef $$TripPlanSettingsTableCreateCompanionBuilder =
 typedef $$TripPlanSettingsTableUpdateCompanionBuilder =
     TripPlanSettingsCompanion Function({
       Value<int> id,
+      Value<String?> syncId,
       Value<int> tripId,
       Value<bool> defaultReminderEnabled,
       Value<int> defaultReminderHour,
@@ -8412,6 +9408,11 @@ class $$TripPlanSettingsTableFilterComposer
   });
   ColumnFilters<int> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncId => $composableBuilder(
+    column: $table.syncId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8473,6 +9474,11 @@ class $$TripPlanSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get syncId => $composableBuilder(
+    column: $table.syncId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get defaultReminderEnabled => $composableBuilder(
     column: $table.defaultReminderEnabled,
     builder: (column) => ColumnOrderings(column),
@@ -8528,6 +9534,9 @@ class $$TripPlanSettingsTableAnnotationComposer
   });
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get syncId =>
+      $composableBuilder(column: $table.syncId, builder: (column) => column);
 
   GeneratedColumn<bool> get defaultReminderEnabled => $composableBuilder(
     column: $table.defaultReminderEnabled,
@@ -8604,6 +9613,7 @@ class $$TripPlanSettingsTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                Value<String?> syncId = const Value.absent(),
                 Value<int> tripId = const Value.absent(),
                 Value<bool> defaultReminderEnabled = const Value.absent(),
                 Value<int> defaultReminderHour = const Value.absent(),
@@ -8611,6 +9621,7 @@ class $$TripPlanSettingsTableTableManager
                 Value<int> updatedAtMillis = const Value.absent(),
               }) => TripPlanSettingsCompanion(
                 id: id,
+                syncId: syncId,
                 tripId: tripId,
                 defaultReminderEnabled: defaultReminderEnabled,
                 defaultReminderHour: defaultReminderHour,
@@ -8620,6 +9631,7 @@ class $$TripPlanSettingsTableTableManager
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                Value<String?> syncId = const Value.absent(),
                 required int tripId,
                 Value<bool> defaultReminderEnabled = const Value.absent(),
                 Value<int> defaultReminderHour = const Value.absent(),
@@ -8627,6 +9639,7 @@ class $$TripPlanSettingsTableTableManager
                 required int updatedAtMillis,
               }) => TripPlanSettingsCompanion.insert(
                 id: id,
+                syncId: syncId,
                 tripId: tripId,
                 defaultReminderEnabled: defaultReminderEnabled,
                 defaultReminderHour: defaultReminderHour,

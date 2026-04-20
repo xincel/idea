@@ -15,6 +15,7 @@ Future<bool> saveBackupJson({
   required BuildContext context,
 }) async {
   final l = AppLocalizations.of(context)!;
+  final shareOrigin = _shareOriginFromContext(context);
   // Desktop platforms: use native "Save As" dialog.
   // iOS: file_selector does not implement getSaveLocation; fall back to system share sheet,
   // from which users can "Save to Files".
@@ -37,7 +38,6 @@ Future<bool> saveBackupJson({
     await file.saveTo(location.path);
     return true;
   } on UnimplementedError {
-    final origin = _shareOriginFromContext(context);
     final dir = await getTemporaryDirectory();
     final file = File('${dir.path}/$suggestedName');
     await file.writeAsString(contents);
@@ -45,7 +45,47 @@ Future<bool> saveBackupJson({
       [XFile(file.path)],
       subject: l.backupShareSubjectTrip,
       // iOS needs a non-zero origin rect within the source view.
-      sharePositionOrigin: origin,
+      sharePositionOrigin: shareOrigin,
+    );
+    return true;
+  }
+}
+
+/// Save UTF-8 CSV (or other text) via the same path as [saveBackupJson].
+Future<bool> saveBackupCsv({
+  required String suggestedName,
+  required String contents,
+  required BuildContext context,
+}) async {
+  final l = AppLocalizations.of(context)!;
+  final shareOrigin = _shareOriginFromContext(context);
+  try {
+    final group = XTypeGroup(
+      label: l.backupCsvLabel,
+      extensions: <String>['csv'],
+      uniformTypeIdentifiers: <String>['public.comma-separated-values-text'],
+    );
+    final location = await getSaveLocation(
+      acceptedTypeGroups: <XTypeGroup>[group],
+      suggestedName: suggestedName,
+    );
+    if (location == null) return false;
+
+    final file = XFile.fromData(
+      utf8.encode(contents),
+      mimeType: 'text/csv',
+      name: suggestedName,
+    );
+    await file.saveTo(location.path);
+    return true;
+  } on UnimplementedError {
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/$suggestedName');
+    await file.writeAsString(contents);
+    await Share.shareXFiles(
+      [XFile(file.path)],
+      subject: l.backupShareSubjectTripCsv,
+      sharePositionOrigin: shareOrigin,
     );
     return true;
   }

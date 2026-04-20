@@ -18,16 +18,16 @@
   "currencyLabel_EUR": "歐元（EUR）",
   "currencyLabel_JPY": "日圓（JPY）",
   "currencyLabel_HKD": "港幣（HKD）",
-  "expenseCategory_transport": "✈️ 交通",
-  "expenseCategory_food": "🍔 飲食",
-  "expenseCategory_lodging": "🏨 住宿",
-  "expenseCategory_ticket": "🎫 門票",
-  "expenseCategory_shopping": "🛍️ 購物",
-  "expenseCategory_entertainment": "🎬 娛樂",
-  "expenseCategory_snacks": "🧋 零食飲料",
-  "expenseCategory_medical": "💊 醫療",
-  "expenseCategory_communication": "📱 通訊流量",
-  "expenseCategory_other": "📌 其他",
+  "expenseCategory_transport": "交通",
+  "expenseCategory_food": "飲食",
+  "expenseCategory_lodging": "住宿",
+  "expenseCategory_ticket": "門票",
+  "expenseCategory_shopping": "購物",
+  "expenseCategory_entertainment": "娛樂",
+  "expenseCategory_snacks": "零食飲料",
+  "expenseCategory_medical": "醫療",
+  "expenseCategory_communication": "通訊流量",
+  "expenseCategory_other": "其他",
   "backupJsonLabel": "備份 JSON",
   "backupShareSubjectTrip": "旅行預算行程備份",
   "onboardingWelcomeTitle": "嗨，歡迎上車",
@@ -69,7 +69,6 @@
   "expenseSplitPreviewSelectMembersHint": "請選擇分攤成員以產生預覽",
   "expenseSplitPreviewEmptyHint": "暫無可預覽的分攤資料",
   "expenseSplitPreviewTotalLabel": "合計",
-  "expenseSplitPreviewPayerBadge": "已付",
   "expenseSplitPreviewOthers": "其餘 {count} 人",
   "@expenseSplitPreviewOthers": {
     "placeholders": {
@@ -282,7 +281,7 @@
   "tripNotFoundOrDeletedMessage": "行程不存在或已刪除",
   "returnButtonLabel": "返回",
   "ledgerTooltip": "支出明細",
-  "exportJsonTooltip": "匯出 JSON",
+  "exportJsonTooltip": "匯出備份",
   "membersTooltip": "成員",
   "editTripTooltip": "編輯行程",
   "overviewTabLabel": "總覽",
@@ -293,8 +292,8 @@
   "exitMultiSelectTooltip": "結束多選",
   "selectAllButton": "全選",
   "exportSelectedTooltip": "匯出所選",
-  "importTripsMenuItem": "從檔案匯入行程",
-  "multiExportBackupMenuItem": "多選 / 匯出備份",
+  "importTripsMenuItem": "匯入備份",
+  "multiExportBackupMenuItem": "匯出備份",
   "moreActionsMenuItem": "更多功能",
   "aboutMenuItem": "關於",
   "donateMenuItem": "捐贈 / 支持",
@@ -405,11 +404,13 @@
   "restoreButton": "還原",
   "auditTitle": "最近變更",
   "auditEmpty": "暫無變更記錄",
+  "auditEmptySubtitle": "此處記錄本裝置上對行程、支出的刪除與還原操作。刪除或還原一筆資料後，會在此顯示一條記錄。",
+  "trashEmptySubtitle": "已刪除的行程與支出會暫存在此一段時間，可在下方列表中還原。",
   "expenseQuickTemplateTitle": "快捷模板",
   "byPersonFairnessTitle": "公平度排行",
   "byDayHeatmapTitle": "日曆熱力",
   "byDayTrendTitle": "每日趨勢",
-  "byDayTrendHint": "雙折線：按日期展示支付總金額與支付筆數",
+  "byDayTrendHint": "柱高表示當日消費總額；點擊柱子查看金額與筆數",
   "byDayTrendAmountLegend": "支付總金額",
   "byDayTrendCountLegend": "支付筆數",
   "byDayTrendPeakLabel": "金額峰值：{dayLabel} · {amountText} · 筆數峰值 {countText}",
@@ -421,6 +422,8 @@
     }
   },
   "byDayTrendTapHint": "點擊圖表查看當日總金額與支付筆數；再次點擊同一天或長按可清除",
+  "byDayTrendYAxisLabel": "縱軸：金額",
+  "byDayTrendXAxisLabel": "橫軸：日期",
   "byDayTrendDayDetail": "{dayLabel} · {amountText} · {countText} 筆",
   "@byDayTrendDayDetail": {
     "placeholders": {
@@ -446,6 +449,21 @@
   "opsSettingsTitle": "運維設定",
   "backupFrequencyTitle": "自動備份頻率",
   "backupFrequencyHint": "設定自動備份執行間隔",
+  "userFacingNetworkError": "網路異常，請檢查連線後重試。",
+  "syncSectionTitle": "雲端同步",
+  "syncLastSuccessNever": "本裝置尚未成功完成過雲端同步。",
+  "syncLastSuccessAt": "上次雲端同步成功：{dateTime}",
+  "@syncLastSuccessAt": {
+    "placeholders": {
+      "dateTime": {}
+    }
+  },
+  "syncNowButton": "立即同步",
+  "syncUnavailableNotConfigured": "目前建置未設定 Supabase（缺少 dart-define）。",
+  "syncUnavailableNeedSignIn": "登入後即可與雲端同步。",
+  "syncUnavailableNeedEmailVerify": "請先完成信箱驗證以啟用雲端同步。",
+  "syncCompletedSnack": "雲端同步已完成。",
+  "syncFailedSnack": "雲端同步未完成，請檢查網路後重試。",
   "performancePanelTitle": "Build 次數面板",
   "performancePanelEmpty": "暫無建置統計",
   "tripCardSortMenuTooltip": "成員排序",
@@ -522,6 +540,7 @@
   "planNoImages": "暫無圖片",
   "planImageMissing": "檔案失效",
   "planRemoveImage": "移除圖片",
+  "planImageNoCloudHint": "圖片僅保存在本機，不會同步給其他同行人。",
   "planTodayCardTitle": "當天行程",
   "planTodayLabel": "當天安排",
   "planFirstDayLabel": "首日安排",
@@ -580,5 +599,192 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "authPageTitle": "帳號",
+  "authConfigMissingHint": "尚未設定 Supabase，請使用 SUPABASE_URL 與 SUPABASE_ANON_KEY 啟動。",
+  "authLoginTab": "登入",
+  "authRegisterTab": "註冊",
+  "authEmailLabel": "電子郵件",
+  "authPasswordLabel": "密碼（至少 6 碼）",
+  "authRegisterSuccessCheckEmail": "註冊成功，請前往信箱完成驗證。",
+  "authRateLimitExceeded": "郵件發送過於頻繁，請稍後再試。",
+  "authInvalidCredentials": "電子郵件或密碼不正確。",
+  "authFailed": "驗證失敗：{error}",
+  "@authFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "authEmailVerifyRequiredHint": "完成信箱驗證後才會開啟雲端同步。",
+  "loginRequired": "請先登入",
+  "emailVerifyRequired": "請先完成信箱驗證",
+  "inviteCodeCreatedTitle": "邀請碼已產生",
+  "inviteCodeCopiedBody": "邀請碼：{code}\n\n已複製到剪貼簿。",
+  "@inviteCodeCopiedBody": {
+    "placeholders": {
+      "code": {}
+    }
+  },
+  "createInviteFailed": "產生邀請碼失敗：{error}",
+  "@createInviteFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "shareTripMenuItem": "分享行程",
+  "joinTripMenuItem": "加入行程",
+  "joinTripDialogTitle": "加入行程",
+  "joinTripCodeHint": "輸入邀請碼",
+  "joinButton": "加入",
+  "tripJoinedSyncing": "已加入行程，正在同步...",
+  "joinTripProgressMessage": "正在加入行程並同步…",
+  "joinTripSuccessSnack": "已加入行程，同步完成。",
+  "homeProfileTooltip": "個人中心",
+  "homeSettingsTooltip": "設定",
+  "homeSyncTooltip": "同步與備份",
+  "homeSyncSheetTitle": "同步與備份",
+  "homeSettingsSheetTitle": "設定",
+  "joinFailed": "加入失敗：{error}",
+  "@joinFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "joinInviteCodeNotFound": "邀請碼不存在",
+  "joinInviteInvalidData": "邀請碼資料無效",
+  "joinInviteAlreadyUsed": "此邀請碼已被他人使用。",
+  "joinInviteExpired": "此邀請已過期。",
+  "joinTripAlreadyMember": "你已在該行程中。",
+  "loginRegisterMenuItem": "登入 / 註冊",
+  "logoutMenuItem": "登出",
+  "loggedOutToast": "已登出",
+  "logoutFailed": "登出失敗：{error}",
+  "@logoutFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "logoutDialogTitle": "登出",
+  "logoutDialogBody": "將在本機登出目前帳號。除非勾選下方選項，否則行程資料仍會保留在本機。",
+  "logoutDeleteLocalCheckboxLabel": "同時刪除本機該帳號的本地資料庫",
+  "logoutConfirmButton": "登出",
+  "authSessionExpiredSnack": "登入已失效，資料仍在本機；重新登入後可繼續同步雲端。",
+  "tripShareVipRequired": "分享行程或使用邀請碼加入需要 VIP。",
+  "profileMenuItem": "個人中心",
+  "profilePageTitle": "個人中心",
+  "profileSectionAccount": "帳號",
+  "profileSectionVip": "⭐ VIP",
+  "profileEmailLabel": "信箱",
+  "profileEmailVerifiedLabel": "已驗證",
+  "profileEmailUnverifiedLabel": "未驗證",
+  "profileVipActiveUntil": "VIP 有效至 {date}",
+  "@profileVipActiveUntil": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "profileVipInactive": "未開通 VIP",
+  "profileDisplayNameLabel": "顯示名稱",
+  "profileSaveDisplayName": "儲存顯示名稱",
+  "profileDisplayNameSaved": "已儲存顯示名稱",
+  "profileChangePasswordTile": "修改密碼",
+  "profileChangePasswordTitle": "修改密碼",
+  "profileNewPasswordLabel": "新密碼（至少 6 位）",
+  "profileConfirmPasswordLabel": "確認密碼",
+  "profilePasswordMismatch": "兩次密碼不一致",
+  "profilePasswordUpdated": "密碼已更新",
+  "profileActivationTile": "啟用碼",
+  "activationPageTitle": "啟用 VIP",
+  "activationCodeLabel": "啟用碼",
+  "activationRedeemButton": "兌換",
+  "activationRedeemSuccess": "VIP 已啟用",
+  "activationHelpFallback": "請聯絡營運方取得啟用碼。",
+  "activationCodeEmpty": "請輸入啟用碼",
+  "activationErrorNotFound": "啟用碼無效",
+  "activationErrorUsed": "此啟用碼已使用",
+  "activationErrorExpired": "啟用碼已過期",
+  "authForgotPasswordButton": "忘記密碼？",
+  "authForgotPasswordTitle": "重設密碼",
+  "authForgotPasswordHint": "我們會寄送重設連結到您的信箱。",
+  "authResetEmailSent": "請查收郵件中的重設連結",
+  "homeMoreSectionPreferences": "偏好",
+  "homeMoreSectionTools": "工具",
+  "homeMoreSectionAbout": "關於",
+  "expenseLastEditedByYou": "最後由您編輯",
+  "expenseLastEditedByUser": "最後編輯 · 協作者 {userIdPrefix}",
+  "@expenseLastEditedByUser": {
+    "placeholders": {
+      "userIdPrefix": {}
+    }
+  },
+  "auditActionDeleteTrip": "刪除行程",
+  "auditActionRestoreTrip": "從垃圾桶還原行程",
+  "auditActionDeleteExpense": "刪除消費",
+  "auditActionRestoreExpense": "還原消費",
+  "auditActionUnknown": "操作：{action}",
+  "@auditActionUnknown": {
+    "placeholders": {
+      "action": {}
+    }
+  },
+  "backupCsvLabel": "CSV",
+  "backupShareSubjectTripCsv": "行程支出 CSV",
+  "exportSavedDialogTitle": "已儲存檔案",
+  "exportSavedDialogBody": "匯出已完成。若使用系統分享面板，可將檔案儲存到「檔案」或其他 App。",
+  "expenseListSortMenuTooltip": "排序",
+  "expenseListSortDateDesc": "最新在前",
+  "expenseListSortAmountDesc": "金額 · 由高到低",
+  "expenseListSortAmountAsc": "金額 · 由低到高",
+  "expenseListFilteredEmptyTitle": "沒有符合的支出",
+  "expenseListFilteredEmptySubtitle": "試著調整搜尋或篩選，或清除篩選以查看全部。",
+  "expenseListClearFiltersButton": "清除篩選",
+  "activeTripCardBadge": "進行中",
+  "activeTripCardSpentLine": "已花 {spent} · 預算 {budget}",
+  "@activeTripCardSpentLine": {
+    "placeholders": {
+      "spent": {},
+      "budget": {}
+    }
+  },
+  "activeTripCardSpentLineNoBudget": "已花 {spent}",
+  "@activeTripCardSpentLineNoBudget": {
+    "placeholders": {
+      "spent": {}
+    }
+  },
+  "activeTripCardOpenTrip": "進入行程",
+  "activeTripCardRecordExpense": "記一筆",
+  "homeOngoingCarouselSemantic": "進行中的行程，左右滑動可切換。",
+  "tripTabsOnboardingTitle": "行程頁各分頁做什麼",
+  "tripTabsOnboardingBody": "總覽：預算與節奏。\n規劃：筆記、打包與提醒。\n按人：每人承擔與建議結算。\n按天：每日彙總、柱狀趨勢圖，以及下方的人×天費用矩陣。\n提示：可用右上角 ⋮ 選單匯出等更多操作。",
+  "tripTabsOnboardingGotIt": "知道了",
+  "dataSelfCheckIssueLine": "{title}：帳單總額 {expenseAmount}，分攤明細合計 {allocAmount}",
+  "@dataSelfCheckIssueLine": {
+    "placeholders": {
+      "title": {},
+      "expenseAmount": {},
+      "allocAmount": {}
+    }
+  },
+  "exportCsvMenuItem": "匯出 CSV",
+  "tripDetailJumpMatrixMenuItem": "費用矩陣（按天分頁底部）",
+  "profileCloudFeaturesTitle": "雲端與協作",
+  "profileCloudFeaturesBody": "登入並驗證信箱後：多裝置同步、邀請碼分享行程（VIP）、與 JSON 備份搭配更安全。\n在上方設定顯示名稱，協作者即可看到是誰最後編輯了支出。",
+  "expenseLastEditedByDisplayName": "最後由 {name} 編輯",
+  "@expenseLastEditedByDisplayName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "expenseLastEditedByCollaboratorAnonymous": "最後由其他已登入協作者編輯",
+  "byDayHeatmapCellSemantics": "{dayLabel}，支出 {amount}",
+  "@byDayHeatmapCellSemantics": {
+    "placeholders": {
+      "dayLabel": {},
+      "amount": {}
+    }
+  },
+  "shortcutRecordExpenseTitle": "記一筆",
+  "joinTripSuccessDialogTitle": "已加入行程",
+  "joinTripSuccessDialogBody": "已加入行程，同步完成。若列表未更新，可下拉重新整理或重新開啟 App。"
 }

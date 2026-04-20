@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:travel_budget_app/app_providers.dart';
+import 'package:travel_budget_app/core/auth/friendly_auth_message.dart';
 import 'package:travel_budget_app/core/person_palette.dart';
 import 'package:travel_budget_app/l10n/app_localizations.dart';
 import 'package:travel_budget_app/widgets/page_shell.dart';
@@ -33,7 +34,9 @@ class TripMembersScreen extends ConsumerWidget {
         appBar: AppBar(title: Text(l.tripMembersTitle)),
         body: async.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('$e')),
+          error: (e, _) => Center(
+                child: Text(l.errorCenterText(userFacingErrorDetail(l, e))),
+              ),
           data: (persons) {
             return ListView.builder(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
@@ -179,7 +182,9 @@ class TripMembersScreen extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l.addMemberFailedSnack(e.toString()))),
+          SnackBar(
+            content: Text(l.addMemberFailedSnack(userFacingErrorDetail(l, e))),
+          ),
         );
       }
     }

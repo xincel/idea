@@ -2,31 +2,51 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:travel_budget_app/core/auth/auth_service.dart';
+import 'package:travel_budget_app/core/database/database_lock.dart';
 import 'package:travel_budget_app/core/local_ops_store.dart';
 import 'package:travel_budget_app/data/drift/database.dart';
 import 'package:travel_budget_app/domain/split_calculator.dart';
 
 class ExpenseRepository {
-  ExpenseRepository(this._db);
+  ExpenseRepository(this._db, {void Function()? onDataChanged})
+    : _onDataChanged = onDataChanged;
 
   final AppDatabase _db;
+  final void Function()? _onDataChanged;
+
+  String? _cloudEditorUserId() {
+    if (!AuthService.isConfigured) return null;
+    try {
+      return Supabase.instance.client.auth.currentUser?.id;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<Value<String?>> _editorCompanionForTrip(int tripId) async {
+    final uid = _cloudEditorUserId();
+    if (uid == null) return const Value.absent();
+    return Value(uid);
+  }
 
   Future<Expense?> getExpense(int id) {
-    return (_db.select(
-      _db.expenses,
-    )..where((e) => e.id.equals(id))).getSingleOrNull();
+    return (_db.select(_db.expenses)
+          ..where((e) => e.id.equals(id) & e.deletedAtMillis.isNull()))
+        .getSingleOrNull();
   }
 
   Stream<List<Expense>> watchExpenses(int tripId) {
     return (_db.select(_db.expenses)
-          ..where((e) => e.tripId.equals(tripId))
+          ..where((e) => e.tripId.equals(tripId) & e.deletedAtMillis.isNull())
           ..orderBy([(e) => OrderingTerm.desc(e.createdAtMillis)]))
         .watch();
   }
 
   Future<List<Expense>> expensesOnce(int tripId) {
     return (_db.select(_db.expenses)
-          ..where((e) => e.tripId.equals(tripId))
+          ..where((e) => e.tripId.equals(tripId) & e.deletedAtMillis.isNull())
           ..orderBy([(e) => OrderingTerm.desc(e.createdAtMillis)]))
         .get();
   }
@@ -42,61 +62,69 @@ class ExpenseRepository {
     List<int>? selectedPersonIds,
     required String clientUuid,
   }) async {
-    return _db.transaction(() async {
-      final persons =
-          await (_db.select(_db.persons)
-                ..where((p) => p.tripId.equals(tripId))
-                ..orderBy([(p) => OrderingTerm(expression: p.sortOrder)]))
-              .get();
-      final personIds = persons.map((p) => p.id).toList();
+    final eid = await databaseMutationLock.synchronized(() async {
+      return _db.transaction(() async {
+        final persons =
+            await (_db.select(_db.persons)
+                  ..where((p) => p.tripId.equals(tripId))
+                  ..orderBy([(p) => OrderingTerm(expression: p.sortOrder)]))
+                .get();
+        final personIds = persons.map((p) => p.id).toList();
 
-      final allocations = computeAllocations(
-        totalMinor: amountMinor,
-        dayIndex: dayIndex,
-        splitType: splitType,
-        allPersonIdsOrdered: personIds,
-        payerPersonId: payerPersonId,
-        selectedPersonIds: selectedPersonIds,
-      );
+        final allocations = computeAllocations(
+          totalMinor: amountMinor,
+          dayIndex: dayIndex,
+          splitType: splitType,
+          allPersonIdsOrdered: personIds,
+          payerPersonId: payerPersonId,
+          selectedPersonIds: selectedPersonIds,
+        );
 
-      final eid = await _db
-          .into(_db.expenses)
-          .insert(
-            ExpensesCompanion.insert(
-              tripId: tripId,
-              clientUuid: clientUuid,
-              title: title,
-              category: category,
-              amountMinor: amountMinor,
-              dayIndex: dayIndex,
-              payerPersonId: payerPersonId,
-              splitType: splitType.dbValue,
-              selectedPersonIdsJson: Value(
-                splitType == SplitType.selectedMembers &&
-                        selectedPersonIds != null
-                    ? encodeSelectedIdsJson(selectedPersonIds)
-                    : null,
-              ),
-              createdAtMillis: DateTime.now().millisecondsSinceEpoch,
-            ),
-          );
-
-      for (final a in allocations) {
-        await _db
-            .into(_db.expenseAllocations)
+        final editor = await _editorCompanionForTrip(tripId);
+        final id = await _db
+            .into(_db.expenses)
             .insert(
-              ExpenseAllocationsCompanion.insert(
-                expenseId: eid,
-                personId: a.personId,
-                dayIndex: a.dayIndex,
-                amountMinor: a.amountMinor,
+              ExpensesCompanion.insert(
+                tripId: tripId,
+                syncId: Value(const Uuid().v4()),
+                clientUuid: clientUuid,
+                title: title,
+                category: category,
+                amountMinor: amountMinor,
+                dayIndex: dayIndex,
+                payerPersonId: payerPersonId,
+                splitType: splitType.dbValue,
+                selectedPersonIdsJson: Value(
+                  splitType == SplitType.selectedMembers &&
+                          selectedPersonIds != null
+                      ? encodeSelectedIdsJson(selectedPersonIds)
+                      : null,
+                ),
+                createdAtMillis: DateTime.now().millisecondsSinceEpoch,
+                updatedAtMillis: DateTime.now().millisecondsSinceEpoch,
+                updatedByUserId: editor,
               ),
             );
-      }
 
-      await _touchTrip(tripId);
-      return eid;
+        for (final a in allocations) {
+          await _db
+              .into(_db.expenseAllocations)
+              .insert(
+                ExpenseAllocationsCompanion.insert(
+                  expenseId: id,
+                  personId: a.personId,
+                  dayIndex: a.dayIndex,
+                  amountMinor: a.amountMinor,
+                ),
+              );
+        }
+
+        await _touchTrip(tripId);
+        return id;
+      });
     });
+    _onDataChanged?.call();
+    return eid;
   }
 
   Future<void> updateExpense({
@@ -110,68 +138,85 @@ class ExpenseRepository {
     required SplitType splitType,
     List<int>? selectedPersonIds,
   }) {
-    return _db.transaction(() async {
-      await (_db.delete(
-        _db.expenseAllocations,
-      )..where((a) => a.expenseId.equals(expenseId))).go();
+    return databaseMutationLock.synchronized(() async {
+      await _db.transaction(() async {
+        await (_db.delete(
+          _db.expenseAllocations,
+        )..where((a) => a.expenseId.equals(expenseId))).go();
 
-      final persons =
-          await (_db.select(_db.persons)
-                ..where((p) => p.tripId.equals(tripId))
-                ..orderBy([(p) => OrderingTerm(expression: p.sortOrder)]))
-              .get();
-      final personIds = persons.map((p) => p.id).toList();
+        final persons =
+            await (_db.select(_db.persons)
+                  ..where((p) => p.tripId.equals(tripId))
+                  ..orderBy([(p) => OrderingTerm(expression: p.sortOrder)]))
+                .get();
+        final personIds = persons.map((p) => p.id).toList();
 
-      final allocations = computeAllocations(
-        totalMinor: amountMinor,
-        dayIndex: dayIndex,
-        splitType: splitType,
-        allPersonIdsOrdered: personIds,
-        payerPersonId: payerPersonId,
-        selectedPersonIds: selectedPersonIds,
-      );
+        final allocations = computeAllocations(
+          totalMinor: amountMinor,
+          dayIndex: dayIndex,
+          splitType: splitType,
+          allPersonIdsOrdered: personIds,
+          payerPersonId: payerPersonId,
+          selectedPersonIds: selectedPersonIds,
+        );
 
-      await (_db.update(
-        _db.expenses,
-      )..where((e) => e.id.equals(expenseId))).write(
-        ExpensesCompanion(
-          title: Value(title),
-          category: Value(category),
-          amountMinor: Value(amountMinor),
-          dayIndex: Value(dayIndex),
-          payerPersonId: Value(payerPersonId),
-          splitType: Value(splitType.dbValue),
-          selectedPersonIdsJson: Value(
-            splitType == SplitType.selectedMembers && selectedPersonIds != null
-                ? encodeSelectedIdsJson(selectedPersonIds)
-                : null,
+        final editor = await _editorCompanionForTrip(tripId);
+        await (_db.update(
+          _db.expenses,
+        )..where((e) => e.id.equals(expenseId))).write(
+          ExpensesCompanion(
+            title: Value(title),
+            category: Value(category),
+            amountMinor: Value(amountMinor),
+            dayIndex: Value(dayIndex),
+            payerPersonId: Value(payerPersonId),
+            splitType: Value(splitType.dbValue),
+            selectedPersonIdsJson: Value(
+              splitType == SplitType.selectedMembers && selectedPersonIds != null
+                  ? encodeSelectedIdsJson(selectedPersonIds)
+                  : null,
+            ),
+            updatedAtMillis: Value(DateTime.now().millisecondsSinceEpoch),
+            updatedByUserId: editor,
           ),
-        ),
-      );
+        );
 
-      for (final a in allocations) {
-        await _db
-            .into(_db.expenseAllocations)
-            .insert(
-              ExpenseAllocationsCompanion.insert(
-                expenseId: expenseId,
-                personId: a.personId,
-                dayIndex: a.dayIndex,
-                amountMinor: a.amountMinor,
-              ),
-            );
-      }
+        for (final a in allocations) {
+          await _db
+              .into(_db.expenseAllocations)
+              .insert(
+                ExpenseAllocationsCompanion.insert(
+                  expenseId: expenseId,
+                  personId: a.personId,
+                  dayIndex: a.dayIndex,
+                  amountMinor: a.amountMinor,
+                ),
+              );
+        }
 
-      await _touchTrip(tripId);
+        await _touchTrip(tripId);
+      });
+      _onDataChanged?.call();
     });
   }
 
   Future<void> deleteExpense(int expenseId, int tripId) async {
-    await _db.transaction(() async {
-      await (_db.delete(
-        _db.expenses,
-      )..where((e) => e.id.equals(expenseId))).go();
-      await _touchTrip(tripId);
+    await databaseMutationLock.synchronized(() async {
+      await _db.transaction(() async {
+        final now = DateTime.now().millisecondsSinceEpoch;
+        final editor = await _editorCompanionForTrip(tripId);
+        await (_db.update(
+          _db.expenses,
+        )..where((e) => e.id.equals(expenseId))).write(
+          ExpensesCompanion(
+            deletedAtMillis: Value(now),
+            updatedAtMillis: Value(now),
+            updatedByUserId: editor,
+          ),
+        );
+        await _touchTrip(tripId);
+      });
+      _onDataChanged?.call();
     });
   }
 
@@ -233,7 +278,7 @@ class ExpenseRepository {
              COALESCE(SUM(a.amount_minor), 0) AS alloc_sum
       FROM expenses e
       LEFT JOIN expense_allocations a ON a.expense_id = e.id
-      WHERE e.trip_id = ?
+      WHERE e.trip_id = ? AND e.deleted_at_millis IS NULL
       GROUP BY e.id
       ''',
           variables: [Variable<int>(tripId)],
@@ -262,11 +307,14 @@ class ExpenseRepository {
   ) async {
     final ids = expenseIds.toList();
     if (ids.isEmpty) return;
-    for (final id in ids) {
-      await (_db.update(_db.expenses)..where((e) => e.id.equals(id))).write(
-        ExpensesCompanion(category: Value(category)),
-      );
-    }
+    await databaseMutationLock.synchronized(() async {
+      for (final id in ids) {
+        await (_db.update(_db.expenses)..where((e) => e.id.equals(id))).write(
+          ExpensesCompanion(category: Value(category)),
+        );
+      }
+      _onDataChanged?.call();
+    });
   }
 
   Future<void> bulkUpdatePayer(
@@ -290,6 +338,7 @@ class ExpenseRepository {
         selectedPersonIds: parseSelectedIdsJson(e.selectedPersonIdsJson),
       );
     }
+    _onDataChanged?.call();
   }
 
   Future<void> _touchTrip(int tripId) {
@@ -308,7 +357,7 @@ class ExpenseRepository {
       SELECT COALESCE(SUM(ea.amount_minor), 0) AS s
       FROM expense_allocations ea
       INNER JOIN expenses e ON e.id = ea.expense_id
-      WHERE e.trip_id = ?
+      WHERE e.trip_id = ? AND e.deleted_at_millis IS NULL
       ''',
           variables: [Variable<int>(tripId)],
           readsFrom: {_db.expenseAllocations, _db.expenses},
@@ -324,7 +373,7 @@ class ExpenseRepository {
       SELECT ea.person_id AS pid, SUM(ea.amount_minor) AS s
       FROM expense_allocations ea
       INNER JOIN expenses e ON e.id = ea.expense_id
-      WHERE e.trip_id = ?
+      WHERE e.trip_id = ? AND e.deleted_at_millis IS NULL
       GROUP BY ea.person_id
       ''',
           variables: [Variable<int>(tripId)],
@@ -341,7 +390,7 @@ class ExpenseRepository {
       SELECT ea.day_index AS d, SUM(ea.amount_minor) AS s
       FROM expense_allocations ea
       INNER JOIN expenses e ON e.id = ea.expense_id
-      WHERE e.trip_id = ?
+      WHERE e.trip_id = ? AND e.deleted_at_millis IS NULL
       GROUP BY ea.day_index
       ''',
           variables: [Variable<int>(tripId)],
@@ -359,7 +408,7 @@ class ExpenseRepository {
       SELECT ea.person_id AS pid, ea.day_index AS d, SUM(ea.amount_minor) AS s
       FROM expense_allocations ea
       INNER JOIN expenses e ON e.id = ea.expense_id
-      WHERE e.trip_id = ?
+      WHERE e.trip_id = ? AND e.deleted_at_millis IS NULL
       GROUP BY ea.person_id, ea.day_index
       ''',
           variables: [Variable<int>(tripId)],
@@ -379,22 +428,23 @@ class ExpenseRepository {
   Future<Map<String, dynamic>> buildExportMap(int tripId) async {
     final trip = await (_db.select(
       _db.trips,
-    )..where((t) => t.id.equals(tripId))).getSingleOrNull();
+    )..where((t) => t.id.equals(tripId) & t.deletedAtMillis.isNull()))
+        .getSingleOrNull();
     if (trip == null) throw ArgumentError('trip not found');
 
     final persons = await (_db.select(
       _db.persons,
-    )..where((p) => p.tripId.equals(tripId))).get();
+    )..where((p) => p.tripId.equals(tripId) & p.deletedAtMillis.isNull())).get();
     final expenses = await (_db.select(
       _db.expenses,
-    )..where((e) => e.tripId.equals(tripId))).get();
+    )..where((e) => e.tripId.equals(tripId) & e.deletedAtMillis.isNull())).get();
     final allocRows = await _db
         .customSelect(
           '''
       SELECT ea.id, ea.expense_id, ea.person_id, ea.day_index, ea.amount_minor
       FROM expense_allocations ea
       INNER JOIN expenses e ON e.id = ea.expense_id
-      WHERE e.trip_id = ?
+      WHERE e.trip_id = ? AND e.deleted_at_millis IS NULL
       ''',
           variables: [Variable<int>(tripId)],
           readsFrom: {_db.expenseAllocations, _db.expenses},
@@ -430,6 +480,7 @@ class ExpenseRepository {
       'exportedAt': DateTime.now().toUtc().toIso8601String(),
       'trip': {
         'id': trip.id,
+        'syncId': trip.syncId,
         'clientUuid': trip.clientUuid,
         'name': trip.name,
         'startDateMillis': trip.startDateMillis,
@@ -445,6 +496,7 @@ class ExpenseRepository {
         for (final p in persons)
           {
             'id': p.id,
+            'syncId': p.syncId,
             'name': p.name,
             'colorArgb': p.colorArgb,
             'sortOrder': p.sortOrder,
@@ -454,6 +506,7 @@ class ExpenseRepository {
         for (final e in expenses)
           {
             'id': e.id,
+            'syncId': e.syncId,
             'clientUuid': e.clientUuid,
             'title': e.title,
             'category': e.category,
@@ -463,6 +516,9 @@ class ExpenseRepository {
             'splitType': e.splitType,
             'selectedPersonIdsJson': e.selectedPersonIdsJson,
             'createdAtMillis': e.createdAtMillis,
+            'updatedAtMillis': e.updatedAtMillis,
+            if (e.updatedByUserId != null && e.updatedByUserId!.isNotEmpty)
+              'updatedByUserId': e.updatedByUserId,
           },
       ],
       'allocations': [
@@ -532,6 +588,52 @@ class ExpenseRepository {
               },
       },
     };
+  }
+
+  /// CSV for spreadsheets; header uses stable English keys for broad tool support.
+  Future<String> exportCsvString(int tripId) async {
+    String esc(String value) {
+      if (value.contains('"') ||
+          value.contains(',') ||
+          value.contains('\n') ||
+          value.contains('\r')) {
+        return '"${value.replaceAll('"', '""')}"';
+      }
+      return value;
+    }
+
+    final trip = await (_db.select(
+      _db.trips,
+    )..where((t) => t.id.equals(tripId))).getSingleOrNull();
+    if (trip == null) {
+      throw StateError('trip $tripId not found');
+    }
+    final persons = await (_db.select(
+      _db.persons,
+    )..where((p) => p.tripId.equals(tripId))).get();
+    final personNames = {for (final p in persons) p.id: p.name};
+    final expenses = await expensesOnce(tripId);
+    final buf = StringBuffer()
+      ..writeln(
+        'day_index,title,category,amount,currency,payer,split_type,selected_person_ids',
+      );
+    for (final e in expenses) {
+      final payer = personNames[e.payerPersonId] ?? '';
+      final selected = e.selectedPersonIdsJson ?? '';
+      buf.writeln(
+        [
+          '${e.dayIndex}',
+          esc(e.title),
+          esc(e.category),
+          (e.amountMinor / 100).toStringAsFixed(2),
+          esc(trip.currency),
+          esc(payer),
+          '${e.splitType}',
+          esc(selected),
+        ].join(','),
+      );
+    }
+    return '\uFEFF$buf';
   }
 
   Future<String> exportJsonString(int tripId) async {

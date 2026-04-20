@@ -69,34 +69,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String get currencyLabel_HKD => '香港ドル（HKD）';
 
   @override
-  String get expenseCategory_transport => '✈️ 交通';
+  String get expenseCategory_transport => '交通';
 
   @override
-  String get expenseCategory_food => '🍔 食費';
+  String get expenseCategory_food => '食費';
 
   @override
-  String get expenseCategory_lodging => '🏨 宿泊';
+  String get expenseCategory_lodging => '宿泊';
 
   @override
-  String get expenseCategory_ticket => '🎫 チケット';
+  String get expenseCategory_ticket => 'チケット';
 
   @override
-  String get expenseCategory_shopping => '🛍️ ショッピング';
+  String get expenseCategory_shopping => 'ショッピング';
 
   @override
-  String get expenseCategory_entertainment => '🎬 娯楽';
+  String get expenseCategory_entertainment => '娯楽';
 
   @override
-  String get expenseCategory_snacks => '🧋 軽食・飲み物';
+  String get expenseCategory_snacks => '軽食・飲み物';
 
   @override
-  String get expenseCategory_medical => '💊 医療';
+  String get expenseCategory_medical => '医療';
 
   @override
-  String get expenseCategory_communication => '📱 通信・データ';
+  String get expenseCategory_communication => '通信・データ';
 
   @override
-  String get expenseCategory_other => '📌 その他';
+  String get expenseCategory_other => 'その他';
 
   @override
   String get backupJsonLabel => 'バックアップ JSON';
@@ -221,9 +221,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get expenseSplitPreviewTotalLabel => '合計';
-
-  @override
-  String get expenseSplitPreviewPayerBadge => '支払い済み';
 
   @override
   String expenseSplitPreviewOthers(Object count) {
@@ -651,7 +648,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ledgerTooltip => '支出の詳細';
 
   @override
-  String get exportJsonTooltip => 'JSONを出力';
+  String get exportJsonTooltip => 'バックアップをエクスポート';
 
   @override
   String get membersTooltip => '同行メンバー';
@@ -686,10 +683,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exportSelectedTooltip => '選択項目をエクスポート';
 
   @override
-  String get importTripsMenuItem => 'ファイルから旅行をインポート';
+  String get importTripsMenuItem => 'バックアップをインポート';
 
   @override
-  String get multiExportBackupMenuItem => '複数選択 / バックアップをエクスポート';
+  String get multiExportBackupMenuItem => 'バックアップをエクスポート';
 
   @override
   String get moreActionsMenuItem => 'その他の機能';
@@ -952,6 +949,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get auditEmpty => '変更履歴はありません';
 
   @override
+  String get auditEmptySubtitle =>
+      'この端末で旅行や支出を削除・復元したときの記録が表示されます。操作後にここへ1件追加されます。';
+
+  @override
+  String get trashEmptySubtitle => '削除した旅行や支出は一定期間ここに残り、下の一覧から復元できます。';
+
+  @override
   String get expenseQuickTemplateTitle => 'クイックテンプレート';
 
   @override
@@ -964,7 +968,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get byDayTrendTitle => '日次トレンド';
 
   @override
-  String get byDayTrendHint => '二重折れ線：日付ごとの合計金額と支払い件数';
+  String get byDayTrendHint => '棒の高さはその日の合計支出。タップで金額と件数を表示';
 
   @override
   String get byDayTrendAmountLegend => '合計金額';
@@ -984,6 +988,12 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get byDayTrendTapHint =>
       'チャートをタップでその日の合計金額と件数を表示。同じ日をもう一度タップするか長押しで解除';
+
+  @override
+  String get byDayTrendYAxisLabel => '縦：金額';
+
+  @override
+  String get byDayTrendXAxisLabel => '横：日付';
 
   @override
   String byDayTrendDayDetail(
@@ -1028,6 +1038,39 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get backupFrequencyHint => '自動バックアップの実行間隔を設定';
+
+  @override
+  String get userFacingNetworkError => 'ネットワークエラーです。接続を確認してもう一度お試しください。';
+
+  @override
+  String get syncSectionTitle => 'クラウド同期';
+
+  @override
+  String get syncLastSuccessNever => 'この端末ではまだクラウド同期が成功していません。';
+
+  @override
+  String syncLastSuccessAt(Object dateTime) {
+    return '前回の同期成功: $dateTime';
+  }
+
+  @override
+  String get syncNowButton => '今すぐ同期';
+
+  @override
+  String get syncUnavailableNotConfigured =>
+      'このビルドでは Supabase が設定されていません（dart-define 不足）。';
+
+  @override
+  String get syncUnavailableNeedSignIn => 'ログインするとクラウドと同期できます。';
+
+  @override
+  String get syncUnavailableNeedEmailVerify => 'メール認証を完了するとクラウド同期が有効になります。';
+
+  @override
+  String get syncCompletedSnack => 'クラウド同期が完了しました。';
+
+  @override
+  String get syncFailedSnack => 'クラウド同期が完了しませんでした。接続を確認してもう一度お試しください。';
 
   @override
   String get performancePanelTitle => 'ビルド回数パネル';
@@ -1180,6 +1223,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planRemoveImage => '画像を削除';
 
   @override
+  String get planImageNoCloudHint => '画像はこの端末にのみ保存され、同行者には共有されません。';
+
+  @override
   String get planTodayCardTitle => '今日の予定';
 
   @override
@@ -1265,4 +1311,394 @@ class AppLocalizationsJa extends AppLocalizations {
   String importDiagnosticsSummaryPlanImages(Object count) {
     return '計画-画像: $count';
   }
+
+  @override
+  String get authPageTitle => 'アカウント';
+
+  @override
+  String get authConfigMissingHint =>
+      'Supabase が未設定です。SUPABASE_URL と SUPABASE_ANON_KEY を指定して起動してください。';
+
+  @override
+  String get authLoginTab => 'ログイン';
+
+  @override
+  String get authRegisterTab => '登録';
+
+  @override
+  String get authEmailLabel => 'メール';
+
+  @override
+  String get authPasswordLabel => 'パスワード（6文字以上）';
+
+  @override
+  String get authRegisterSuccessCheckEmail => '登録に成功しました。確認メールを確認してください。';
+
+  @override
+  String get authRateLimitExceeded => 'メール送信が多すぎます。しばらくしてから再試行してください。';
+
+  @override
+  String get authInvalidCredentials => 'メールアドレスまたはパスワードが正しくありません。';
+
+  @override
+  String authFailed(Object error) {
+    return '認証に失敗しました: $error';
+  }
+
+  @override
+  String get authEmailVerifyRequiredHint => 'メール確認が完了するとクラウド同期が有効になります。';
+
+  @override
+  String get loginRequired => '先にログインしてください';
+
+  @override
+  String get emailVerifyRequired => '先にメール確認を完了してください';
+
+  @override
+  String get inviteCodeCreatedTitle => '招待コードを作成しました';
+
+  @override
+  String inviteCodeCopiedBody(Object code) {
+    return 'コード: $code\n\nクリップボードにコピーしました。';
+  }
+
+  @override
+  String createInviteFailed(Object error) {
+    return '招待コードの作成に失敗しました: $error';
+  }
+
+  @override
+  String get shareTripMenuItem => '旅行を共有';
+
+  @override
+  String get joinTripMenuItem => '旅行に参加';
+
+  @override
+  String get joinTripDialogTitle => '旅行に参加';
+
+  @override
+  String get joinTripCodeHint => '招待コード';
+
+  @override
+  String get joinButton => '参加';
+
+  @override
+  String get tripJoinedSyncing => '旅行に参加しました。同期しています...';
+
+  @override
+  String get joinTripProgressMessage => '参加処理と同期を実行しています…';
+
+  @override
+  String get joinTripSuccessSnack => '旅行に参加しました。同期が完了しました。';
+
+  @override
+  String get homeProfileTooltip => 'プロフィール';
+
+  @override
+  String get homeSettingsTooltip => '設定';
+
+  @override
+  String get homeSyncTooltip => '同期とバックアップ';
+
+  @override
+  String get homeSyncSheetTitle => '同期とバックアップ';
+
+  @override
+  String get homeSettingsSheetTitle => '設定';
+
+  @override
+  String joinFailed(Object error) {
+    return '参加に失敗しました: $error';
+  }
+
+  @override
+  String get joinInviteCodeNotFound => '招待コードが見つかりません';
+
+  @override
+  String get joinInviteInvalidData => '招待データが無効です';
+
+  @override
+  String get joinInviteAlreadyUsed => 'この招待コードは、ほかのアカウントですでに使用されています。';
+
+  @override
+  String get joinInviteExpired => 'この招待の有効期限が切れています。';
+
+  @override
+  String get joinTripAlreadyMember => 'すでにこの旅行に参加しています。';
+
+  @override
+  String get loginRegisterMenuItem => 'ログイン / 登録';
+
+  @override
+  String get logoutMenuItem => 'ログアウト';
+
+  @override
+  String get loggedOutToast => 'ログアウトしました';
+
+  @override
+  String logoutFailed(Object error) {
+    return 'ログアウトに失敗しました: $error';
+  }
+
+  @override
+  String get logoutDialogTitle => 'ログアウト';
+
+  @override
+  String get logoutDialogBody =>
+      'この端末でアカウントからサインアウトします。下のオプションを選ばない限り、旅程データは端末に残ります。';
+
+  @override
+  String get logoutDeleteLocalCheckboxLabel => 'このアカウントのローカルデータベースも削除する';
+
+  @override
+  String get logoutConfirmButton => 'ログアウト';
+
+  @override
+  String get authSessionExpiredSnack =>
+      'セッションの有効期限が切れました。データは端末に残っています。再ログインでクラウドと同期できます。';
+
+  @override
+  String get tripShareVipRequired => '旅程の共有や招待コードでの参加には VIP が必要です。';
+
+  @override
+  String get profileMenuItem => 'マイページ';
+
+  @override
+  String get profilePageTitle => 'マイページ';
+
+  @override
+  String get profileSectionAccount => 'アカウント';
+
+  @override
+  String get profileSectionVip => '⭐ VIP';
+
+  @override
+  String get profileEmailLabel => 'メール';
+
+  @override
+  String get profileEmailVerifiedLabel => '確認済み';
+
+  @override
+  String get profileEmailUnverifiedLabel => '未確認';
+
+  @override
+  String profileVipActiveUntil(Object date) {
+    return 'VIP 有効期限: $date';
+  }
+
+  @override
+  String get profileVipInactive => 'VIP 未契約';
+
+  @override
+  String get profileDisplayNameLabel => '表示名';
+
+  @override
+  String get profileSaveDisplayName => '表示名を保存';
+
+  @override
+  String get profileDisplayNameSaved => '表示名を保存しました';
+
+  @override
+  String get profileChangePasswordTile => 'パスワード変更';
+
+  @override
+  String get profileChangePasswordTitle => 'パスワード変更';
+
+  @override
+  String get profileNewPasswordLabel => '新しいパスワード（6 文字以上）';
+
+  @override
+  String get profileConfirmPasswordLabel => 'パスワード確認';
+
+  @override
+  String get profilePasswordMismatch => 'パスワードが一致しません';
+
+  @override
+  String get profilePasswordUpdated => 'パスワードを更新しました';
+
+  @override
+  String get profileActivationTile => '有効化コード';
+
+  @override
+  String get activationPageTitle => 'VIP を有効化';
+
+  @override
+  String get activationCodeLabel => '有効化コード';
+
+  @override
+  String get activationRedeemButton => '適用';
+
+  @override
+  String get activationRedeemSuccess => 'VIP を有効化しました';
+
+  @override
+  String get activationHelpFallback => '運営に連絡して有効化コードを取得してください。';
+
+  @override
+  String get activationCodeEmpty => 'コードを入力してください';
+
+  @override
+  String get activationErrorNotFound => 'コードが無効です';
+
+  @override
+  String get activationErrorUsed => 'このコードは使用済みです';
+
+  @override
+  String get activationErrorExpired => 'コードの期限が切れています';
+
+  @override
+  String get authForgotPasswordButton => 'パスワードをお忘れですか？';
+
+  @override
+  String get authForgotPasswordTitle => 'パスワード再設定';
+
+  @override
+  String get authForgotPasswordHint => '再設定用のリンクをメールでお送りします。';
+
+  @override
+  String get authResetEmailSent => 'メールのリンクをご確認ください';
+
+  @override
+  String get homeMoreSectionPreferences => '設定';
+
+  @override
+  String get homeMoreSectionTools => 'ツール';
+
+  @override
+  String get homeMoreSectionAbout => '情報';
+
+  @override
+  String get expenseLastEditedByYou => '最終編集: あなた';
+
+  @override
+  String expenseLastEditedByUser(Object userIdPrefix) {
+    return '最終編集 · 共同編集者 $userIdPrefix';
+  }
+
+  @override
+  String get auditActionDeleteTrip => '旅程を削除';
+
+  @override
+  String get auditActionRestoreTrip => 'ゴミ箱から旅程を復元';
+
+  @override
+  String get auditActionDeleteExpense => '支出を削除';
+
+  @override
+  String get auditActionRestoreExpense => '支出を復元';
+
+  @override
+  String auditActionUnknown(Object action) {
+    return '操作: $action';
+  }
+
+  @override
+  String get backupCsvLabel => 'CSV';
+
+  @override
+  String get backupShareSubjectTripCsv => '旅程の支出 CSV';
+
+  @override
+  String get exportSavedDialogTitle => 'ファイルを保存しました';
+
+  @override
+  String get exportSavedDialogBody => 'エクスポートが完了しました。共有シートからファイルに保存できます。';
+
+  @override
+  String get expenseListSortMenuTooltip => '並べ替え';
+
+  @override
+  String get expenseListSortDateDesc => '新しい順';
+
+  @override
+  String get expenseListSortAmountDesc => '金額 · 高い順';
+
+  @override
+  String get expenseListSortAmountAsc => '金額 · 低い順';
+
+  @override
+  String get expenseListFilteredEmptyTitle => '該当する支出がありません';
+
+  @override
+  String get expenseListFilteredEmptySubtitle => '検索やフィルタを変えるか、フィルタを解除してください。';
+
+  @override
+  String get expenseListClearFiltersButton => 'フィルタを解除';
+
+  @override
+  String get activeTripCardBadge => '実施中';
+
+  @override
+  String activeTripCardSpentLine(Object spent, Object budget) {
+    return '支出 $spent · 予算 $budget';
+  }
+
+  @override
+  String activeTripCardSpentLineNoBudget(Object spent) {
+    return '支出 $spent';
+  }
+
+  @override
+  String get activeTripCardOpenTrip => '旅程を開く';
+
+  @override
+  String get activeTripCardRecordExpense => '支出を記録';
+
+  @override
+  String get homeOngoingCarouselSemantic => '実施中の旅程です。横にスワイプして切り替えられます。';
+
+  @override
+  String get tripTabsOnboardingTitle => '各タブの役割';
+
+  @override
+  String get tripTabsOnboardingBody =>
+      '概要：予算とペース。\n計画：メモ・持ち物・リマインダー。\nメンバー別：負担額と精算の提案。\n日別：日次合計、棒グラフの推移、および下の人×日マトリクス。\nヒント：右上の ⋮ からエクスポートなど。';
+
+  @override
+  String get tripTabsOnboardingGotIt => '了解';
+
+  @override
+  String dataSelfCheckIssueLine(
+    Object title,
+    Object expenseAmount,
+    Object allocAmount,
+  ) {
+    return '$title: 合計 $expenseAmount、按分の合計 $allocAmount';
+  }
+
+  @override
+  String get exportCsvMenuItem => 'CSV をエクスポート';
+
+  @override
+  String get tripDetailJumpMatrixMenuItem => '費用マトリクス（日別タブ下部）';
+
+  @override
+  String get profileCloudFeaturesTitle => 'クラウドと共同編集';
+
+  @override
+  String get profileCloudFeaturesBody =>
+      'ログインしてメール確認後：端末間の同期、招待コードでの共有（VIP）、JSON バックアップと組み合わせた保管が可能です。\n表示名を設定すると、共同編集者が最終編集者を分かりやすく確認できます。';
+
+  @override
+  String expenseLastEditedByDisplayName(Object name) {
+    return '最終編集: $name';
+  }
+
+  @override
+  String get expenseLastEditedByCollaboratorAnonymous => '最終編集: 他のログイン中メンバー';
+
+  @override
+  String byDayHeatmapCellSemantics(Object dayLabel, Object amount) {
+    return '$dayLabel、支出 $amount';
+  }
+
+  @override
+  String get shortcutRecordExpenseTitle => '支出を記録';
+
+  @override
+  String get joinTripSuccessDialogTitle => '参加しました';
+
+  @override
+  String get joinTripSuccessDialogBody =>
+      '旅程がリストに表示されます。表示されない場合は更新するかアプリを開き直してください。';
 }

@@ -10,6 +10,36 @@ int tripDayCount(DateTime start, DateTime end) {
   return e.difference(s).inDays + 1;
 }
 
+/// Day index (0-based) for [today] within the trip, or nearest in-range day.
+int dayIndexForCalendarDateInTrip(
+  DateTime tripStart,
+  DateTime tripEnd,
+  DateTime today,
+) {
+  final days = tripDayCount(tripStart, tripEnd);
+  if (days <= 0) return 0;
+  final sd = DateTime(tripStart.year, tripStart.month, tripStart.day);
+  final ed = DateTime(tripEnd.year, tripEnd.month, tripEnd.day);
+  final td = DateTime(today.year, today.month, today.day);
+  if (td.isBefore(sd)) return 0;
+  if (td.isAfter(ed)) return days - 1;
+  return td.difference(sd).inDays.clamp(0, days - 1);
+}
+
+/// Trip calendar days still ahead for pacing stats (e.g. remaining budget / day).
+///
+/// - Before the trip: full [tripDayCount] (do not count "idle" days before start).
+/// - During the trip: inclusive days from [today] through trip end.
+/// - After the trip: `0`.
+int tripDaysRemaining(DateTime start, DateTime end, DateTime today) {
+  final s = DateTime(start.year, start.month, start.day);
+  final e = DateTime(end.year, end.month, end.day);
+  final t = DateTime(today.year, today.month, today.day);
+  if (t.isAfter(e)) return 0;
+  if (t.isBefore(s)) return tripDayCount(start, end);
+  return e.difference(t).inDays + 1;
+}
+
 DateTime tripStartDateOnly(DateTime start) =>
     DateTime(start.year, start.month, start.day);
 

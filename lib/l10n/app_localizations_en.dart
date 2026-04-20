@@ -69,34 +69,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currencyLabel_HKD => 'Hong Kong Dollar (HKD)';
 
   @override
-  String get expenseCategory_transport => '✈️ Transport';
+  String get expenseCategory_transport => 'Transport';
 
   @override
-  String get expenseCategory_food => '🍔 Food';
+  String get expenseCategory_food => 'Food';
 
   @override
-  String get expenseCategory_lodging => '🏨 Lodging';
+  String get expenseCategory_lodging => 'Lodging';
 
   @override
-  String get expenseCategory_ticket => '🎫 Tickets';
+  String get expenseCategory_ticket => 'Tickets';
 
   @override
-  String get expenseCategory_shopping => '🛍️ Shopping';
+  String get expenseCategory_shopping => 'Shopping';
 
   @override
-  String get expenseCategory_entertainment => '🎬 Entertainment';
+  String get expenseCategory_entertainment => 'Entertainment';
 
   @override
-  String get expenseCategory_snacks => '🧋 Snacks & drinks';
+  String get expenseCategory_snacks => 'Snacks & drinks';
 
   @override
-  String get expenseCategory_medical => '💊 Medical';
+  String get expenseCategory_medical => 'Medical';
 
   @override
-  String get expenseCategory_communication => '📱 Comms & data';
+  String get expenseCategory_communication => 'Comms & data';
 
   @override
-  String get expenseCategory_other => '📌 Other';
+  String get expenseCategory_other => 'Other';
 
   @override
   String get backupJsonLabel => 'Backup JSON';
@@ -224,9 +224,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenseSplitPreviewTotalLabel => 'Total';
-
-  @override
-  String get expenseSplitPreviewPayerBadge => 'Paid';
 
   @override
   String expenseSplitPreviewOthers(Object count) {
@@ -663,7 +660,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ledgerTooltip => 'Expense ledger';
 
   @override
-  String get exportJsonTooltip => 'Export JSON';
+  String get exportJsonTooltip => 'Export backup';
 
   @override
   String get membersTooltip => 'Members';
@@ -698,10 +695,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportSelectedTooltip => 'Export selected';
 
   @override
-  String get importTripsMenuItem => 'Import trips from file';
+  String get importTripsMenuItem => 'Import backup';
 
   @override
-  String get multiExportBackupMenuItem => 'Multi-select / Export backup';
+  String get multiExportBackupMenuItem => 'Export backup';
 
   @override
   String get moreActionsMenuItem => 'More actions';
@@ -970,6 +967,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auditEmpty => 'No recent changes';
 
   @override
+  String get auditEmptySubtitle =>
+      'This list records delete and restore actions for trips and expenses on this device. After you delete or restore an item, an entry appears here.';
+
+  @override
+  String get trashEmptySubtitle =>
+      'Deleted trips and expenses are kept here for a limited time so you can restore them from the list below.';
+
+  @override
   String get expenseQuickTemplateTitle => 'Quick templates';
 
   @override
@@ -983,7 +988,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get byDayTrendHint =>
-      'Dual-line chart: amount and payment count by date';
+      'Bar height is total spent that day; tap a bar for amount and payment count';
 
   @override
   String get byDayTrendAmountLegend => 'Amount';
@@ -1003,6 +1008,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get byDayTrendTapHint =>
       'Tap the chart for a day’s amount and payment count. Tap the same day again or long-press to clear';
+
+  @override
+  String get byDayTrendYAxisLabel => 'Vertical: amount';
+
+  @override
+  String get byDayTrendXAxisLabel => 'Horizontal: day';
 
   @override
   String byDayTrendDayDetail(
@@ -1048,6 +1059,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupFrequencyHint => 'Choose how often automatic backups run';
+
+  @override
+  String get userFacingNetworkError =>
+      'Network error. Check your connection and try again.';
+
+  @override
+  String get syncSectionTitle => 'Cloud sync';
+
+  @override
+  String get syncLastSuccessNever =>
+      'No successful cloud sync on this device yet.';
+
+  @override
+  String syncLastSuccessAt(Object dateTime) {
+    return 'Last successful cloud sync: $dateTime';
+  }
+
+  @override
+  String get syncNowButton => 'Sync now';
+
+  @override
+  String get syncUnavailableNotConfigured =>
+      'Supabase is not configured in this build (missing dart-define).';
+
+  @override
+  String get syncUnavailableNeedSignIn => 'Sign in to sync with the cloud.';
+
+  @override
+  String get syncUnavailableNeedEmailVerify =>
+      'Verify your email to enable cloud sync.';
+
+  @override
+  String get syncCompletedSnack => 'Cloud sync finished.';
+
+  @override
+  String get syncFailedSnack =>
+      'Cloud sync did not complete. Check your connection and try again.';
 
   @override
   String get performancePanelTitle => 'Build count panel';
@@ -1200,6 +1248,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planRemoveImage => 'Remove image';
 
   @override
+  String get planImageNoCloudHint =>
+      'Images stay on this device only and are not shared with trip members.';
+
+  @override
   String get planTodayCardTitle => 'Today\'s plan';
 
   @override
@@ -1287,4 +1339,405 @@ class AppLocalizationsEn extends AppLocalizations {
   String importDiagnosticsSummaryPlanImages(Object count) {
     return 'Plan images: $count';
   }
+
+  @override
+  String get authPageTitle => 'Account';
+
+  @override
+  String get authConfigMissingHint =>
+      'Supabase is not configured. Start app with SUPABASE_URL and SUPABASE_ANON_KEY.';
+
+  @override
+  String get authLoginTab => 'Login';
+
+  @override
+  String get authRegisterTab => 'Register';
+
+  @override
+  String get authEmailLabel => 'Email';
+
+  @override
+  String get authPasswordLabel => 'Password (>= 6)';
+
+  @override
+  String get authRegisterSuccessCheckEmail =>
+      'Registration success. Check email to verify.';
+
+  @override
+  String get authRateLimitExceeded =>
+      'Too many emails sent. Please try again later.';
+
+  @override
+  String get authInvalidCredentials => 'Incorrect email or password.';
+
+  @override
+  String authFailed(Object error) {
+    return 'Auth failed: $error';
+  }
+
+  @override
+  String get authEmailVerifyRequiredHint =>
+      'Email verification is required before cloud sync starts.';
+
+  @override
+  String get loginRequired => 'Please login first';
+
+  @override
+  String get emailVerifyRequired => 'Please verify email first';
+
+  @override
+  String get inviteCodeCreatedTitle => 'Invite code created';
+
+  @override
+  String inviteCodeCopiedBody(Object code) {
+    return 'Code: $code\n\nCopied to clipboard.';
+  }
+
+  @override
+  String createInviteFailed(Object error) {
+    return 'Create invite failed: $error';
+  }
+
+  @override
+  String get shareTripMenuItem => 'Share trip';
+
+  @override
+  String get joinTripMenuItem => 'Join Trip';
+
+  @override
+  String get joinTripDialogTitle => 'Join Trip';
+
+  @override
+  String get joinTripCodeHint => 'Invite code';
+
+  @override
+  String get joinButton => 'Join';
+
+  @override
+  String get tripJoinedSyncing => 'Trip joined. Syncing...';
+
+  @override
+  String get joinTripProgressMessage => 'Joining trip and syncing…';
+
+  @override
+  String get joinTripSuccessSnack => 'Trip added. Sync finished.';
+
+  @override
+  String get homeProfileTooltip => 'Profile & account';
+
+  @override
+  String get homeSettingsTooltip => 'Settings';
+
+  @override
+  String get homeSyncTooltip => 'Sync & backup';
+
+  @override
+  String get homeSyncSheetTitle => 'Sync & backup';
+
+  @override
+  String get homeSettingsSheetTitle => 'Settings';
+
+  @override
+  String joinFailed(Object error) {
+    return 'Join failed: $error';
+  }
+
+  @override
+  String get joinInviteCodeNotFound => 'Invite code not found';
+
+  @override
+  String get joinInviteInvalidData => 'Invalid invite data';
+
+  @override
+  String get joinInviteAlreadyUsed =>
+      'This invite was already used by another account.';
+
+  @override
+  String get joinInviteExpired => 'This invite has expired.';
+
+  @override
+  String get joinTripAlreadyMember => 'You\'re already in this trip.';
+
+  @override
+  String get loginRegisterMenuItem => 'Login / Register';
+
+  @override
+  String get logoutMenuItem => 'Logout';
+
+  @override
+  String get loggedOutToast => 'Logged out';
+
+  @override
+  String logoutFailed(Object error) {
+    return 'Logout failed: $error';
+  }
+
+  @override
+  String get logoutDialogTitle => 'Log out';
+
+  @override
+  String get logoutDialogBody =>
+      'You will be signed out of your account on this device. Trip data remains on this device unless you choose to delete it below.';
+
+  @override
+  String get logoutDeleteLocalCheckboxLabel =>
+      'Also delete this account\'s local database on this device';
+
+  @override
+  String get logoutConfirmButton => 'Log out';
+
+  @override
+  String get authSessionExpiredSnack =>
+      'Session expired. Your data remains on this device; sign in again to sync to the cloud.';
+
+  @override
+  String get tripShareVipRequired =>
+      'VIP subscription required to share a trip or join with an invite code.';
+
+  @override
+  String get profileMenuItem => 'Profile';
+
+  @override
+  String get profilePageTitle => 'Profile';
+
+  @override
+  String get profileSectionAccount => 'Account';
+
+  @override
+  String get profileSectionVip => '⭐ VIP';
+
+  @override
+  String get profileEmailLabel => 'Email';
+
+  @override
+  String get profileEmailVerifiedLabel => 'Verified';
+
+  @override
+  String get profileEmailUnverifiedLabel => 'Not verified';
+
+  @override
+  String profileVipActiveUntil(Object date) {
+    return 'VIP until $date';
+  }
+
+  @override
+  String get profileVipInactive => 'VIP inactive';
+
+  @override
+  String get profileDisplayNameLabel => 'Display name';
+
+  @override
+  String get profileSaveDisplayName => 'Save display name';
+
+  @override
+  String get profileDisplayNameSaved => 'Display name saved';
+
+  @override
+  String get profileChangePasswordTile => 'Change password';
+
+  @override
+  String get profileChangePasswordTitle => 'Change password';
+
+  @override
+  String get profileNewPasswordLabel => 'New password (>= 6)';
+
+  @override
+  String get profileConfirmPasswordLabel => 'Confirm password';
+
+  @override
+  String get profilePasswordMismatch => 'Passwords do not match';
+
+  @override
+  String get profilePasswordUpdated => 'Password updated';
+
+  @override
+  String get profileActivationTile => 'Activation code';
+
+  @override
+  String get activationPageTitle => 'Activate VIP';
+
+  @override
+  String get activationCodeLabel => 'Activation code';
+
+  @override
+  String get activationRedeemButton => 'Redeem';
+
+  @override
+  String get activationRedeemSuccess => 'VIP activated';
+
+  @override
+  String get activationHelpFallback =>
+      'Contact the operator to obtain an activation code.';
+
+  @override
+  String get activationCodeEmpty => 'Enter an activation code';
+
+  @override
+  String get activationErrorNotFound => 'Invalid activation code';
+
+  @override
+  String get activationErrorUsed => 'This code was already used';
+
+  @override
+  String get activationErrorExpired => 'This code has expired';
+
+  @override
+  String get authForgotPasswordButton => 'Forgot password?';
+
+  @override
+  String get authForgotPasswordTitle => 'Reset password';
+
+  @override
+  String get authForgotPasswordHint => 'We will email you a reset link.';
+
+  @override
+  String get authResetEmailSent => 'Check your email for the reset link';
+
+  @override
+  String get homeMoreSectionPreferences => 'Preferences';
+
+  @override
+  String get homeMoreSectionTools => 'Tools';
+
+  @override
+  String get homeMoreSectionAbout => 'About';
+
+  @override
+  String get expenseLastEditedByYou => 'Last edited by you';
+
+  @override
+  String expenseLastEditedByUser(Object userIdPrefix) {
+    return 'Last edited · collaborator $userIdPrefix';
+  }
+
+  @override
+  String get auditActionDeleteTrip => 'Deleted trip';
+
+  @override
+  String get auditActionRestoreTrip => 'Restored trip from trash';
+
+  @override
+  String get auditActionDeleteExpense => 'Deleted expense';
+
+  @override
+  String get auditActionRestoreExpense => 'Restored expense';
+
+  @override
+  String auditActionUnknown(Object action) {
+    return 'Action: $action';
+  }
+
+  @override
+  String get backupCsvLabel => 'CSV';
+
+  @override
+  String get backupShareSubjectTripCsv => 'Trip expenses CSV';
+
+  @override
+  String get exportSavedDialogTitle => 'File saved';
+
+  @override
+  String get exportSavedDialogBody =>
+      'Your export finished successfully. If you used the share sheet, you can save the file to Files or another app from there.';
+
+  @override
+  String get expenseListSortMenuTooltip => 'Sort order';
+
+  @override
+  String get expenseListSortDateDesc => 'Newest first';
+
+  @override
+  String get expenseListSortAmountDesc => 'Amount · high to low';
+
+  @override
+  String get expenseListSortAmountAsc => 'Amount · low to high';
+
+  @override
+  String get expenseListFilteredEmptyTitle => 'No matching expenses';
+
+  @override
+  String get expenseListFilteredEmptySubtitle =>
+      'Try changing search or filters, or clear them to see the full list.';
+
+  @override
+  String get expenseListClearFiltersButton => 'Clear filters';
+
+  @override
+  String get activeTripCardBadge => 'In progress';
+
+  @override
+  String activeTripCardSpentLine(Object spent, Object budget) {
+    return 'Spent $spent · budget $budget';
+  }
+
+  @override
+  String activeTripCardSpentLineNoBudget(Object spent) {
+    return 'Spent $spent';
+  }
+
+  @override
+  String get activeTripCardOpenTrip => 'Open trip';
+
+  @override
+  String get activeTripCardRecordExpense => 'Record expense';
+
+  @override
+  String get homeOngoingCarouselSemantic =>
+      'Trips in progress. Swipe sideways to switch between them.';
+
+  @override
+  String get tripTabsOnboardingTitle => 'How this trip screen is organized';
+
+  @override
+  String get tripTabsOnboardingBody =>
+      'Overview: budget and pacing.\nPlan: notes, packing, reminders.\nBy person: balances and suggested settlements.\nBy day: daily totals, bar chart, and the person × day matrix.\nTip: use the ⋮ menu for export and more.';
+
+  @override
+  String get tripTabsOnboardingGotIt => 'Got it';
+
+  @override
+  String dataSelfCheckIssueLine(
+    Object title,
+    Object expenseAmount,
+    Object allocAmount,
+  ) {
+    return '$title: total $expenseAmount, splits add to $allocAmount';
+  }
+
+  @override
+  String get exportCsvMenuItem => 'Export CSV';
+
+  @override
+  String get tripDetailJumpMatrixMenuItem => 'Expense matrix (By day tab)';
+
+  @override
+  String get profileCloudFeaturesTitle => 'Cloud & collaboration';
+
+  @override
+  String get profileCloudFeaturesBody =>
+      'After sign-in and email verification: automatic sync across devices, share trips with invite codes (VIP), and safer backups together with JSON export.\nSet a display name above so collaborators see who edited an expense.';
+
+  @override
+  String expenseLastEditedByDisplayName(Object name) {
+    return 'Last edited by $name';
+  }
+
+  @override
+  String get expenseLastEditedByCollaboratorAnonymous =>
+      'Last edited by another signed-in collaborator';
+
+  @override
+  String byDayHeatmapCellSemantics(Object dayLabel, Object amount) {
+    return '$dayLabel, spent $amount';
+  }
+
+  @override
+  String get shortcutRecordExpenseTitle => 'Record expense';
+
+  @override
+  String get joinTripSuccessDialogTitle => 'Joined trip';
+
+  @override
+  String get joinTripSuccessDialogBody =>
+      'The trip will appear in your list after sync. Pull to refresh or reopen the app if you do not see it yet.';
 }

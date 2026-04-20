@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:travel_budget_app/core/auth/friendly_auth_message.dart';
 import 'package:travel_budget_app/core/local_ops_store.dart';
 import 'package:travel_budget_app/data/repositories/trip_repository.dart';
 import 'package:travel_budget_app/features/import/import_diagnostics.dart';
@@ -42,7 +43,7 @@ class _ImportDiagnosticsScreenState extends State<ImportDiagnosticsScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.importTripsFailed(e.toString()))),
+        SnackBar(content: Text(l.importTripsFailed(userFacingErrorDetail(l, e)))),
       );
     } finally {
       if (mounted) setState(() => _importing = false);

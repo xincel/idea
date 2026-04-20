@@ -5,6 +5,9 @@ import 'package:travel_budget_app/features/expenses/expense_list_screen.dart';
 import 'package:travel_budget_app/features/import/import_diagnostics_screen.dart';
 import 'package:travel_budget_app/features/import/import_diagnostics.dart';
 import 'package:travel_budget_app/features/ops/ops_screens.dart';
+import 'package:travel_budget_app/features/auth/auth_screen.dart';
+import 'package:travel_budget_app/features/profile/profile_screen.dart';
+import 'package:travel_budget_app/features/profile/activation_screen.dart';
 import 'package:travel_budget_app/features/trips/trip_detail_screen.dart';
 import 'package:travel_budget_app/features/trips/trip_form_screen.dart';
 import 'package:travel_budget_app/features/trips/trip_list_screen.dart';
@@ -22,6 +25,23 @@ GoRouter createRouter() {
         path: '/',
         name: 'home',
         builder: (context, state) => const TripListScreen(),
+      ),
+      GoRoute(
+        path: '/auth',
+        name: 'auth',
+        builder: (context, state) => const AuthScreen(),
+      ),
+      GoRoute(
+        path: '/profile',
+        name: 'profile',
+        builder: (context, state) => const ProfileScreen(),
+        routes: [
+          GoRoute(
+            path: 'activation',
+            name: 'profileActivation',
+            builder: (context, state) => const ActivationScreen(),
+          ),
+        ],
       ),
       GoRoute(
         path: '/trip/new',

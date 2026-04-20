@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:go_router/go_router.dart';
 import 'package:travel_budget_app/app_providers.dart';
+import 'package:travel_budget_app/core/auth/friendly_auth_message.dart';
 import 'package:travel_budget_app/core/money.dart';
 import 'package:travel_budget_app/core/save_backup_json.dart';
 import 'package:travel_budget_app/data/drift/database.dart';
@@ -17,6 +18,27 @@ import 'package:travel_budget_app/widgets/line_bottom_action.dart';
 import 'package:travel_budget_app/widgets/travel_line_icons.dart';
 import 'package:travel_budget_app/l10n/app_localizations.dart';
 import 'package:travel_budget_app/core/local_ops_store.dart';
+import 'package:travel_budget_app/core/share/trip_share_service.dart';
+import 'package:travel_budget_app/widgets/export_saved_dialog.dart';
+
+/// Trips that contain today's calendar date (inclusive of start/end days),
+/// most recently updated first.
+List<Trip> pickOngoingTrips(List<Trip> trips) {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final ongoing = <Trip>[];
+  for (final t in trips) {
+    final s = DateTime.fromMillisecondsSinceEpoch(t.startDateMillis);
+    final e = DateTime.fromMillisecondsSinceEpoch(t.endDateMillis);
+    final sd = DateTime(s.year, s.month, s.day);
+    final ed = DateTime(e.year, e.month, e.day);
+    if (!today.isBefore(sd) && !today.isAfter(ed)) {
+      ongoing.add(t);
+    }
+  }
+  ongoing.sort((a, b) => b.updatedAtMillis.compareTo(a.updatedAtMillis));
+  return ongoing;
+}
 
 class TripListScreen extends ConsumerStatefulWidget {
   const TripListScreen({super.key});
@@ -30,6 +52,32 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
   final Set<int> _selectedIds = {};
   final _searchCtrl = TextEditingController();
   _TripSort _tripSort = _TripSort.recentlyUpdated;
+
+  String _mapTripShareErrorMessage(Object error, AppLocalizations l) {
+    final message = error.toString();
+    if (message.contains(TripShareErrorCode.loginRequired)) {
+      return l.loginRequired;
+    }
+    if (message.contains(TripShareErrorCode.inviteNotFound)) {
+      return l.joinInviteCodeNotFound;
+    }
+    if (message.contains(TripShareErrorCode.invalidInviteData)) {
+      return l.joinInviteInvalidData;
+    }
+    if (message.contains(TripShareErrorCode.vipRequired)) {
+      return l.tripShareVipRequired;
+    }
+    if (message.contains(TripShareErrorCode.inviteAlreadyUsed)) {
+      return l.joinInviteAlreadyUsed;
+    }
+    if (message.contains(TripShareErrorCode.inviteExpired)) {
+      return l.joinInviteExpired;
+    }
+    if (message.contains(TripShareErrorCode.alreadyMember)) {
+      return l.joinTripAlreadyMember;
+    }
+    return userFacingErrorDetail(l, error);
+  }
 
   void _newTrip() => context.push('/trip/new');
 
@@ -75,17 +123,20 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
       }
       if (file == null) return;
       final jsonString = await file.readAsString();
+      if (!mounted || !context.mounted) return;
       final repo = ref.read(tripRepositoryProvider);
       final report = repo.diagnoseImportJson(jsonString);
-      if (!mounted) return;
+      if (!mounted || !context.mounted) return;
       context.push(
         '/import/diagnostics',
         extra: <String, dynamic>{'report': report, 'repository': repo},
       );
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || !context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.importTripsFailed(e.toString()))),
+        SnackBar(
+          content: Text(l.importTripsFailed(userFacingErrorDetail(l, e))),
+        ),
       );
     }
   }
@@ -104,6 +155,7 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
       final json = sorted.length == 1
           ? await repo.exportJsonString(sorted.first)
           : await repo.exportMultipleTripsJsonString(sorted);
+      if (!mounted || !context.mounted) return;
       final name = sorted.length == 1
           ? 'travel_budget_trip_${sorted.first}.backup.json'
           : 'travel_budget_trips_${sorted.length}.backup.json';
@@ -112,17 +164,17 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
         contents: json,
         context: context,
       );
-      if (!mounted) return;
+      if (!mounted || !context.mounted) return;
       if (ok) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l.exportBackupSavedSnack)));
+        await showExportSavedDialog(context);
         _exitSelectMode();
       }
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || !context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.exportTripsFailed(e.toString()))),
+        SnackBar(
+          content: Text(l.exportTripsFailed(userFacingErrorDetail(l, e))),
+        ),
       );
     }
   }
@@ -155,54 +207,36 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
       builder: (c) => AlertDialog(
         title: Text(l.languageLabel),
         content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              RadioListTile<AppLanguage>(
-                value: AppLanguage.zhHans,
-                groupValue: current,
-                title: Text(l.languageName_zhHans),
-                onChanged: (v) async {
-                  if (v == null) return;
-                  await LanguagePrefs.saveLanguage(v);
-                  ref.invalidate(appLocaleProvider);
-                  if (mounted) Navigator.pop(c);
-                },
-              ),
-              RadioListTile<AppLanguage>(
-                value: AppLanguage.zhHant,
-                groupValue: current,
-                title: Text(l.languageName_zhHant),
-                onChanged: (v) async {
-                  if (v == null) return;
-                  await LanguagePrefs.saveLanguage(v);
-                  ref.invalidate(appLocaleProvider);
-                  if (mounted) Navigator.pop(c);
-                },
-              ),
-              RadioListTile<AppLanguage>(
-                value: AppLanguage.en,
-                groupValue: current,
-                title: Text(l.languageName_en),
-                onChanged: (v) async {
-                  if (v == null) return;
-                  await LanguagePrefs.saveLanguage(v);
-                  ref.invalidate(appLocaleProvider);
-                  if (mounted) Navigator.pop(c);
-                },
-              ),
-              RadioListTile<AppLanguage>(
-                value: AppLanguage.ja,
-                groupValue: current,
-                title: Text(l.languageName_ja),
-                onChanged: (v) async {
-                  if (v == null) return;
-                  await LanguagePrefs.saveLanguage(v);
-                  ref.invalidate(appLocaleProvider);
-                  if (mounted) Navigator.pop(c);
-                },
-              ),
-            ],
+          child: RadioGroup<AppLanguage>(
+            groupValue: current,
+            onChanged: (v) async {
+              if (v == null) return;
+              await LanguagePrefs.saveLanguage(v);
+              ref.invalidate(appLocaleProvider);
+              if (!context.mounted) return;
+              Navigator.pop(c);
+            },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                RadioListTile<AppLanguage>(
+                  value: AppLanguage.zhHans,
+                  title: Text(l.languageName_zhHans),
+                ),
+                RadioListTile<AppLanguage>(
+                  value: AppLanguage.zhHant,
+                  title: Text(l.languageName_zhHant),
+                ),
+                RadioListTile<AppLanguage>(
+                  value: AppLanguage.en,
+                  title: Text(l.languageName_en),
+                ),
+                RadioListTile<AppLanguage>(
+                  value: AppLanguage.ja,
+                  title: Text(l.languageName_ja),
+                ),
+              ],
+            ),
           ),
         ),
         actions: [
@@ -223,43 +257,32 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(l.themeModeLabel),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            RadioListTile<AppThemeMode>(
-              value: AppThemeMode.system,
-              groupValue: current,
-              title: Text(l.themeModeSystem),
-              onChanged: (v) async {
-                if (v == null) return;
-                await ThemePrefs.saveThemeMode(v);
-                ref.invalidate(appThemeModeProvider);
-                if (mounted) Navigator.pop(c);
-              },
-            ),
-            RadioListTile<AppThemeMode>(
-              value: AppThemeMode.light,
-              groupValue: current,
-              title: Text(l.themeModeLight),
-              onChanged: (v) async {
-                if (v == null) return;
-                await ThemePrefs.saveThemeMode(v);
-                ref.invalidate(appThemeModeProvider);
-                if (mounted) Navigator.pop(c);
-              },
-            ),
-            RadioListTile<AppThemeMode>(
-              value: AppThemeMode.dark,
-              groupValue: current,
-              title: Text(l.themeModeDark),
-              onChanged: (v) async {
-                if (v == null) return;
-                await ThemePrefs.saveThemeMode(v);
-                ref.invalidate(appThemeModeProvider);
-                if (mounted) Navigator.pop(c);
-              },
-            ),
-          ],
+        content: RadioGroup<AppThemeMode>(
+          groupValue: current,
+          onChanged: (v) async {
+            if (v == null) return;
+            await ThemePrefs.saveThemeMode(v);
+            ref.invalidate(appThemeModeProvider);
+            if (!context.mounted) return;
+            Navigator.pop(c);
+          },
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              RadioListTile<AppThemeMode>(
+                value: AppThemeMode.system,
+                title: Text(l.themeModeSystem),
+              ),
+              RadioListTile<AppThemeMode>(
+                value: AppThemeMode.light,
+                title: Text(l.themeModeLight),
+              ),
+              RadioListTile<AppThemeMode>(
+                value: AppThemeMode.dark,
+                title: Text(l.themeModeDark),
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -271,7 +294,83 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
     );
   }
 
-  Future<void> _showHomeMoreActionsSheet() async {
+  Future<void> _acceptInvite() async {
+    final l = AppLocalizations.of(context)!;
+    final codeCtrl = TextEditingController();
+    final code = await showDialog<String>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(l.joinTripDialogTitle),
+        content: TextField(
+          controller: codeCtrl,
+          autofocus: true,
+          textCapitalization: TextCapitalization.characters,
+          decoration: InputDecoration(hintText: l.joinTripCodeHint),
+          onSubmitted: (_) => Navigator.pop(c, codeCtrl.text.trim()),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: Text(l.cancelButton),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, codeCtrl.text.trim()),
+            child: Text(l.joinButton),
+          ),
+        ],
+      ),
+    );
+    if (code == null || code.trim().isEmpty) return;
+    if (!mounted || !context.mounted) return;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          content: Row(
+            children: [
+              const SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(strokeWidth: 2.5),
+              ),
+              const SizedBox(width: 18),
+              Expanded(child: Text(l.joinTripProgressMessage)),
+            ],
+          ),
+        ),
+      ),
+    );
+    try {
+      await ref.read(tripShareServiceProvider).acceptInviteCode(code.trim());
+      await ref.read(supabaseSyncServiceProvider).runOnce();
+      if (mounted && context.mounted) Navigator.of(context).pop();
+      if (!mounted || !context.mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l.joinTripSuccessDialogTitle),
+          content: Text(l.joinTripSuccessDialogBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l.closeButton),
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      if (mounted && context.mounted) Navigator.of(context).pop();
+      if (!mounted || !context.mounted) return;
+      final msg = _mapTripShareErrorMessage(e, l);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l.joinFailed(msg))));
+    }
+  }
+
+  Future<void> _showHomeSyncSheet() async {
     final l = AppLocalizations.of(context)!;
     final action = await showModalBottomSheet<String>(
       context: context,
@@ -280,6 +379,86 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
         child: ListView(
           shrinkWrap: true,
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: Text(
+                l.homeSyncSheetTitle,
+                style: Theme.of(
+                  c,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.upload_file_outlined),
+              title: Text(l.importTripsMenuItem),
+              onTap: () => Navigator.pop(c, 'import'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.save_alt_outlined),
+              title: Text(l.multiExportBackupMenuItem),
+              onTap: () => Navigator.pop(c, 'export'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.group_add_outlined),
+              title: Text(l.joinTripMenuItem),
+              onTap: () => Navigator.pop(c, 'joinTrip'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || action == null) return;
+    await LocalOpsStore.bumpCounter('home_sync_$action');
+    if (!mounted) return;
+    switch (action) {
+      case 'import':
+        _importTrip();
+        break;
+      case 'export':
+        setState(() => _selectMode = true);
+        break;
+      case 'joinTrip':
+        final auth = ref.read(authServiceProvider);
+        if (!auth.isSignedIn) {
+          if (!mounted || !context.mounted) return;
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l.loginRequired)));
+          context.push('/auth');
+          return;
+        }
+        await _acceptInvite();
+        break;
+    }
+  }
+
+  Future<void> _showHomeSettingsSheet() async {
+    final l = AppLocalizations.of(context)!;
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (c) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: Text(
+                l.homeSettingsSheetTitle,
+                style: Theme.of(
+                  c,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+              child: Text(
+                l.homeMoreSectionPreferences,
+                style: Theme.of(c).textTheme.labelSmall?.copyWith(
+                  color: Theme.of(c).colorScheme.primary,
+                ),
+              ),
+            ),
             ListTile(
               leading: const Icon(Icons.language_outlined),
               title: Text(l.languageLabel),
@@ -290,7 +469,16 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
               title: Text(l.themeModeLabel),
               onTap: () => Navigator.pop(c, 'theme'),
             ),
-            const Divider(),
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: Text(
+                l.homeMoreSectionTools,
+                style: Theme.of(c).textTheme.labelSmall?.copyWith(
+                  color: Theme.of(c).colorScheme.primary,
+                ),
+              ),
+            ),
             ListTile(
               leading: const Icon(Icons.delete_outline),
               title: Text(l.trashMenuItem),
@@ -302,11 +490,20 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
               onTap: () => Navigator.pop(c, 'audit'),
             ),
             ListTile(
-              leading: const Icon(Icons.settings_outlined),
+              leading: const Icon(Icons.tune_outlined),
               title: Text(l.opsSettingsMenuItem),
               onTap: () => Navigator.pop(c, 'opsSettings'),
             ),
-            const Divider(),
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: Text(
+                l.homeMoreSectionAbout,
+                style: Theme.of(c).textTheme.labelSmall?.copyWith(
+                  color: Theme.of(c).colorScheme.primary,
+                ),
+              ),
+            ),
             ListTile(
               leading: const Icon(Icons.info_outline),
               title: Text(l.aboutMenuItem),
@@ -322,7 +519,8 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
       ),
     );
     if (!mounted || action == null) return;
-    await LocalOpsStore.bumpCounter('home_sheet_$action');
+    await LocalOpsStore.bumpCounter('home_settings_$action');
+    if (!mounted) return;
     switch (action) {
       case 'about':
         showDialog<void>(
@@ -374,10 +572,14 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
                 : l.appTitle,
           ),
           leading: _selectMode
-              ? IconButton(
-                  icon: const Icon(Icons.close),
-                  tooltip: l.exitMultiSelectTooltip,
-                  onPressed: _exitSelectMode,
+              ? Semantics(
+                  label: l.exitMultiSelectTooltip,
+                  button: true,
+                  child: IconButton(
+                    icon: const Icon(Icons.close),
+                    tooltip: l.exitMultiSelectTooltip,
+                    onPressed: _exitSelectMode,
+                  ),
                 )
               : null,
           actions: [
@@ -391,50 +593,64 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
                 },
                 child: Text(l.selectAllButton),
               ),
-              IconButton(
-                tooltip: l.exportSelectedTooltip,
-                icon: const Icon(Icons.save_alt_outlined),
-                onPressed: _exportSelected,
+              Semantics(
+                label: l.exportSelectedTooltip,
+                button: true,
+                child: IconButton(
+                  tooltip: l.exportSelectedTooltip,
+                  icon: const Icon(Icons.save_alt_outlined),
+                  onPressed: _exportSelected,
+                ),
               ),
             ] else
-              PopupMenuButton<String>(
-                itemBuilder: (context) {
-                  final l = AppLocalizations.of(context)!;
-                  return [
-                    PopupMenuItem(
-                      value: 'import',
-                      child: Text(l.importTripsMenuItem),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Semantics(
+                    label: l.homeProfileTooltip,
+                    button: true,
+                    child: IconButton(
+                      tooltip: l.homeProfileTooltip,
+                      icon: const Icon(Icons.person_outline),
+                      onPressed: () {
+                        LocalOpsStore.bumpCounter('home_profile');
+                        context.push('/profile');
+                      },
                     ),
-                    PopupMenuItem(
-                      value: 'select',
-                      child: Text(l.multiExportBackupMenuItem),
+                  ),
+                  Semantics(
+                    label: l.homeSettingsTooltip,
+                    button: true,
+                    child: IconButton(
+                      tooltip: l.homeSettingsTooltip,
+                      icon: const Icon(Icons.settings_outlined),
+                      onPressed: () {
+                        LocalOpsStore.bumpCounter('home_settings_open');
+                        _showHomeSettingsSheet();
+                      },
                     ),
-                    PopupMenuItem(
-                      value: 'more',
-                      child: Text(l.moreActionsMenuItem),
+                  ),
+                  Semantics(
+                    label: l.homeSyncTooltip,
+                    button: true,
+                    child: IconButton(
+                      tooltip: l.homeSyncTooltip,
+                      icon: const Icon(Icons.cloud_sync_outlined),
+                      onPressed: () {
+                        LocalOpsStore.bumpCounter('home_sync_open');
+                        _showHomeSyncSheet();
+                      },
                     ),
-                  ];
-                },
-                onSelected: (v) async {
-                  await LocalOpsStore.bumpCounter('home_menu_$v');
-                  switch (v) {
-                    case 'import':
-                      _importTrip();
-                      break;
-                    case 'select':
-                      setState(() => _selectMode = true);
-                      break;
-                    case 'more':
-                      await _showHomeMoreActionsSheet();
-                      break;
-                  }
-                },
+                  ),
+                ],
               ),
           ],
         ),
         body: async.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text(l.loadTripsFailed(e.toString()))),
+          error: (e, _) => Center(
+            child: Text(l.loadTripsFailed(userFacingErrorDetail(l, e))),
+          ),
           data: (trips) {
             if (trips.isEmpty) {
               return EmptyState(
@@ -477,9 +693,11 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
                   return b.updatedAtMillis.compareTo(a.updatedAtMillis);
               }
             });
+            final ongoingList = _selectMode ? const <Trip>[] : pickOngoingTrips(trips);
+            final headerSlots = 1 + (ongoingList.isNotEmpty ? 1 : 0);
             return ListView.builder(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-              itemCount: filtered.length + 1,
+              itemCount: filtered.length + headerSlots,
               itemBuilder: (context, i) {
                 if (i == 0) {
                   return Padding(
@@ -523,13 +741,19 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
                     ),
                   );
                 }
-                final t = filtered[i - 1];
+                if (ongoingList.isNotEmpty && i == 1) {
+                  return _OngoingTripsCarousel(trips: ongoingList);
+                }
+                final t = filtered[i - headerSlots];
                 return _TripCard(
-                  trip: t,
-                  selectionMode: _selectMode,
-                  selected: _selectedIds.contains(t.id),
-                  onToggleSelect: _toggleSelect,
-                ).animate().fade(delay: (40 * (i - 1)).ms).slideY(begin: 0.04);
+                      trip: t,
+                      selectionMode: _selectMode,
+                      selected: _selectedIds.contains(t.id),
+                      onToggleSelect: _toggleSelect,
+                    )
+                    .animate()
+                    .fade(delay: (40 * (i - headerSlots)).ms)
+                    .slideY(begin: 0.04);
               },
             );
           },
@@ -549,6 +773,195 @@ class _TripListScreenState extends ConsumerState<TripListScreen> {
   void dispose() {
     _searchCtrl.dispose();
     super.dispose();
+  }
+}
+
+class _OngoingTripsCarousel extends StatefulWidget {
+  const _OngoingTripsCarousel({required this.trips});
+
+  final List<Trip> trips;
+
+  @override
+  State<_OngoingTripsCarousel> createState() => _OngoingTripsCarouselState();
+}
+
+class _OngoingTripsCarouselState extends State<_OngoingTripsCarousel> {
+  late final PageController _pageController;
+  int _page = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final trips = widget.trips;
+    if (trips.length == 1) {
+      return _OngoingTripCard(trip: trips.first);
+    }
+    final primary = Theme.of(context).colorScheme.primary;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          label: l.homeOngoingCarouselSemantic,
+          child: SizedBox(
+            height: 218,
+            child: PageView.builder(
+              controller: _pageController,
+              itemCount: trips.length,
+              onPageChanged: (i) => setState(() => _page = i),
+              itemBuilder: (context, i) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: _OngoingTripCard(trip: trips[i]),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(trips.length, (i) {
+            final on = i == _page;
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              width: on ? 18 : 7,
+              height: 7,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(4),
+                color: primary.withValues(alpha: on ? 0.88 : 0.28),
+              ),
+            );
+          }),
+        ),
+      ],
+    );
+  }
+}
+
+class _OngoingTripCard extends ConsumerWidget {
+  const _OngoingTripCard({required this.trip});
+
+  final Trip trip;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final spent = ref.watch(tripSpentProvider(trip.id));
+    final budget = trip.totalBudgetMinor;
+    final spentLabel = formatMoneyFromMinor(spent, trip.currency);
+    final summary = budget != null
+        ? l.activeTripCardSpentLine(
+            spentLabel,
+            formatMoneyFromMinor(budget, trip.currency),
+          )
+        : l.activeTripCardSpentLineNoBudget(spentLabel);
+
+    final accent = theme.colorScheme.primary;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 6),
+      elevation: 0,
+      color: theme.colorScheme.primaryContainer.withValues(alpha: 0.22),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: accent.withValues(alpha: 0.28)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        clipBehavior: Clip.hardEdge,
+        children: [
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            child: ColoredBox(
+              color: accent.withValues(alpha: 0.45),
+              child: const SizedBox(width: 3),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(13, 8, 10, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.activeTripCardBadge,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: accent.withValues(alpha: 0.95),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        trip.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.12,
+                          height: 1.25,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  summary,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        onPressed: () => context.push('/trip/${trip.id}'),
+                        child: Text(l.activeTripCardOpenTrip),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: FilledButton.tonal(
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        onPressed: () =>
+                            context.push('/trip/${trip.id}/expense/new'),
+                        child: Text(l.activeTripCardRecordExpense),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -629,8 +1042,7 @@ class _TripCardState extends ConsumerState<_TripCard> {
         : memberRows;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final tripEnd = DateTime(end.year, end.month, end.day);
-    final remainingDays = tripEnd.difference(today).inDays + 1;
+    final remainingDays = tripDaysRemaining(start, end, today);
     final dailyRemaining = budget != null && remainingDays > 0
         ? (budget - spent) ~/ remainingDays
         : null;
@@ -748,132 +1160,132 @@ class _TripCardState extends ConsumerState<_TripCard> {
               ),
               const SizedBox(height: 8),
               if (showPaceWarning) ...[
-                  Chip(
-                    visualDensity: VisualDensity.compact,
-                    backgroundColor: Colors.orange.withValues(alpha: 0.15),
-                    side: BorderSide(color: Colors.orange.shade700),
-                    label: Text(
-                      l.tripCardOverSpeedBadge,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: Colors.orange.shade900,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                if (budget != null) ...[
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(2),
-                    child: LinearProgressIndicator(
-                      value: progress.toDouble(),
-                      minHeight: 4,
-                      backgroundColor: theme.colorScheme.outlineVariant,
-                      color: over ? theme.colorScheme.error : progressColor,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        l.tripCardUsedLabel(
-                          formatMoneyFromMinor(spent, trip.currency),
-                        ),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      Text(
-                        l.tripCardBudgetLabel(
-                          formatMoneyFromMinor(budget, trip.currency),
-                        ),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l.tripCardRiskLabel(riskLabel),
+                Chip(
+                  visualDensity: VisualDensity.compact,
+                  backgroundColor: Colors.orange.withValues(alpha: 0.15),
+                  side: BorderSide(color: Colors.orange.shade700),
+                  label: Text(
+                    l.tripCardOverSpeedBadge,
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: progressColor,
-                      fontWeight: FontWeight.w700,
+                      color: Colors.orange.shade900,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    l.tripCardPerMemberLabel(
-                      formatMoneyFromMinor(perMember, trip.currency),
-                    ),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                ),
+                const SizedBox(height: 10),
+              ],
+              if (budget != null) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(2),
+                  child: LinearProgressIndicator(
+                    value: progress.toDouble(),
+                    minHeight: 4,
+                    backgroundColor: theme.colorScheme.outlineVariant,
+                    color: over ? theme.colorScheme.error : progressColor,
                   ),
-                  if (dailyRemaining != null) ...[
-                    const SizedBox(height: 4),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
                     Text(
-                      l.tripCardDailyRemainingBudgetLabel(
-                        formatMoneyFromMinor(dailyRemaining, trip.currency),
+                      l.tripCardUsedLabel(
+                        formatMoneyFromMinor(spent, trip.currency),
                       ),
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: dailyRemaining >= 0
-                            ? theme.colorScheme.onSurfaceVariant
-                            : theme.colorScheme.error,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                  ],
-                ] else
-                  Text(
-                    l.tripCardRecordedLabel(
-                      formatMoneyFromMinor(spent, trip.currency),
-                    ),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l.tripCardMemberActualSpendTitle,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                    Text(
+                      l.tripCardBudgetLabel(
+                        formatMoneyFromMinor(budget, trip.currency),
                       ),
-                    ),
-                    PopupMenuButton<_MemberSort>(
-                      tooltip: l.tripCardSortMenuTooltip,
-                      onSelected: (v) => setState(() => _memberSort = v),
-                      itemBuilder: (context) => [
-                        PopupMenuItem(
-                          value: _MemberSort.amountDesc,
-                          child: Text(l.tripCardSortByAmount),
-                        ),
-                        PopupMenuItem(
-                          value: _MemberSort.nameAsc,
-                          child: Text(l.tripCardSortByName),
-                        ),
-                      ],
-                      child: Padding(
-                        padding: const EdgeInsets.all(4),
-                        child: Icon(
-                          Icons.sort,
-                          size: 18,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
                 ),
+                const SizedBox(height: 4),
+                Text(
+                  l.tripCardRiskLabel(riskLabel),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: progressColor,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 6),
-                if (shownMembers.isNotEmpty)
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: shownMembers.map((m) {
+                Text(
+                  l.tripCardPerMemberLabel(
+                    formatMoneyFromMinor(perMember, trip.currency),
+                  ),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                if (dailyRemaining != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    l.tripCardDailyRemainingBudgetLabel(
+                      formatMoneyFromMinor(dailyRemaining, trip.currency),
+                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: dailyRemaining >= 0
+                          ? theme.colorScheme.onSurfaceVariant
+                          : theme.colorScheme.error,
+                    ),
+                  ),
+                ],
+              ] else
+                Text(
+                  l.tripCardRecordedLabel(
+                    formatMoneyFromMinor(spent, trip.currency),
+                  ),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l.tripCardMemberActualSpendTitle,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  PopupMenuButton<_MemberSort>(
+                    tooltip: l.tripCardSortMenuTooltip,
+                    onSelected: (v) => setState(() => _memberSort = v),
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        value: _MemberSort.amountDesc,
+                        child: Text(l.tripCardSortByAmount),
+                      ),
+                      PopupMenuItem(
+                        value: _MemberSort.nameAsc,
+                        child: Text(l.tripCardSortByName),
+                      ),
+                    ],
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Icon(
+                        Icons.sort,
+                        size: 18,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              if (shownMembers.isNotEmpty)
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: shownMembers.map((m) {
                     final personExpenses =
                         expenses
                             .where((e) => e.payerPersonId == m.personId)
@@ -995,25 +1407,25 @@ class _TripCardState extends ConsumerState<_TripCard> {
                     );
                   }).toList(),
                 ),
-                if (hasMoreMembers)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: TextButton(
-                      onPressed: () =>
-                          setState(() => _expandMembers = !_expandMembers),
-                      child: Text(
-                        _expandMembers
-                            ? l.tripCardCollapseMembersButton
-                            : l.tripCardMoreMembersHint(
-                                memberRows.length - previewCount,
-                              ),
-                      ),
+              if (hasMoreMembers)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: TextButton(
+                    onPressed: () =>
+                        setState(() => _expandMembers = !_expandMembers),
+                    child: Text(
+                      _expandMembers
+                          ? l.tripCardCollapseMembersButton
+                          : l.tripCardMoreMembersHint(
+                              memberRows.length - previewCount,
+                            ),
                     ),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
+      ),
     );
   }
 }

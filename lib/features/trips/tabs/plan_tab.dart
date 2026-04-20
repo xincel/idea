@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -9,12 +11,19 @@ import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 import 'package:travel_budget_app/app_providers.dart';
+import 'package:travel_budget_app/core/auth/friendly_auth_message.dart';
+import 'package:travel_budget_app/core/plan_inline_image.dart';
 import 'package:travel_budget_app/core/notification_service.dart';
 import 'package:travel_budget_app/core/plan_travel_modes.dart';
 import 'package:travel_budget_app/data/drift/database.dart';
 import 'package:travel_budget_app/l10n/app_localizations.dart';
 
-void _showPlanImageZoomDialog(BuildContext context, File file) {
+void _showPlanImageZoomDialog(
+  BuildContext context, {
+  File? file,
+  Uint8List? memory,
+}) {
+  assert(file != null || memory != null);
   showDialog<void>(
     context: context,
     barrierDismissible: true,
@@ -28,7 +37,9 @@ void _showPlanImageZoomDialog(BuildContext context, File file) {
           child: GestureDetector(
             onTap: () => Navigator.of(dialogContext).pop(),
             behavior: HitTestBehavior.opaque,
-            child: Image.file(file, fit: BoxFit.contain),
+            child: file != null
+                ? Image.file(file, fit: BoxFit.contain)
+                : Image.memory(memory!, fit: BoxFit.contain),
           ),
         ),
       );
@@ -45,6 +56,7 @@ void _showPlanImageZoomDialog(BuildContext context, File file) {
 Future<File?> _resolvePlanImageFile(String stored) async {
   final s = stored.trim();
   if (s.isEmpty) return null;
+  if (isPlanInlineImage(s)) return null;
   final direct = File(s);
   if (path.isAbsolute(s) && direct.existsSync()) return direct;
 
@@ -207,7 +219,7 @@ class _PlanTabState extends ConsumerState<PlanTab> {
           ],
           child: packingAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Text('$e'),
+            error: (e, _) => Text(l.errorCenterText(userFacingErrorDetail(l, e))),
             data: (items) {
               if (items.isEmpty) return Text(l.planPackingEmpty);
               return Column(
@@ -292,7 +304,7 @@ class _PlanTabState extends ConsumerState<PlanTab> {
               ),
               checklistAsync.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Text('$e'),
+                error: (e, _) => Text(l.errorCenterText(userFacingErrorDetail(l, e))),
                 data: (items) {
                   final requiredItems =
                       packingAsync.valueOrNull
@@ -740,58 +752,56 @@ class _PlanTabState extends ConsumerState<PlanTab> {
     ).millisecondsSinceEpoch;
   }
 
-  Widget _travelDateTimeRow(
+  Widget _travelDateTimeCompactRow(
     BuildContext context, {
     required int? valueMillis,
     required Future<void> Function() onPick,
     required Future<void> Function() onClear,
   }) {
     final l = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
     final text = valueMillis == null
         ? l.planTravelDateTimeNotSet
         : _formatReminderDateTime(
             context,
             DateTime.fromMillisecondsSinceEpoch(valueMillis),
           );
-    return ListTile(
-      dense: true,
-      visualDensity: VisualDensity.compact,
-      contentPadding: EdgeInsets.zero,
-      minLeadingWidth: 18,
-      minVerticalPadding: 0,
-      leading: Icon(
-        Icons.event_outlined,
-        size: 16,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-      ),
-      title: Text(
-        text,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: Theme.of(context).colorScheme.onSurface,
+    return Row(
+      children: [
+        Icon(
+          Icons.event_outlined,
+          size: 15,
+          color: theme.colorScheme.onSurfaceVariant,
         ),
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
+        const SizedBox(width: 4),
+        Expanded(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+        ),
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+          tooltip: l.planTravelPickDateTime,
+          onPressed: onPick,
+          icon: const Icon(Icons.edit_calendar_outlined, size: 16),
+        ),
+        if (valueMillis != null)
           IconButton(
             visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-            tooltip: l.planTravelPickDateTime,
-            onPressed: onPick,
-            icon: const Icon(Icons.edit_calendar_outlined, size: 16),
+            constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+            tooltip: l.planTravelClearDateTime,
+            onPressed: onClear,
+            icon: const Icon(Icons.close, size: 16),
           ),
-          if (valueMillis != null)
-            IconButton(
-              visualDensity: VisualDensity.compact,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-              tooltip: l.planTravelClearDateTime,
-              onPressed: onClear,
-              icon: const Icon(Icons.close, size: 16),
-            ),
-        ],
-      ),
+      ],
     );
   }
 
@@ -820,17 +830,29 @@ class _PlanTabState extends ConsumerState<PlanTab> {
               letterSpacing: 0.2,
             ),
           ),
-          const SizedBox(height: 2),
-          _planTravelModeDropdown(
-            context,
-            value: modeValue,
-            onChanged: onModeChanged,
-          ),
-          _travelDateTimeRow(
-            context,
-            valueMillis: dateTimeMillis,
-            onPick: onPickDateTime,
-            onClear: onClearDateTime,
+          const SizedBox(height: 4),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                flex: 5,
+                child: _planTravelModeDropdown(
+                  context,
+                  value: modeValue,
+                  onChanged: onModeChanged,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                flex: 6,
+                child: _travelDateTimeCompactRow(
+                  context,
+                  valueMillis: dateTimeMillis,
+                  onPick: onPickDateTime,
+                  onClear: onClearDateTime,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -916,7 +938,8 @@ Widget _planTravelModeDropdown(
   final theme = Theme.of(context);
   final l = AppLocalizations.of(context)!;
   return DropdownButtonFormField<String?>(
-    value: value,
+    key: ValueKey<String?>(value),
+    initialValue: value,
     isExpanded: true,
     decoration: InputDecoration(
       isDense: true,
@@ -1173,6 +1196,166 @@ class _ReadOnlyRichContent extends StatelessWidget {
   }
 }
 
+class _EditorPlanImageTile extends StatelessWidget {
+  const _EditorPlanImageTile({
+    required this.stored,
+    required this.theme,
+    required this.l,
+    required this.onRemove,
+  });
+
+  final String stored;
+  final ThemeData theme;
+  final AppLocalizations l;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final mem = decodePlanInlineImageBytes(stored);
+    Widget imageBody({required bool loading, File? file}) {
+      if (loading) {
+        return Center(
+          child: SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        );
+      }
+      if (file != null) {
+        return Image.file(file, fit: BoxFit.cover);
+      }
+      return Center(
+        child: Icon(
+          Icons.broken_image_outlined,
+          size: 20,
+          color: theme.colorScheme.outline,
+        ),
+      );
+    }
+
+    if (mem != null) {
+      return SizedBox(
+        width: 72,
+        height: 72,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () =>
+                      _showPlanImageZoomDialog(context, memory: mem),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: ColoredBox(
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      child: Image.memory(mem, fit: BoxFit.cover),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: -2,
+              right: -2,
+              child: Tooltip(
+                message: l.planRemoveImage,
+                child: Material(
+                  elevation: 1,
+                  color: theme.colorScheme.surface.withValues(alpha: 0.94),
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: onRemove,
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Icon(
+                        Icons.close,
+                        size: 16,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return FutureBuilder<File?>(
+      future: _resolvePlanImageFile(stored),
+      builder: (context, snap) {
+        final f = snap.data;
+        final exists = f != null;
+        return SizedBox(
+          width: 72,
+          height: 72,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () {
+                      if (!exists) return;
+                      _showPlanImageZoomDialog(context, file: f);
+                    },
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: ColoredBox(
+                        color: theme.colorScheme.surfaceContainerHighest,
+                        child: imageBody(
+                          loading:
+                              snap.connectionState != ConnectionState.done,
+                          file: exists ? f : null,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: -2,
+                right: -2,
+                child: Tooltip(
+                  message: l.planRemoveImage,
+                  child: Material(
+                    elevation: 1,
+                    color: theme.colorScheme.surface.withValues(alpha: 0.94),
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: onRemove,
+                      child: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: Icon(
+                          Icons.close,
+                          size: 16,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _InlinePlanImage extends StatelessWidget {
   const _InlinePlanImage({required this.path});
 
@@ -1182,6 +1365,24 @@ class _InlinePlanImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l = AppLocalizations.of(context)!;
+    final mem = decodePlanInlineImageBytes(path);
+    if (mem != null) {
+      return InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () => _showPlanImageZoomDialog(context, memory: mem),
+        child: Container(
+          width: 128,
+          height: 128,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: theme.colorScheme.outlineVariant),
+            color: theme.colorScheme.surfaceContainerHighest,
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Image.memory(mem, fit: BoxFit.cover),
+        ),
+      );
+    }
     return FutureBuilder<File?>(
       future: _resolvePlanImageFile(path),
       builder: (context, snap) {
@@ -1189,7 +1390,9 @@ class _InlinePlanImage extends StatelessWidget {
         final exists = file != null;
         return InkWell(
           borderRadius: BorderRadius.circular(10),
-          onTap: exists ? () => _showPlanImageZoomDialog(context, file) : null,
+          onTap: exists
+              ? () => _showPlanImageZoomDialog(context, file: file)
+              : null,
           child: Container(
             width: 128,
             height: 128,
@@ -1312,6 +1515,7 @@ class _DayPlanRichEditorScreenState
     for (final img in imgs.where((e) => e.localPath == localPath)) {
       await ref.read(tripPlanRepositoryProvider).deleteDayImage(img.id);
     }
+    if (isPlanInlineImage(localPath)) return;
     final f = await _resolvePlanImageFile(localPath);
     if (f != null && f.existsSync()) {
       try {
@@ -1324,9 +1528,22 @@ class _DayPlanRichEditorScreenState
     final picker = ImagePicker();
     final files = await picker.pickMultiImage(imageQuality: 85);
     if (files.isEmpty) return;
+    const maxBytes = 4 * 1024 * 1024;
     for (final x in files) {
-      final localPath = await _copyAndRegisterImage(x.path);
-      _insertImageNodeAtCursor(localPath);
+      if (kIsWeb) {
+        final bytes = await x.readAsBytes();
+        if (bytes.length > maxBytes) continue;
+        final encoded = encodePlanInlineImage(bytes);
+        await ref.read(tripPlanRepositoryProvider).addDayImage(
+              tripId: widget.trip.id,
+              dayIndex: widget.dayIndex,
+              localPath: encoded,
+            );
+        _insertImageNodeAtCursor(encoded);
+      } else {
+        final localPath = await _copyAndRegisterImage(x.path);
+        _insertImageNodeAtCursor(localPath);
+      }
     }
     if (mounted) setState(() {});
   }
@@ -1441,90 +1658,14 @@ class _DayPlanRichEditorScreenState
                   if (node.type == _PlanEditorNodeType.image &&
                       node.imagePath != null) {
                     return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: FutureBuilder<File?>(
-                          future: _resolvePlanImageFile(node.imagePath!),
-                          builder: (context, snap) {
-                            final f = snap.data;
-                            final exists = f != null;
-                            return SizedBox(
-                              width: 64,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Align(
-                                    alignment: AlignmentDirectional.topEnd,
-                                    child: IconButton(
-                                      tooltip: l.planRemoveImage,
-                                      onPressed: () {
-                                        unawaited(_removeImageNodeAt(i));
-                                      },
-                                      padding: EdgeInsets.zero,
-                                      visualDensity: VisualDensity.compact,
-                                      constraints: const BoxConstraints.tightFor(
-                                        width: 32,
-                                        height: 28,
-                                      ),
-                                      icon: Icon(
-                                        Icons.close,
-                                        size: 18,
-                                        color:
-                                            theme.colorScheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ),
-                                  InkWell(
-                                    borderRadius: BorderRadius.circular(8),
-                                    onTap: () {
-                                      if (!exists) return;
-                                      _showPlanImageZoomDialog(context, f);
-                                    },
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(8),
-                                      child: SizedBox(
-                                        width: 64,
-                                        height: 64,
-                                        child: snap.connectionState !=
-                                                ConnectionState.done
-                                            ? Center(
-                                                child: SizedBox(
-                                                  width: 14,
-                                                  height: 14,
-                                                  child:
-                                                      CircularProgressIndicator(
-                                                    strokeWidth: 2,
-                                                    color: theme
-                                                        .colorScheme
-                                                        .onSurfaceVariant,
-                                                  ),
-                                                ),
-                                              )
-                                            : exists
-                                                ? Image.file(f, fit: BoxFit.cover)
-                                                : Container(
-                                                    alignment: Alignment.center,
-                                                    color: theme
-                                                        .colorScheme
-                                                        .surfaceContainerHighest,
-                                                    child: Icon(
-                                                      Icons
-                                                          .broken_image_outlined,
-                                                      size: 16,
-                                                      color: theme
-                                                          .colorScheme
-                                                          .outline,
-                                                    ),
-                                                  ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
+                        child: _EditorPlanImageTile(
+                          stored: node.imagePath!,
+                          theme: theme,
+                          l: l,
+                          onRemove: () => unawaited(_removeImageNodeAt(i)),
                         ),
                       ),
                     );
@@ -1728,23 +1869,41 @@ class _EditorBottomBar extends StatelessWidget {
             ),
           ),
         ),
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            IconButton(
-              tooltip: l.planAddImage,
-              onPressed: onAddImage,
-              icon: const Icon(Icons.photo_library_outlined),
+            Row(
+              children: [
+                IconButton(
+                  tooltip: l.planAddImage,
+                  onPressed: onAddImage,
+                  icon: const Icon(Icons.photo_library_outlined),
+                ),
+                Expanded(
+                  child: Text(
+                    photoCount == 0
+                        ? l.planNoImages
+                        : l.planImagesOnlySummary(photoCount),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            Text(
-              photoCount == 0
-                  ? l.planNoImages
-                  : l.planImagesOnlySummary(photoCount),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 10, 0),
+              child: Text(
+                l.planImageNoCloudHint,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant.withValues(
+                    alpha: 0.88,
+                  ),
+                  height: 1.35,
+                ),
               ),
             ),
-            const Spacer(),
-            const SizedBox.shrink(),
           ],
         ),
       ),

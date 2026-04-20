@@ -1,16 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter/services.dart';
 import 'package:travel_budget_app/app_providers.dart';
+import 'package:travel_budget_app/core/auth/friendly_auth_message.dart';
+import 'package:travel_budget_app/core/last_active_trip_prefs.dart';
+import 'package:travel_budget_app/core/money.dart';
+import 'package:travel_budget_app/core/onboarding_prefs.dart';
 import 'package:travel_budget_app/core/save_backup_json.dart';
+import 'package:travel_budget_app/core/share/trip_share_service.dart';
 import 'package:travel_budget_app/data/drift/database.dart';
 import 'package:travel_budget_app/features/trips/tabs/by_day_tab.dart';
 import 'package:travel_budget_app/features/trips/tabs/by_person_tab.dart';
-import 'package:travel_budget_app/features/trips/tabs/matrix_tab.dart';
 import 'package:travel_budget_app/features/trips/tabs/overview_tab.dart';
 import 'package:travel_budget_app/features/trips/tabs/plan_tab.dart';
 import 'package:travel_budget_app/widgets/page_shell.dart';
 import 'package:travel_budget_app/widgets/line_bottom_action.dart';
+import 'package:travel_budget_app/widgets/export_saved_dialog.dart';
 import 'package:travel_budget_app/widgets/travel_line_icons.dart';
 import 'package:travel_budget_app/l10n/app_localizations.dart';
 
@@ -26,12 +32,39 @@ class TripDetailScreen extends ConsumerWidget {
   final int? focusPersonId;
   final String? initialTab;
 
+  String _mapTripShareErrorMessage(Object error, AppLocalizations l) {
+    final message = error.toString();
+    if (message.contains(TripShareErrorCode.loginRequired)) {
+      return l.loginRequired;
+    }
+    if (message.contains(TripShareErrorCode.inviteNotFound)) {
+      return l.joinInviteCodeNotFound;
+    }
+    if (message.contains(TripShareErrorCode.invalidInviteData)) {
+      return l.joinInviteInvalidData;
+    }
+    if (message.contains(TripShareErrorCode.vipRequired)) {
+      return l.tripShareVipRequired;
+    }
+    if (message.contains(TripShareErrorCode.inviteAlreadyUsed)) {
+      return l.joinInviteAlreadyUsed;
+    }
+    if (message.contains(TripShareErrorCode.inviteExpired)) {
+      return l.joinInviteExpired;
+    }
+    if (message.contains(TripShareErrorCode.alreadyMember)) {
+      return l.joinTripAlreadyMember;
+    }
+    return userFacingErrorDetail(l, error);
+  }
+
   Future<void> _export(BuildContext context, WidgetRef ref) async {
     final l = AppLocalizations.of(context)!;
     try {
       final json = await ref
           .read(expenseRepositoryProvider)
           .exportJsonString(tripId);
+      if (!context.mounted) return;
       final name = 'travel_budget_trip_$tripId.backup.json';
       final ok = await saveBackupJson(
         suggestedName: name,
@@ -40,14 +73,42 @@ class TripDetailScreen extends ConsumerWidget {
       );
       if (!context.mounted) return;
       if (ok) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l.exportBackupSavedSnack)));
+        await showExportSavedDialog(context);
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l.exportFailedSnack(e.toString()))),
+          SnackBar(
+            content: Text(l.exportFailedSnack(userFacingErrorDetail(l, e))),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _exportCsv(BuildContext context, WidgetRef ref) async {
+    final l = AppLocalizations.of(context)!;
+    try {
+      final csv = await ref
+          .read(expenseRepositoryProvider)
+          .exportCsvString(tripId);
+      if (!context.mounted) return;
+      final name = 'travel_budget_trip_$tripId.expenses.csv';
+      final ok = await saveBackupCsv(
+        suggestedName: name,
+        contents: csv,
+        context: context,
+      );
+      if (!context.mounted) return;
+      if (ok) {
+        await showExportSavedDialog(context);
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l.exportFailedSnack(userFacingErrorDetail(l, e))),
+          ),
         );
       }
     }
@@ -58,6 +119,8 @@ class TripDetailScreen extends ConsumerWidget {
     WidgetRef ref,
   ) async {
     final l = AppLocalizations.of(context)!;
+    final trip = await ref.read(tripRepositoryProvider).getTrip(tripId);
+    final currency = trip?.currency ?? 'CNY';
     final issues = await ref
         .read(expenseRepositoryProvider)
         .consistencyIssues(tripId);
@@ -70,19 +133,26 @@ class TripDetailScreen extends ConsumerWidget {
             ? Text(l.dataSelfCheckPassed)
             : SizedBox(
                 width: 320,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: issues
-                      .take(8)
-                      .map(
-                        (e) => Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            '• ${e['title']} (${e['amountMinor']}/${e['allocMinor']})',
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: issues.take(12).map((row) {
+                      final title = row['title'] as String? ?? '';
+                      final am = row['amountMinor'] as int;
+                      final al = row['allocMinor'] as int;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Text(
+                          l.dataSelfCheckIssueLine(
+                            title,
+                            formatMoneyFromMinor(am, currency),
+                            formatMoneyFromMinor(al, currency),
                           ),
                         ),
-                      )
-                      .toList(),
+                      );
+                    }).toList(),
+                  ),
                 ),
               ),
         actions: [
@@ -93,6 +163,54 @@ class TripDetailScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _shareInvite(BuildContext context, WidgetRef ref, Trip trip) async {
+    final l = AppLocalizations.of(context)!;
+    try {
+      final auth = ref.read(authServiceProvider);
+      if (!auth.isSignedIn) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l.loginRequired)),
+          );
+          context.push('/auth');
+        }
+        return;
+      }
+      if (!auth.isEmailVerified) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l.emailVerifyRequired)),
+          );
+        }
+        return;
+      }
+      final code = await ref
+          .read(tripShareServiceProvider)
+          .createInviteCodeForTrip(trip);
+      await Clipboard.setData(ClipboardData(text: code));
+      if (!context.mounted) return;
+      showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(l.inviteCodeCreatedTitle),
+          content: Text(l.inviteCodeCopiedBody(code)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c),
+              child: Text(l.closeButton),
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      final msg = _mapTripShareErrorMessage(e, l);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l.createInviteFailed(msg))),
+      );
+    }
   }
 
   @override
@@ -106,7 +224,7 @@ class TripDetailScreen extends ConsumerWidget {
         loading: () =>
             const Scaffold(body: Center(child: CircularProgressIndicator())),
         error: (e, _) => Scaffold(
-          body: Center(child: Text(l.errorCenterText(e.toString()))),
+          body: Center(child: Text(l.errorCenterText(userFacingErrorDetail(l, e)))),
         ),
         data: (trip) {
           if (trip == null) {
@@ -125,6 +243,9 @@ class TripDetailScreen extends ConsumerWidget {
               ),
             );
           }
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            LastActiveTripPrefs.saveTripId(trip.id);
+          });
           return _TripDetailTabs(
             trip: trip,
             tripId: tripId,
@@ -132,7 +253,9 @@ class TripDetailScreen extends ConsumerWidget {
             initialTab: initialTab,
             issuesCount: issuesCountAsync.valueOrNull ?? 0,
             onExport: () => _export(context, ref),
+            onExportCsv: () => _exportCsv(context, ref),
             onSelfCheck: () => _showConsistencyDialog(context, ref),
+            onShareInvite: () => _shareInvite(context, ref, trip),
           );
         },
       ),
@@ -157,7 +280,7 @@ int _resolveInitialTabIndex(String? tab, {required bool planTabFirst}) {
     case 'day':
       return 3;
     case 'matrix':
-      return 4;
+      return 3;
     case 'plan':
       return planIdx;
     case 'overview':
@@ -175,7 +298,9 @@ class _TripDetailTabs extends StatefulWidget {
     this.initialTab,
     required this.issuesCount,
     required this.onExport,
+    required this.onExportCsv,
     required this.onSelfCheck,
+    required this.onShareInvite,
   });
 
   final Trip trip;
@@ -184,7 +309,9 @@ class _TripDetailTabs extends StatefulWidget {
   final String? initialTab;
   final int issuesCount;
   final VoidCallback onExport;
+  final VoidCallback onExportCsv;
   final VoidCallback onSelfCheck;
+  final VoidCallback onShareInvite;
 
   @override
   State<_TripDetailTabs> createState() => _TripDetailTabsState();
@@ -201,15 +328,43 @@ class _TripDetailTabsState extends State<_TripDetailTabs>
     final initialIndex = _resolveInitialTabIndex(
       widget.initialTab,
       planTabFirst: planFirst,
-    ).clamp(0, 4);
+    ).clamp(0, 3);
     _tabController = TabController(
-      length: 5,
+      length: 4,
       vsync: this,
       initialIndex: initialIndex,
     );
     _tabController!.addListener(() {
       if (mounted) setState(() {});
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _maybeShowTabOnboarding();
+    });
+  }
+
+  Future<void> _maybeShowTabOnboarding() async {
+    if (!mounted) return;
+    if (await OnboardingPrefs.tripTabsIntroSeen()) return;
+    if (!mounted) return;
+    final l = AppLocalizations.of(context)!;
+    await showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(l.tripTabsOnboardingTitle),
+        content: SingleChildScrollView(
+          child: Text(l.tripTabsOnboardingBody),
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () async {
+              await OnboardingPrefs.setTripTabsIntroSeen();
+              if (c.mounted) Navigator.pop(c);
+            },
+            child: Text(l.tripTabsOnboardingGotIt),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -220,10 +375,10 @@ class _TripDetailTabsState extends State<_TripDetailTabs>
       final initialIndex = _resolveInitialTabIndex(
         widget.initialTab,
         planTabFirst: planFirst,
-      ).clamp(0, 4);
+      ).clamp(0, 3);
       _tabController?.dispose();
       _tabController = TabController(
-        length: 5,
+        length: 4,
         vsync: this,
         initialIndex: initialIndex,
       );
@@ -257,14 +412,12 @@ class _TripDetailTabsState extends State<_TripDetailTabs>
             Tab(text: l.overviewTabLabel),
             Tab(text: l.byPersonTabLabel),
             Tab(text: l.byDayTabLabel),
-            Tab(text: l.matrixTabLabel),
           ]
         : [
             Tab(text: l.overviewTabLabel),
             Tab(text: l.planTabLabel),
             Tab(text: l.byPersonTabLabel),
             Tab(text: l.byDayTabLabel),
-            Tab(text: l.matrixTabLabel),
           ];
 
     final views = planFirst
@@ -273,14 +426,12 @@ class _TripDetailTabsState extends State<_TripDetailTabs>
             OverviewTab(trip: trip),
             ByPersonTab(trip: trip, focusPersonId: widget.focusPersonId),
             ByDayTab(trip: trip),
-            MatrixTab(trip: trip),
           ]
         : [
             OverviewTab(trip: trip),
             PlanTab(trip: trip),
             ByPersonTab(trip: trip, focusPersonId: widget.focusPersonId),
             ByDayTab(trip: trip),
-            MatrixTab(trip: trip),
           ];
 
     return Scaffold(
@@ -335,21 +486,90 @@ class _TripDetailTabsState extends State<_TripDetailTabs>
                 onPressed: widget.onSelfCheck,
               ),
             PopupMenuButton<String>(
+              icon: const Icon(Icons.more_vert),
               itemBuilder: (context) => [
                 PopupMenuItem(
                   value: 'export',
-                  child: Text(l.exportJsonTooltip),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.save_alt_outlined,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(l.exportJsonTooltip)),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'exportCsv',
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.table_chart_outlined,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(l.exportCsvMenuItem)),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'matrix',
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.grid_on_outlined,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(l.tripDetailJumpMatrixMenuItem)),
+                    ],
+                  ),
                 ),
                 PopupMenuItem(
                   value: 'selfCheck',
-                  child: Text(l.dataSelfCheckTooltip),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.health_and_safety_outlined,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(l.dataSelfCheckTooltip)),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'shareTrip',
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.share_outlined,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(l.shareTripMenuItem)),
+                    ],
+                  ),
                 ),
               ],
               onSelected: (v) async {
                 if (v == 'export') {
                   widget.onExport();
+                } else if (v == 'exportCsv') {
+                  widget.onExportCsv();
+                } else if (v == 'matrix') {
+                  tabCtrl.animateTo(3);
                 } else if (v == 'selfCheck') {
                   widget.onSelfCheck();
+                } else if (v == 'shareTrip') {
+                  widget.onShareInvite();
                 }
               },
             ),

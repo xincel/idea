@@ -18,16 +18,16 @@
   "currencyLabel_EUR": "Euro (EUR)",
   "currencyLabel_JPY": "Japanese Yen (JPY)",
   "currencyLabel_HKD": "Hong Kong Dollar (HKD)",
-  "expenseCategory_transport": "✈️ Transport",
-  "expenseCategory_food": "🍔 Food",
-  "expenseCategory_lodging": "🏨 Lodging",
-  "expenseCategory_ticket": "🎫 Tickets",
-  "expenseCategory_shopping": "🛍️ Shopping",
-  "expenseCategory_entertainment": "🎬 Entertainment",
-  "expenseCategory_snacks": "🧋 Snacks & drinks",
-  "expenseCategory_medical": "💊 Medical",
-  "expenseCategory_communication": "📱 Comms & data",
-  "expenseCategory_other": "📌 Other",
+  "expenseCategory_transport": "Transport",
+  "expenseCategory_food": "Food",
+  "expenseCategory_lodging": "Lodging",
+  "expenseCategory_ticket": "Tickets",
+  "expenseCategory_shopping": "Shopping",
+  "expenseCategory_entertainment": "Entertainment",
+  "expenseCategory_snacks": "Snacks & drinks",
+  "expenseCategory_medical": "Medical",
+  "expenseCategory_communication": "Comms & data",
+  "expenseCategory_other": "Other",
   "backupJsonLabel": "Backup JSON",
   "backupShareSubjectTrip": "Travel Budget Trip Backup",
   "onboardingWelcomeTitle": "Hi, welcome aboard",
@@ -69,7 +69,6 @@
   "expenseSplitPreviewSelectMembersHint": "Select split members to preview",
   "expenseSplitPreviewEmptyHint": "No split data to preview yet",
   "expenseSplitPreviewTotalLabel": "Total",
-  "expenseSplitPreviewPayerBadge": "Paid",
   "expenseSplitPreviewOthers": "+ {count} others",
   "@expenseSplitPreviewOthers": {
     "placeholders": {
@@ -282,7 +281,7 @@
   "tripNotFoundOrDeletedMessage": "Trip not found or has been deleted",
   "returnButtonLabel": "Back",
   "ledgerTooltip": "Expense ledger",
-  "exportJsonTooltip": "Export JSON",
+  "exportJsonTooltip": "Export backup",
   "membersTooltip": "Members",
   "editTripTooltip": "Edit trip",
   "overviewTabLabel": "Overview",
@@ -293,8 +292,8 @@
   "exitMultiSelectTooltip": "Exit multi-select",
   "selectAllButton": "Select all",
   "exportSelectedTooltip": "Export selected",
-  "importTripsMenuItem": "Import trips from file",
-  "multiExportBackupMenuItem": "Multi-select / Export backup",
+  "importTripsMenuItem": "Import backup",
+  "multiExportBackupMenuItem": "Export backup",
   "moreActionsMenuItem": "More actions",
   "aboutMenuItem": "About",
   "donateMenuItem": "Donate / Support",
@@ -405,11 +404,13 @@
   "restoreButton": "Restore",
   "auditTitle": "Recent changes",
   "auditEmpty": "No recent changes",
+  "auditEmptySubtitle": "This list records delete and restore actions for trips and expenses on this device. After you delete or restore an item, an entry appears here.",
+  "trashEmptySubtitle": "Deleted trips and expenses are kept here for a limited time so you can restore them from the list below.",
   "expenseQuickTemplateTitle": "Quick templates",
   "byPersonFairnessTitle": "Fairness ranking",
   "byDayHeatmapTitle": "Daily heatmap",
   "byDayTrendTitle": "Daily trend",
-  "byDayTrendHint": "Dual-line chart: amount and payment count by date",
+  "byDayTrendHint": "Bar height is total spent that day; tap a bar for amount and payment count",
   "byDayTrendAmountLegend": "Amount",
   "byDayTrendCountLegend": "Count",
   "byDayTrendPeakLabel": "Peak amount: {dayLabel} · {amountText} · peak count {countText}",
@@ -421,6 +422,8 @@
     }
   },
   "byDayTrendTapHint": "Tap the chart for a day’s amount and payment count. Tap the same day again or long-press to clear",
+  "byDayTrendYAxisLabel": "Vertical: amount",
+  "byDayTrendXAxisLabel": "Horizontal: day",
   "byDayTrendDayDetail": "{dayLabel} · {amountText} · {countText} payments",
   "@byDayTrendDayDetail": {
     "placeholders": {
@@ -446,6 +449,21 @@
   "opsSettingsTitle": "Ops settings",
   "backupFrequencyTitle": "Auto backup frequency",
   "backupFrequencyHint": "Choose how often automatic backups run",
+  "userFacingNetworkError": "Network error. Check your connection and try again.",
+  "syncSectionTitle": "Cloud sync",
+  "syncLastSuccessNever": "No successful cloud sync on this device yet.",
+  "syncLastSuccessAt": "Last successful cloud sync: {dateTime}",
+  "@syncLastSuccessAt": {
+    "placeholders": {
+      "dateTime": {}
+    }
+  },
+  "syncNowButton": "Sync now",
+  "syncUnavailableNotConfigured": "Supabase is not configured in this build (missing dart-define).",
+  "syncUnavailableNeedSignIn": "Sign in to sync with the cloud.",
+  "syncUnavailableNeedEmailVerify": "Verify your email to enable cloud sync.",
+  "syncCompletedSnack": "Cloud sync finished.",
+  "syncFailedSnack": "Cloud sync did not complete. Check your connection and try again.",
   "performancePanelTitle": "Build count panel",
   "performancePanelEmpty": "No build stats yet",
   "tripCardSortMenuTooltip": "Sort members",
@@ -522,6 +540,7 @@
   "planNoImages": "No images",
   "planImageMissing": "Missing file",
   "planRemoveImage": "Remove image",
+  "planImageNoCloudHint": "Images stay on this device only and are not shared with trip members.",
   "planTodayCardTitle": "Today's plan",
   "planTodayLabel": "Today",
   "planFirstDayLabel": "First day",
@@ -580,5 +599,192 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "authPageTitle": "Account",
+  "authConfigMissingHint": "Supabase is not configured. Start app with SUPABASE_URL and SUPABASE_ANON_KEY.",
+  "authLoginTab": "Login",
+  "authRegisterTab": "Register",
+  "authEmailLabel": "Email",
+  "authPasswordLabel": "Password (>= 6)",
+  "authRegisterSuccessCheckEmail": "Registration success. Check email to verify.",
+  "authRateLimitExceeded": "Too many emails sent. Please try again later.",
+  "authInvalidCredentials": "Incorrect email or password.",
+  "authFailed": "Auth failed: {error}",
+  "@authFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "authEmailVerifyRequiredHint": "Email verification is required before cloud sync starts.",
+  "loginRequired": "Please login first",
+  "emailVerifyRequired": "Please verify email first",
+  "inviteCodeCreatedTitle": "Invite code created",
+  "inviteCodeCopiedBody": "Code: {code}\n\nCopied to clipboard.",
+  "@inviteCodeCopiedBody": {
+    "placeholders": {
+      "code": {}
+    }
+  },
+  "createInviteFailed": "Create invite failed: {error}",
+  "@createInviteFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "shareTripMenuItem": "Share trip",
+  "joinTripMenuItem": "Join Trip",
+  "joinTripDialogTitle": "Join Trip",
+  "joinTripCodeHint": "Invite code",
+  "joinButton": "Join",
+  "tripJoinedSyncing": "Trip joined. Syncing...",
+  "joinTripProgressMessage": "Joining trip and syncing…",
+  "joinTripSuccessSnack": "Trip added. Sync finished.",
+  "homeProfileTooltip": "Profile & account",
+  "homeSettingsTooltip": "Settings",
+  "homeSyncTooltip": "Sync & backup",
+  "homeSyncSheetTitle": "Sync & backup",
+  "homeSettingsSheetTitle": "Settings",
+  "joinFailed": "Join failed: {error}",
+  "@joinFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "joinInviteCodeNotFound": "Invite code not found",
+  "joinInviteInvalidData": "Invalid invite data",
+  "joinInviteAlreadyUsed": "This invite was already used by another account.",
+  "joinInviteExpired": "This invite has expired.",
+  "joinTripAlreadyMember": "You're already in this trip.",
+  "loginRegisterMenuItem": "Login / Register",
+  "logoutMenuItem": "Logout",
+  "loggedOutToast": "Logged out",
+  "logoutFailed": "Logout failed: {error}",
+  "@logoutFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "logoutDialogTitle": "Log out",
+  "logoutDialogBody": "You will be signed out of your account on this device. Trip data remains on this device unless you choose to delete it below.",
+  "logoutDeleteLocalCheckboxLabel": "Also delete this account's local database on this device",
+  "logoutConfirmButton": "Log out",
+  "authSessionExpiredSnack": "Session expired. Your data remains on this device; sign in again to sync to the cloud.",
+  "tripShareVipRequired": "VIP subscription required to share a trip or join with an invite code.",
+  "profileMenuItem": "Profile",
+  "profilePageTitle": "Profile",
+  "profileSectionAccount": "Account",
+  "profileSectionVip": "⭐ VIP",
+  "profileEmailLabel": "Email",
+  "profileEmailVerifiedLabel": "Verified",
+  "profileEmailUnverifiedLabel": "Not verified",
+  "profileVipActiveUntil": "VIP until {date}",
+  "@profileVipActiveUntil": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "profileVipInactive": "VIP inactive",
+  "profileDisplayNameLabel": "Display name",
+  "profileSaveDisplayName": "Save display name",
+  "profileDisplayNameSaved": "Display name saved",
+  "profileChangePasswordTile": "Change password",
+  "profileChangePasswordTitle": "Change password",
+  "profileNewPasswordLabel": "New password (>= 6)",
+  "profileConfirmPasswordLabel": "Confirm password",
+  "profilePasswordMismatch": "Passwords do not match",
+  "profilePasswordUpdated": "Password updated",
+  "profileActivationTile": "Activation code",
+  "activationPageTitle": "Activate VIP",
+  "activationCodeLabel": "Activation code",
+  "activationRedeemButton": "Redeem",
+  "activationRedeemSuccess": "VIP activated",
+  "activationHelpFallback": "Contact the operator to obtain an activation code.",
+  "activationCodeEmpty": "Enter an activation code",
+  "activationErrorNotFound": "Invalid activation code",
+  "activationErrorUsed": "This code was already used",
+  "activationErrorExpired": "This code has expired",
+  "authForgotPasswordButton": "Forgot password?",
+  "authForgotPasswordTitle": "Reset password",
+  "authForgotPasswordHint": "We will email you a reset link.",
+  "authResetEmailSent": "Check your email for the reset link",
+  "homeMoreSectionPreferences": "Preferences",
+  "homeMoreSectionTools": "Tools",
+  "homeMoreSectionAbout": "About",
+  "expenseLastEditedByYou": "Last edited by you",
+  "expenseLastEditedByUser": "Last edited · collaborator {userIdPrefix}",
+  "@expenseLastEditedByUser": {
+    "placeholders": {
+      "userIdPrefix": {}
+    }
+  },
+  "auditActionDeleteTrip": "Deleted trip",
+  "auditActionRestoreTrip": "Restored trip from trash",
+  "auditActionDeleteExpense": "Deleted expense",
+  "auditActionRestoreExpense": "Restored expense",
+  "auditActionUnknown": "Action: {action}",
+  "@auditActionUnknown": {
+    "placeholders": {
+      "action": {}
+    }
+  },
+  "backupCsvLabel": "CSV",
+  "backupShareSubjectTripCsv": "Trip expenses CSV",
+  "exportSavedDialogTitle": "File saved",
+  "exportSavedDialogBody": "Your export finished successfully. If you used the share sheet, you can save the file to Files or another app from there.",
+  "expenseListSortMenuTooltip": "Sort order",
+  "expenseListSortDateDesc": "Newest first",
+  "expenseListSortAmountDesc": "Amount · high to low",
+  "expenseListSortAmountAsc": "Amount · low to high",
+  "expenseListFilteredEmptyTitle": "No matching expenses",
+  "expenseListFilteredEmptySubtitle": "Try changing search or filters, or clear them to see the full list.",
+  "expenseListClearFiltersButton": "Clear filters",
+  "activeTripCardBadge": "In progress",
+  "activeTripCardSpentLine": "Spent {spent} · budget {budget}",
+  "@activeTripCardSpentLine": {
+    "placeholders": {
+      "spent": {},
+      "budget": {}
+    }
+  },
+  "activeTripCardSpentLineNoBudget": "Spent {spent}",
+  "@activeTripCardSpentLineNoBudget": {
+    "placeholders": {
+      "spent": {}
+    }
+  },
+  "activeTripCardOpenTrip": "Open trip",
+  "activeTripCardRecordExpense": "Record expense",
+  "homeOngoingCarouselSemantic": "Trips in progress. Swipe sideways to switch between them.",
+  "tripTabsOnboardingTitle": "How this trip screen is organized",
+  "tripTabsOnboardingBody": "Overview: budget and pacing.\nPlan: notes, packing, reminders.\nBy person: balances and suggested settlements.\nBy day: daily totals, bar chart, and the person × day matrix.\nTip: use the ⋮ menu for export and more.",
+  "tripTabsOnboardingGotIt": "Got it",
+  "dataSelfCheckIssueLine": "{title}: total {expenseAmount}, splits add to {allocAmount}",
+  "@dataSelfCheckIssueLine": {
+    "placeholders": {
+      "title": {},
+      "expenseAmount": {},
+      "allocAmount": {}
+    }
+  },
+  "exportCsvMenuItem": "Export CSV",
+  "tripDetailJumpMatrixMenuItem": "Expense matrix (By day tab)",
+  "profileCloudFeaturesTitle": "Cloud & collaboration",
+  "profileCloudFeaturesBody": "After sign-in and email verification: automatic sync across devices, share trips with invite codes (VIP), and safer backups together with JSON export.\nSet a display name above so collaborators see who edited an expense.",
+  "expenseLastEditedByDisplayName": "Last edited by {name}",
+  "@expenseLastEditedByDisplayName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "expenseLastEditedByCollaboratorAnonymous": "Last edited by another signed-in collaborator",
+  "byDayHeatmapCellSemantics": "{dayLabel}, spent {amount}",
+  "@byDayHeatmapCellSemantics": {
+    "placeholders": {
+      "dayLabel": {},
+      "amount": {}
+    }
+  },
+  "shortcutRecordExpenseTitle": "Record expense",
+  "joinTripSuccessDialogTitle": "Joined trip",
+  "joinTripSuccessDialogBody": "The trip will appear in your list after sync. Pull to refresh or reopen the app if you do not see it yet."
 }

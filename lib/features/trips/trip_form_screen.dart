@@ -30,6 +30,25 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
   bool _loading = false;
   bool _didInitDefaultMember = false;
 
+  InputDecoration _fieldDecoration(ThemeData theme, {String? label, String? hint}) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: theme.colorScheme.outlineVariant),
+    );
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      filled: true,
+      fillColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      border: border,
+      enabledBorder: border,
+      focusedBorder: border.copyWith(
+        borderSide: BorderSide(color: theme.colorScheme.primary, width: 1.4),
+      ),
+    );
+  }
+
   bool get isEdit => widget.existingTripId != null;
 
   @override
@@ -195,194 +214,214 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
           title: Text(isEdit ? l.tripFormEditTitle : l.tripFormNewTitle),
         ),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 36),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
           children: [
-            TextField(
-              controller: _nameCtrl,
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: l.tripNameLabel,
-                hintText: l.tripNameHintExample,
+            Card(
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+                side: BorderSide(color: theme.colorScheme.outlineVariant),
               ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              l.tripDateSectionTitle,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: theme.colorScheme.onSurface,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Material(
-              color: theme.colorScheme.surfaceContainerHighest.withValues(
-                alpha: 0.85,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: _pickRange,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 18,
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.calendar_month_outlined,
-                        color: theme.colorScheme.primary,
-                        size: 26,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextField(
+                      controller: _nameCtrl,
+                      textInputAction: TextInputAction.next,
+                      decoration: _fieldDecoration(
+                        theme,
+                        label: l.tripNameLabel,
+                        hint: l.tripNameHintExample,
                       ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _range == null
-                                  ? l.tripDatePickHint
-                                  : '${formatSingleDate(context, _range!.start)} — ${formatSingleDate(context, _range!.end)}',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: _range == null
-                                    ? theme.colorScheme.onSurfaceVariant
-                                    : theme.colorScheme.onSurface,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      l.tripDateSectionTitle,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Material(
+                      color: theme.colorScheme.surfaceContainerHighest.withValues(
+                        alpha: 0.85,
+                      ),
+                      borderRadius: BorderRadius.circular(14),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: _pickRange,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 14,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.calendar_month_outlined,
+                                color: theme.colorScheme.primary,
+                                size: 24,
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  _range == null
+                                      ? l.tripDatePickHint
+                                      : '${formatSingleDate(context, _range!.start)} — ${formatSingleDate(context, _range!.end)}',
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: _range == null
+                                        ? theme.colorScheme.onSurfaceVariant
+                                        : theme.colorScheme.onSurface,
+                                  ),
+                                ),
+                              ),
+                              Icon(
+                                Icons.chevron_right,
+                                color: theme.colorScheme.outline,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      Icon(
-                        Icons.chevron_right,
-                        color: theme.colorScheme.outline,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 22),
-            Text(
-              l.totalBudgetOptionalLabel,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: TextField(
-                    controller: _budgetCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
                     ),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(
-                        RegExp(r'^\d*\.?\d{0,2}$'),
-                      ),
-                    ],
-                    decoration: InputDecoration(
-                      hintText: l.totalBudgetOptionalHint,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 2,
-                  // Controlled selection still uses `value` (Flutter SDK deprecation on FormField).
-                  child: DropdownButtonFormField<String>(
-                    // ignore: deprecated_member_use
-                    value: _currency,
-                    isExpanded: true,
-                    isDense: true,
-                    decoration: InputDecoration(
-                      labelText: l.currencyPickerLabel,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 12,
-                      ),
-                    ),
-                    items: _currencies
-                        .map(
-                          (c) => DropdownMenuItem(
-                            value: c,
-                            child: Text(
-                              currencyLabel(context, c),
-                              overflow: TextOverflow.ellipsis,
+                    const SizedBox(height: 16),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: TextField(
+                            controller: _budgetCtrl,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'^\d*\.?\d{0,2}$'),
+                              ),
+                            ],
+                            decoration: _fieldDecoration(
+                              theme,
+                              label: l.totalBudgetOptionalLabel,
+                              hint: l.totalBudgetOptionalHint,
                             ),
                           ),
-                        )
-                        .toList(),
-                    onChanged: (v) => setState(() => _currency = v ?? 'CNY'),
-                  ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          flex: 2,
+                          // Controlled selection still uses `value` (Flutter SDK deprecation on FormField).
+                          child: DropdownButtonFormField<String>(
+                            // ignore: deprecated_member_use
+                            value: _currency,
+                            isExpanded: true,
+                            isDense: true,
+                            decoration: _fieldDecoration(
+                              theme,
+                              label: l.currencyPickerLabel,
+                            ),
+                            items: _currencies
+                                .map(
+                                  (c) => DropdownMenuItem(
+                                    value: c,
+                                    child: Text(
+                                      currencyLabel(context, c),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (v) => setState(() => _currency = v ?? 'CNY'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
             if (!isEdit) ...[
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Text(
-                    l.tripMembersSectionTitle,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const Spacer(),
-                  TextButton.icon(
-                    onPressed: _addMemberField,
-                    icon: const Icon(Icons.person_add_outlined, size: 20),
-                    label: Text(l.addMemberDialogAddButtonLabel),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              ...List.generate(_memberCtrls.length, (index) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(height: 14),
+              Card(
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  side: BorderSide(color: theme.colorScheme.outlineVariant),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+                  child: Column(
                     children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _memberCtrls[index],
-                          decoration: InputDecoration(
-                            labelText: l.tripMemberFieldLabel(index + 1),
-                            hintText: l.memberNameFieldLabel,
+                      Row(
+                        children: [
+                          Text(
+                            l.tripMembersSectionTitle,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                          textInputAction: TextInputAction.next,
-                        ),
+                          const Spacer(),
+                          TextButton.icon(
+                            onPressed: _addMemberField,
+                            icon: const Icon(Icons.person_add_outlined, size: 20),
+                            label: Text(l.addMemberDialogAddButtonLabel),
+                          ),
+                        ],
                       ),
-                      if (_memberCtrls.length > 1)
-                        IconButton(
-                          tooltip: l.removeMemberButtonLabel,
-                          onPressed: () => _removeMemberField(index),
-                          icon: const Icon(Icons.remove_circle_outline),
-                        ),
+                      const SizedBox(height: 6),
+                      ...List.generate(_memberCtrls.length, (index) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: _memberCtrls[index],
+                                  decoration: _fieldDecoration(
+                                    theme,
+                                    label: l.tripMemberFieldLabel(index + 1),
+                                    hint: l.memberNameFieldLabel,
+                                  ),
+                                  textInputAction: TextInputAction.next,
+                                ),
+                              ),
+                              if (_memberCtrls.length > 1)
+                                IconButton(
+                                  tooltip: l.removeMemberButtonLabel,
+                                  onPressed: () => _removeMemberField(index),
+                                  icon: const Icon(Icons.remove_circle_outline),
+                                ),
+                            ],
+                          ),
+                        );
+                      }),
                     ],
                   ),
-                );
-              }),
+                ),
+              ),
             ],
-            const SizedBox(height: 28),
-            FilledButton(
-              onPressed: _loading ? null : _save,
-              child: _loading
-                  ? const SizedBox(
-                      height: 22,
-                      width: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(
-                      isEdit
-                          ? l.saveTripButtonEditLabel
-                          : l.createAndEnterButtonLabel,
-                    ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: _loading ? null : _save,
+                child: _loading
+                    ? const SizedBox(
+                        height: 22,
+                        width: 22,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(
+                        isEdit
+                            ? l.saveTripButtonEditLabel
+                            : l.createAndEnterButtonLabel,
+                      ),
+              ),
             ),
           ],
         ),

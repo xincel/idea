@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:travel_budget_app/app_providers.dart';
+import 'package:travel_budget_app/core/auth/friendly_auth_message.dart';
 import 'package:travel_budget_app/core/expense_categories.dart';
 import 'package:travel_budget_app/core/money.dart';
 import 'package:travel_budget_app/core/trip_dates.dart';
@@ -9,110 +10,12 @@ import 'package:travel_budget_app/l10n/app_localizations.dart';
 import 'package:travel_budget_app/widgets/page_shell.dart';
 import 'package:travel_budget_app/widgets/line_bottom_action.dart';
 import 'package:travel_budget_app/widgets/travel_line_icons.dart';
+import 'package:travel_budget_app/widgets/empty_state.dart';
 
-class ExpenseListScreen extends ConsumerWidget {
-  const ExpenseListScreen({super.key, required this.tripId});
-
-  final int tripId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final l = AppLocalizations.of(context)!;
-    final tripAsync = ref.watch(tripStreamProvider(tripId));
-    final expensesAsync = ref.watch(expensesStreamProvider(tripId));
-
-    return PageShell(
-      child: Scaffold(
-        appBar: AppBar(title: Text(l.expenseListTitle)),
-        body: tripAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('$e')),
-          data: (trip) {
-            if (trip == null) return Center(child: Text(l.tripNotFound));
-            final start = DateTime.fromMillisecondsSinceEpoch(
-              trip.startDateMillis,
-            );
-            // Category label + day label depend on current app locale.
-
-            return expensesAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('$e')),
-              data: (list) {
-                if (list.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 40),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(
-                            width: 52,
-                            height: 52,
-                            child: RecordExpenseLineIcon(
-                              size: 52,
-                              color: theme.colorScheme.onSurfaceVariant
-                                  .withValues(alpha: 0.4),
-                            ),
-                          ),
-                          const SizedBox(height: 28),
-                          Text(
-                            l.emptyExpenseListTitle,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            l.emptyExpenseListSubtitle,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                              height: 1.55,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(28, 20, 28, 24),
-                  itemCount: list.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: 8),
-                  itemBuilder: (context, i) {
-                    final e = list[i];
-                    return Card(
-                      child: ListTile(
-                        onTap: () =>
-                            context.push('/trip/$tripId/expense/${e.id}'),
-                        title: Text(e.title),
-                        subtitle: Text(
-                          '${categoryLabel(context, e.category)} · ${formatTripDayLabel(context, start, e.dayIndex)}',
-                        ),
-                        trailing: Text(
-                          formatMoneyFromMinor(e.amountMinor, trip.currency),
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
-            );
-          },
-        ),
-        bottomNavigationBar: LineBottomAction(
-          onPressed: () => context.push('/trip/$tripId/expense/new'),
-          icon: const RecordExpenseLineIcon(size: 22),
-          label: l.addExpenseBottomNavLabel,
-        ),
-      ),
-    );
-  }
+enum _ExpenseSort {
+  dateDesc,
+  amountDesc,
+  amountAsc,
 }
 
 class ExpenseListScreenStateful extends ConsumerStatefulWidget {
@@ -131,6 +34,7 @@ class _ExpenseListScreenStatefulState
   String? _categoryFilter;
   int? _payerFilter;
   int? _dayFilter;
+  _ExpenseSort _sort = _ExpenseSort.dateDesc;
 
   @override
   Widget build(BuildContext context) {
@@ -173,6 +77,7 @@ class _ExpenseListScreenStatefulState
                             ),
                           ),
                         );
+                        if (!context.mounted) return;
                         if (picked == 'category') {
                           final category = await showModalBottomSheet<String>(
                             context: context,
@@ -183,7 +88,7 @@ class _ExpenseListScreenStatefulState
                                     .map(
                                       (cat) => ListTile(
                                         title: Text(
-                                          categoryLabel(context, cat),
+                                          '${categoryEmoji(cat)} ${categoryLabel(context, cat)}',
                                         ),
                                         onTap: () => Navigator.pop(c, cat),
                                       ),
@@ -198,9 +103,11 @@ class _ExpenseListScreenStatefulState
                                 .bulkUpdateCategory(_selected, category);
                           }
                         } else if (picked == 'payer') {
+                          if (!context.mounted) return;
                           final persons = await ref
                               .read(tripRepositoryProvider)
                               .personsOnce(widget.tripId);
+                          if (!context.mounted) return;
                           final payer = await showModalBottomSheet<int>(
                             context: context,
                             builder: (c) => SafeArea(
@@ -256,7 +163,7 @@ class _ExpenseListScreenStatefulState
         ),
         body: tripAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('$e')),
+          error: (e, _) => Center(child: Text(l.errorCenterText(userFacingErrorDetail(l, e)))),
           data: (trip) {
             if (trip == null) return Center(child: Text(l.tripNotFound));
             final start = DateTime.fromMillisecondsSinceEpoch(
@@ -264,10 +171,28 @@ class _ExpenseListScreenStatefulState
             );
             return expensesAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('$e')),
+              error: (e, _) => Center(child: Text(l.errorCenterText(userFacingErrorDetail(l, e)))),
               data: (list) {
-                if (list.isEmpty)
-                  return Center(child: Text(l.emptyExpenseListTitle));
+                if (list.isEmpty) {
+                  return EmptyState(
+                    title: l.emptyExpenseListTitle,
+                    subtitle: l.emptyExpenseListSubtitle,
+                    iconOverride: SizedBox(
+                      width: 52,
+                      height: 52,
+                      child: RecordExpenseLineIcon(
+                        size: 52,
+                        color: theme.colorScheme.onSurfaceVariant
+                            .withValues(alpha: 0.4),
+                      ),
+                    ),
+                    action: FilledButton.tonal(
+                      onPressed: () =>
+                          context.push('/trip/${widget.tripId}/expense/new'),
+                      child: Text(l.addExpenseBottomNavLabel),
+                    ),
+                  );
+                }
                 final filtered = list.where((e) {
                   if (_searchCtrl.text.trim().isNotEmpty &&
                       !e.title.toLowerCase().contains(
@@ -287,10 +212,73 @@ class _ExpenseListScreenStatefulState
                   }
                   return true;
                 }).toList();
+                switch (_sort) {
+                  case _ExpenseSort.dateDesc:
+                    filtered.sort(
+                      (a, b) => b.createdAtMillis.compareTo(a.createdAtMillis),
+                    );
+                    break;
+                  case _ExpenseSort.amountDesc:
+                    filtered.sort(
+                      (a, b) => b.amountMinor.compareTo(a.amountMinor),
+                    );
+                    break;
+                  case _ExpenseSort.amountAsc:
+                    filtered.sort(
+                      (a, b) => a.amountMinor.compareTo(b.amountMinor),
+                    );
+                    break;
+                }
+                if (filtered.isEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.filter_alt_outlined,
+                            size: 44,
+                            color: theme.colorScheme.onSurfaceVariant
+                                .withValues(alpha: 0.45),
+                          ),
+                          const SizedBox(height: 20),
+                          Text(
+                            l.expenseListFilteredEmptyTitle,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            l.expenseListFilteredEmptySubtitle,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                              height: 1.55,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          FilledButton.tonal(
+                            onPressed: () => setState(() {
+                              _searchCtrl.clear();
+                              _categoryFilter = null;
+                              _payerFilter = null;
+                              _dayFilter = null;
+                            }),
+                            child: Text(l.expenseListClearFiltersButton),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
                 return ListView.separated(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
                   itemCount: filtered.length + 1,
-                  separatorBuilder: (_, __) => const SizedBox(height: 8),
+                  separatorBuilder: (context, _) =>
+                      const SizedBox(height: 8),
                   itemBuilder: (context, i) {
                     if (i == 0) {
                       return Card(
@@ -321,9 +309,13 @@ class _ExpenseListScreenStatefulState
                                 onChanged: (_) => setState(() {}),
                               ),
                               const SizedBox(height: 8),
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Wrap(
+                              Column(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.stretch,
+                                children: [
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Wrap(
                                   spacing: 8,
                                   runSpacing: 6,
                                   children: [
@@ -331,10 +323,10 @@ class _ExpenseListScreenStatefulState
                                       label: Text(
                                         _categoryFilter == null
                                             ? l.byDayFilterCategoryLabel
-                                            : categoryLabel(
+                                            : '${categoryEmoji(_categoryFilter!)} ${categoryLabel(
                                                 context,
                                                 _categoryFilter!,
-                                              ),
+                                              )}',
                                         style:
                                             theme.textTheme.labelMedium?.copyWith(
                                           color: theme.colorScheme.onSurface,
@@ -371,10 +363,10 @@ class _ExpenseListScreenStatefulState
                                                     ...kExpenseCategoryKeys.map(
                                                       (cat) => ListTile(
                                                         title: Text(
-                                                          categoryLabel(
+                                                          '${categoryEmoji(cat)} ${categoryLabel(
                                                             context,
                                                             cat,
-                                                          ),
+                                                          )}',
                                                         ),
                                                         onTap: () =>
                                                             Navigator.pop(
@@ -401,8 +393,9 @@ class _ExpenseListScreenStatefulState
                                                     personsAsync.valueOrNull ??
                                                     const [];
                                                 for (final p in persons) {
-                                                  if (p.id == _payerFilter)
+                                                  if (p.id == _payerFilter) {
                                                     return p.name;
+                                                  }
                                                 }
                                                 return l.byDayFilterPayerLabel;
                                               }(),
@@ -527,7 +520,66 @@ class _ExpenseListScreenStatefulState
                                       },
                                     ),
                                   ],
-                                ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: PopupMenuButton<_ExpenseSort>(
+                                      tooltip: l.expenseListSortMenuTooltip,
+                                      onSelected: (v) =>
+                                          setState(() => _sort = v),
+                                      itemBuilder: (c) => [
+                                        PopupMenuItem(
+                                          value: _ExpenseSort.dateDesc,
+                                          child: Text(
+                                            l.expenseListSortDateDesc,
+                                          ),
+                                        ),
+                                        PopupMenuItem(
+                                          value: _ExpenseSort.amountDesc,
+                                          child: Text(
+                                            l.expenseListSortAmountDesc,
+                                          ),
+                                        ),
+                                        PopupMenuItem(
+                                          value: _ExpenseSort.amountAsc,
+                                          child: Text(
+                                            l.expenseListSortAmountAsc,
+                                          ),
+                                        ),
+                                      ],
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.sort,
+                                            size: 18,
+                                            color: theme.colorScheme.primary,
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Text(
+                                            _sort == _ExpenseSort.dateDesc
+                                                ? l.expenseListSortDateDesc
+                                                : _sort ==
+                                                        _ExpenseSort.amountDesc
+                                                    ? l.expenseListSortAmountDesc
+                                                    : l.expenseListSortAmountAsc,
+                                            style: theme.textTheme.labelMedium
+                                                ?.copyWith(
+                                              color: theme.colorScheme.primary,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          Icon(
+                                            Icons.arrow_drop_down,
+                                            color: theme.colorScheme.primary,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
@@ -572,7 +624,7 @@ class _ExpenseListScreenStatefulState
                             : null,
                         title: Text(e.title),
                         subtitle: Text(
-                          '${categoryLabel(context, e.category)} · ${formatTripDayLabel(context, start, e.dayIndex)}',
+                          '${categoryEmoji(e.category)} ${categoryLabel(context, e.category)} · ${formatTripDayLabel(context, start, e.dayIndex)}',
                         ),
                         trailing: Text(
                           formatMoneyFromMinor(e.amountMinor, trip.currency),

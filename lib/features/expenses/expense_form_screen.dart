@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/services.dart';
 import 'package:travel_budget_app/app_providers.dart';
+import 'package:travel_budget_app/core/auth/friendly_auth_message.dart';
+import 'package:travel_budget_app/core/auth/auth_service.dart';
+import 'package:travel_budget_app/core/vip/vip_service.dart';
 import 'package:travel_budget_app/core/expense_categories.dart';
 import 'package:travel_budget_app/core/money.dart';
 import 'package:travel_budget_app/core/trip_dates.dart';
@@ -11,6 +14,7 @@ import 'package:travel_budget_app/domain/split_calculator.dart';
 import 'package:travel_budget_app/l10n/app_localizations.dart';
 import 'package:travel_budget_app/widgets/page_shell.dart';
 import 'package:uuid/uuid.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ExpenseFormScreen extends ConsumerStatefulWidget {
   const ExpenseFormScreen({super.key, required this.tripId, this.expenseId});
@@ -32,6 +36,8 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
   final Set<int> _selected = {};
   bool _loading = false;
   bool _expandSplitPreview = false;
+  String? _lastEditorUserId;
+  String? _resolvedEditorLine;
 
   bool get isEdit => widget.expenseId != null;
 
@@ -51,6 +57,8 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
           .getExpense(widget.expenseId!);
       if (e == null || !mounted) return;
       setState(() {
+        _lastEditorUserId = e.updatedByUserId;
+        _resolvedEditorLine = null;
         _titleCtrl.text = e.title;
         _amountCtrl.text = (e.amountMinor / 100).toStringAsFixed(2);
         _category = kExpenseCategoryKeys.contains(e.category)
@@ -64,13 +72,19 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
           ..clear()
           ..addAll(extra);
       });
+      await _resolveEditorSubtitle();
     } else {
       if (!mounted) return;
+      final start = DateTime.fromMillisecondsSinceEpoch(trip.startDateMillis);
+      final end = DateTime.fromMillisecondsSinceEpoch(trip.endDateMillis);
+      final defaultDay = dayIndexForCalendarDateInTrip(start, end, DateTime.now());
       setState(() {
+        _lastEditorUserId = null;
+        _resolvedEditorLine = null;
         _titleCtrl.clear();
         _amountCtrl.clear();
         _category = kExpenseCategoryKeys.first;
-        _dayIndex = 0;
+        _dayIndex = defaultDay;
         _payerId = null;
         _split = SplitType.allMembers;
         _selected.clear();
@@ -87,6 +101,40 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
 
   void _toast(String m) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+  }
+
+  Future<void> _resolveEditorSubtitle() async {
+    final l = AppLocalizations.of(context)!;
+    if (!isEdit || !mounted) return;
+    final id = _lastEditorUserId;
+    if (id == null || id.isEmpty) {
+      if (mounted) setState(() => _resolvedEditorLine = null);
+      return;
+    }
+    String line;
+    if (AuthService.isConfigured) {
+      try {
+        final me = Supabase.instance.client.auth.currentUser?.id;
+        if (me != null && me == id) {
+          line = l.expenseLastEditedByYou;
+        } else {
+          final map = await VipService(
+            Supabase.instance.client,
+          ).fetchDisplayNamesForUserIds([id]);
+          final name = map[id];
+          if (name != null && name.isNotEmpty) {
+            line = l.expenseLastEditedByDisplayName(name);
+          } else {
+            line = l.expenseLastEditedByCollaboratorAnonymous;
+          }
+        }
+      } catch (_) {
+        line = l.expenseLastEditedByCollaboratorAnonymous;
+      }
+    } else {
+      line = l.expenseLastEditedByCollaboratorAnonymous;
+    }
+    if (mounted) setState(() => _resolvedEditorLine = line);
   }
 
   Future<void> _save() async {
@@ -186,7 +234,8 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
       child: tripAsync.when(
         loading: () =>
             const Scaffold(body: Center(child: CircularProgressIndicator())),
-        error: (e, _) => Scaffold(body: Center(child: Text('$e'))),
+        error: (e, _) =>
+            Scaffold(body: Center(child: Text(l.errorCenterText(userFacingErrorDetail(l, e))))),
         data: (trip) {
           if (trip == null) {
             return Scaffold(body: Center(child: Text(l.tripNotFound)));
@@ -217,10 +266,29 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
             ),
             body: personsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('$e')),
+              error: (e, _) =>
+                  Center(child: Text(l.errorCenterText(userFacingErrorDetail(l, e)))),
               data: (persons) {
                 if (persons.isEmpty) {
                   return Center(child: Text(l.expenseMembersEmptyState));
+                }
+                if (!isEdit && persons.length == 1 && _payerId == null) {
+                  final onlyId = persons.first.id;
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!mounted) return;
+                    setState(() {
+                      _payerId = onlyId;
+                      if (_split == SplitType.allMembers) {
+                        _selected
+                          ..clear()
+                          ..add(onlyId);
+                      } else if (_split == SplitType.payerOnly) {
+                        _selected
+                          ..clear()
+                          ..add(onlyId);
+                      }
+                    });
+                  });
                 }
                 final payerId = _payerId;
                 final minor = parseMoneyMinor(_amountCtrl.text);
@@ -262,7 +330,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                           RegExp(r'^\d*\.?\d{0,2}$'),
                         ),
                       ],
-                      style: theme.textTheme.headlineSmall?.copyWith(
+                      style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: theme.colorScheme.primary,
                       ),
@@ -270,7 +338,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
-                          vertical: 12,
+                          vertical: 8,
                         ),
                         labelText: l.expenseAmountLabel,
                         prefixIcon: const Icon(Icons.payments_outlined, size: 20),
@@ -303,7 +371,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                         final sel = _category == k;
                         return FilterChip(
                           label: Text(
-                            categoryLabel(context, k),
+                            '${categoryEmoji(k)} ${categoryLabel(context, k)}',
                             style: theme.textTheme.labelMedium?.copyWith(
                               color: theme.colorScheme.onSurface,
                               fontWeight: FontWeight.w600,
@@ -601,6 +669,15 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                         ),
                       ),
                     ],
+                    if (isEdit && _resolvedEditorLine != null) ...[
+                      const SizedBox(height: 20),
+                      Text(
+                        _resolvedEditorLine!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 32),
                     FilledButton(
                       onPressed: _loading || !previewOk ? null : _save,
@@ -671,41 +748,16 @@ class _SplitPreviewList extends StatelessWidget {
       children: [
         const SizedBox(height: 6),
         ...visible.map((r) {
-          final isPayer = r.personId == payerPersonId;
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(
               children: [
                 Expanded(
-                  child: Row(
-                    children: [
-                      Text(
-                        r.name,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      if (isPayer) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primaryContainer,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            l.expenseSplitPreviewPayerBadge,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: theme.colorScheme.onPrimaryContainer,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
+                  child: Text(
+                    r.name,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 Text(
